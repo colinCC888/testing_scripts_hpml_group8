@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+.env
+configs/local*.json
+data/extracted/
+results/runs/
+results/reproduced/
+results/validation/
+*.litertlm
+*.weights_cache
+*.fifo
+.DS_Store
+Thumbs.db

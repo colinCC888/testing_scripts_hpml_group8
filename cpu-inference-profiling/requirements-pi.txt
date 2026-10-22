@@ -1,0 +1,3 @@
+litert-lm==0.17.1
+litert-lm-api==0.17.1
+litert-lm-builder==0.17.1

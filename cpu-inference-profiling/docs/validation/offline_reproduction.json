@@ -1,0 +1,10 @@
+{
+  "raw_archive_checksum_passed": true,
+  "raw_file_checksums_passed": 646,
+  "all_analysis_metrics_match_reference": true,
+  "tables_match_reference": true,
+  "png_figures": 8,
+  "svg_figures_and_flamegraph": 9,
+  "trace_files": 2,
+  "comparison_relative_tolerance": 1e-09
+}

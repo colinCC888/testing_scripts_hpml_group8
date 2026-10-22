@@ -1,0 +1,30 @@
+{
+  "validation_date": "2026-10-21",
+  "stage": "smoke",
+  "real_model_trials": 2,
+  "kinds": [
+    "stat",
+    "sample"
+  ],
+  "sample_count": 2466,
+  "lost_samples": 0,
+  "minimum_counter_running_pct": 100.0,
+  "model_sha256": "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c",
+  "native_library_sha256": "6c075c8eeb65255347a19edcbe9d7e73a586bb76fb3f2719328d6017067d10c5",
+  "litert_lm_version": "0.17.1",
+  "kernel": "6.18.50+rpt-rpi-2712",
+  "collection_source_sha256": {
+    "collector.py": "6b6ae8ddd9baaa361072e611638a47d779ec3bb7d76949fb83aa97919d7e0f0e",
+    "resource_sampler.py": "9c6720bcf876b931cd6de5de1e666fb0b5a81b611a8b8804ba9e69d687cfbb87",
+    "memory_bandwidth.c": "45a080ca62fbd02e3685ae0241cc3b40b23291503a96947b1100fcf7b2722192"
+  },
+  "preservation": {
+    "shared_scripts_unchanged": true,
+    "native_library_unchanged": true,
+    "model_unchanged": true,
+    "firmware_final": "throttled=0x0",
+    "governors_changed": false
+  },
+  "exact_native_token_counts_verified": true,
+  "scope": "Real perf stat and perf record validation of portable collection code; does not rerun the 60-trial reference study."
+}
