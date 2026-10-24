@@ -1,0 +1,17 @@
+https://perfetto.dev/docs/getting-started/system-tracing
+
+
+'''bash
+
+
+curl -LO https://get.perfetto.dev/tracebox
+chmod +x tracebox
+
+curl -LO https://raw.githubusercontent.com/google/perfetto/refs/heads/main/test/configs/scheduling.cfg
+
+./tracebox -o trace_file.perfetto-trace --txt -c scheduling.cfg
+
+//export TRACEBOX="$HOME/perfetto/out/linux-arm64/tracebox"
+
+export TRACEBOX="$HOME/testing_scripts_hpml_group8/gpu_profiling/tracebox"
+export MESA_BUILD="$HOME/mesa/build"
