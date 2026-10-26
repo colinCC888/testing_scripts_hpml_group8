@@ -1,0 +1,12 @@
+KV-Cache Experiment Conclusions
+
+Conclusions:
+- Reducing KV-cache capacity from 4096 to 1024 tokens increased median decode throughput by about 24% and reduced time to first token (TTFT) by about 30–33%.
+- The performance improvement was observed with both 128-token and 512-token prefill workloads (64 decode tokens, 4 CPU threads).
+- KV-cache capacity of 512 failed in all 5 trials with a DYNAMIC_UPDATE_SLICE tensor-shape error. 1024 was the smallest capacity tested successfully.
+- The cause of the slowdown at larger KV capacities is not yet established; it could involve attention computation or memory traffic.
+
+Next Steps:
+- Repeat the KV=1024 vs. KV=4096 comparison with 10–20 additional trials per configuration to confirm the improvement.
+- Use Brian's CPU profiling tools on these two configurations to identify the source of the performance difference.
+- If confirmed, evaluate right-sizing KV-cache capacity for translation requests, checking latency and translation quality.
