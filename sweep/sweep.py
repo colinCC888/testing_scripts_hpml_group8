@@ -60,7 +60,9 @@ def stats(vals):
     if not vals: return None
     return {'n': len(vals), 'mean': statistics.mean(vals), 'median': statistics.median(vals),
             'stdev': statistics.stdev(vals) if len(vals) > 1 else 0.0,
-            'p10': percentile(vals, .1), 'p90': percentile(vals, .9), 'min': min(vals), 'max': max(vals)}
+            'p10': percentile(vals, .1), 'p90': percentile(vals, .9),
+            'p95': percentile(vals, .95), 'p99': percentile(vals, .99),
+            'min': min(vals), 'max': max(vals)}
 
 def int_list(s): return [int(x) for x in s.split(',') if x.strip()]
 
@@ -188,11 +190,14 @@ def run_config(c, args, cdir, env):
             w.writerow(row); f.flush(); rows.append(row)
             print(f"  run {i}/{args.runs}: decode={row['decode_tokens_per_s']} tok/s, "
                   f"prefill={row['prefill_tokens_per_s']} tok/s, wall={wall:.1f}s", flush=True)
-            if result.get('returncode') != 0 or any(row[k] is None for k in PATTERNS):
+            if (result.get('returncode') != 0 or any(row[k] is None for k in PATTERNS)
+                or (row['decode_tokens_per_s'] is not None and row['decode_tokens_per_s'] <= 0)
+                or (row['prefill_tokens_per_s'] is not None and row['prefill_tokens_per_s'] <= 0)):
                 status = 'failed'
                 print(f'  FAILED (see {cdir / f"run_{i:03d}.log"}); skipping rest of this config', flush=True)
                 break
-    ok = [r for r in rows if r['returncode'] == 0 and all(r[k] is not None for k in PATTERNS)]
+    ok = [r for r in rows if r['returncode'] == 0 and all(r[k] is not None for k in PATTERNS)
+          and r['decode_tokens_per_s'] > 0 and r['prefill_tokens_per_s'] > 0]
     summary = {'config': c, 'command': cmd, 'status': status, 'requested_runs': args.runs,
                'completed_runs': len(rows), 'successful_runs': len(ok),
                'any_throttled': any(r['throttled_now'] for r in rows),
@@ -211,7 +216,7 @@ def fmt(v, d=2): return '—' if v is None else f'{v:.{d}f}'
 
 def write_aggregate(out, summaries, args, base, backends):
     cols = ['id', 'backend', 'swept', *PARAMS, 'status', 'successful_runs', 'any_throttled']
-    for k in STAT_KEYS: cols += [f'{k}_median', f'{k}_p10', f'{k}_p90']
+    for k in STAT_KEYS: cols += [f'{k}_median', f'{k}_p10', f'{k}_p90', f'{k}_p95', f'{k}_p99']
     with (out / 'sweep_summary.csv').open('w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=cols); w.writeheader()
         for s in summaries:
@@ -220,7 +225,7 @@ def write_aggregate(out, summaries, args, base, backends):
                    'status': s['status'], 'successful_runs': s['successful_runs'], 'any_throttled': s['any_throttled']}
             for k in STAT_KEYS:
                 st = s['statistics'].get(k)
-                for q in ('median', 'p10', 'p90'): row[f'{k}_{q}'] = round(st[q], 5) if st else None
+                for q in ('median', 'p10', 'p90', 'p95', 'p99'): row[f'{k}_{q}'] = round(st[q], 5) if st else None
             w.writerow(row)
 
     by_id = {s['config']['id']: s for s in summaries}

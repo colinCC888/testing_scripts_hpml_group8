@@ -1,8 +1,13 @@
 __pycache__/
 *.py[cod]
 .venv/
+venv/
 .venv-*/
 .env
+.env.*
+!.env.example
+*.pyc
+.pytest_cache/
 configs/local*.json
 data/extracted/
 results/runs/
@@ -13,3 +18,12 @@ results/validation/
 *.fifo
 .DS_Store
 Thumbs.db
+
+# Downloaded datasets and experiment outputs
+/sweep/data/prepared/
+/sweep/results/
+/sweep/sweep_results/
+/sweep/wandb/
+
+# Local model files
+*.litertlm
