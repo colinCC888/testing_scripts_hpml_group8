@@ -116,3 +116,14 @@ def test_mocked_evaluation_and_resume(tmp_path):
         ev.evaluate(prepared, out, 'http://127.0.0.1:9379', 'gemma')
         fake.assert_not_called()
     assert len((out / 'predictions.jsonl').read_text(encoding='utf-8').splitlines()) == 2
+
+
+def test_eval_key_ignores_synthetic_prefill():
+    import run_all
+    from types import SimpleNamespace
+    args = SimpleNamespace(base_prefill=128, base_decode=64, base_threads=4, mode='grid', backend='cpu',
+                           prefill_tokens='32,64,128,256,512,1024', decode_tokens='32,64,128,256',
+                           cpu_thread_count='1,2,3,4')
+    configs, _, _ = sweep.build_configs(args)
+    assert len(configs) == 96
+    assert len({run_all.eval_key(c) for c in configs}) == 16

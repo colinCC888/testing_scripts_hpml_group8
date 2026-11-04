@@ -9,6 +9,8 @@ import hashlib
 import json
 from pathlib import Path
 
+IWSLT_PARQUET_REF = 'refs/convert/parquet'
+
 
 def write_jsonl(path, records):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -64,7 +66,9 @@ def prepare(output, split='test', include_bad=False, revision_iwslt=None, revisi
     manifest = {'datasets': {}, 'preparation': 'official sources only; no generated dataset examples'}
 
     iwslt_repo = 'IWSLT/iwslt2017'
-    iwslt_rev = revision_iwslt or api.dataset_info(iwslt_repo).sha
+    # main only holds the loader script + raw zips; parquet lives on the convert branch.
+    # Resolve the branch to a commit SHA so the manifest pins exactly what was read.
+    iwslt_rev = api.dataset_info(iwslt_repo, revision=revision_iwslt or IWSLT_PARQUET_REF).sha
     filenames = choose_iwslt_files(api.list_repo_files(iwslt_repo, repo_type='dataset', revision=iwslt_rev), split)
     iwslt_rows = []
     for filename in filenames:
@@ -123,7 +127,8 @@ def main():
     parser.add_argument('--out', default='data/prepared')
     parser.add_argument('--iwslt-split', choices=['train', 'validation', 'test'], default='test')
     parser.add_argument('--include-bad-wmt-source', action='store_true')
-    parser.add_argument('--iwslt-revision', default=None, help='Optional pinned Hugging Face commit SHA')
+    parser.add_argument('--iwslt-revision', default=None,
+                        help=f'Optional pinned Hugging Face commit SHA (default: latest {IWSLT_PARQUET_REF})')
     parser.add_argument('--wmt-revision', default=None, help='Optional pinned Hugging Face commit SHA')
     args = parser.parse_args()
     prepare(args.out, args.iwslt_split, args.include_bad_wmt_source,

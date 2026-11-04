@@ -145,6 +145,15 @@ def warm_up(base_url, mid, count, output_limit, timeout):
     return records
 
 
+def eval_key(config):
+    """Settings that actually change a real translation run.
+
+    Synthetic prefill is only a label for translation, so configs differing only in
+    prefill would re-translate identical prompts on an identical server.
+    """
+    return f"{config['backend']}_d{config['decode_tokens']}_t{config['cpu_thread_count']}"
+
+
 def flatten_row(config, dataset, repetition, result, monitor):
     """Always return a single wide W&B/table row, including nulls for unavailable values."""
     def quantile(key, q):
@@ -301,8 +310,10 @@ def main():
     if args.resume: sweep_cmd.append('--resume')
     if args.dry_run:
         subprocess.run(sweep_cmd + ['--dry-run'], check=True) if not args.skip_sweep else None
-        print(f'Per-config translation: {len(configs)} configurations x 2 datasets x '
-              f'{args.eval_repetitions} repetitions = {len(configs)*2*args.eval_repetitions} full dataset passes')
+        unique = len({eval_key(c) for c in configs})
+        print(f'Per-config translation: {unique} unique (backend, threads, output limit) settings '
+              f'for {len(configs)} configurations x 2 datasets x {args.eval_repetitions} repetitions '
+              f'= {unique*2*args.eval_repetitions} dataset passes')
         print('Per dataset examples:', args.eval_limit or 'ALL; inspect data/prepared/manifest.json')
         print('Synthetic prefill is a label, NOT a changed real-translation prompt.')
         return
@@ -369,6 +380,7 @@ def main():
             return
         by_id = {row['id']: row for row in benchmark_rows}
         combined_rows = []
+        evaluated = {}  # eval_key -> (config_id, rows) of the first successful evaluation
         for n,c in enumerate(configs,1):
             cid = c['id']
             cfg_dir = out / 'config_evaluations' / cid
@@ -385,6 +397,17 @@ def main():
                             'repetition':rep,'chrfpp':None,'complete':False,'status':'benchmark_failed'})
                 write_table(combined_rows, out / 'quality_per_configuration.csv')
                 print(f'[{n}/{len(configs)}] SKIP {cid}: native benchmark failed',flush=True)
+                continue
+            if eval_key(c) in evaluated:
+                source_id, source_rows = evaluated[eval_key(c)]
+                for row in source_rows:
+                    combined_rows.append(dict(row, config_id=cid, synthetic_prefill_tokens=c['prefill_tokens'],
+                                              translation_shared_with=source_id))
+                write_json(cfg_dir / 'status.json', {'config_id':cid,'status':'ok',
+                                                     'translation_shared_with':source_id})
+                write_table(combined_rows, out / 'quality_per_configuration.csv')
+                print(f'[{n}/{len(configs)}] {cid}: reusing translations of {source_id} '
+                      '(prefill is a synthetic label only)',flush=True)
                 continue
             profile_path = cfg_dir / 'native_server_config.json'
             write_json(profile_path, make_server_config(orig, c['backend'], c['cpu_thread_count'], args.model_id))
@@ -426,6 +449,7 @@ def main():
                             artifact.add_file(result['prediction_file'])
                             run.log_artifact(artifact)
                 write_json(cfg_dir / 'status.json', {'config_id':cid,'status':'ok'})
+                evaluated[eval_key(c)] = (cid, [r for r in combined_rows if r['config_id'] == cid])
             except (OSError, ValueError, RuntimeError, TimeoutError, urllib.error.URLError) as exc:
                 status = 'error'
                 write_json(cfg_dir / 'status.json', {'config_id':cid,'status':'error','message':str(exc)})
