@@ -103,6 +103,13 @@ def variants() -> dict[str, tuple[str, callable]]:
         "dyn_w2_b32":    ("int2 blockwise-32 body, int8 PLE, int4 emb (expected to break: lower bound)",
                           lambda: gemma4(dyn(4, EMB), dyn(2, FC, gran=G.BLOCKWISE_32), PLE8)),
 
+        # ---- Axis: bit width, float end. FP16 weights (float casting), compute stays float.
+        #   Quality upper bound. CAUTION: kernels may expand fp16 weights to fp32 at load
+        #   time, so peak RAM can approach the fp32 model size; check it fits on the Pi.
+        "wo_fp16":       ("weight-only fp16 (float casting): quality upper bound",
+                          lambda: gemma4(wo(16, EMB, algo=A.FLOAT_CASTING),
+                                         wo(16, FC, algo=A.FLOAT_CASTING))),
+
         # ---- Axis: compute mode (integer vs float matmul)
         "wo_w8":         ("weight-only int8 (float compute)",
                           lambda: gemma4(wo(8, EMB), wo(8, FC))),
