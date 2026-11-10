@@ -1,0 +1,8490 @@
+{
+  "displayTimeUnit": "ms",
+  "traceEvents": [
+    {
+      "name": "process_name",
+      "ph": "M",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 0,
+      "args": {
+        "name": "System CPU utilization"
+      }
+    },
+    {
+      "name": "process_name",
+      "ph": "M",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 0,
+      "args": {
+        "name": "Temperature, memory and frequency"
+      }
+    },
+    {
+      "name": "process_name",
+      "ph": "M",
+      "pid": 19112,
+      "tid": 0,
+      "ts": 0,
+      "args": {
+        "name": "Benchmark: 4 threads, 128 prefill, 64 decode"
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 250.0,
+      "args": {
+        "C": 41.9
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 250.0,
+      "args": {
+        "GiB": 0.0
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 250.0,
+      "args": {
+        "GHz": 1.5
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 250230.0,
+      "args": {
+        "Core 0": 0.0,
+        "Core 1": 0.0,
+        "Core 2": 4.0,
+        "Core 3": 0.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 250230.0,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 250230.0,
+      "args": {
+        "C": 40.8
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 250230.0,
+      "args": {
+        "GiB": 0.0
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 250230.0,
+      "args": {
+        "GHz": 1.5
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 500229.99999999994,
+      "args": {
+        "Core 0": 0.0,
+        "Core 1": 0.0,
+        "Core 2": 4.0,
+        "Core 3": 0.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 500229.99999999994,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 500229.99999999994,
+      "args": {
+        "C": 40.8
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 500229.99999999994,
+      "args": {
+        "GiB": 0.0
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 500229.99999999994,
+      "args": {
+        "GHz": 1.5
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 750240.0,
+      "args": {
+        "Core 0": 0.0,
+        "Core 1": 0.0,
+        "Core 2": 4.166666666666667,
+        "Core 3": 0.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 750240.0,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 750240.0,
+      "args": {
+        "C": 40.8
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 750240.0,
+      "args": {
+        "GiB": 0.0
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 750240.0,
+      "args": {
+        "GHz": 1.5
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 1000250.0000000001,
+      "args": {
+        "Core 0": 0.0,
+        "Core 1": 0.0,
+        "Core 2": 4.0,
+        "Core 3": 0.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 1000250.0000000001,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 1000250.0000000001,
+      "args": {
+        "C": 40.25
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 1000250.0000000001,
+      "args": {
+        "GiB": 0.0
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 1000250.0000000001,
+      "args": {
+        "GHz": 1.5
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 1250290.0,
+      "args": {
+        "Core 0": 100.0,
+        "Core 1": 24.0,
+        "Core 2": 3.8461538461538463,
+        "Core 3": 4.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 1250290.0,
+      "args": {
+        "percent": 29.995560420721702
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 1250290.0,
+      "args": {
+        "C": 41.35
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 1250290.0,
+      "args": {
+        "GiB": 0.2196807861328125
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 1250290.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 1500250.0,
+      "args": {
+        "Core 0": 88.0,
+        "Core 1": 4.166666666666667,
+        "Core 2": 0.0,
+        "Core 3": 0.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 1500250.0,
+      "args": {
+        "percent": 23.003847252695948
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 1500250.0,
+      "args": {
+        "C": 42.45
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 1500250.0,
+      "args": {
+        "GiB": 0.4865570068359375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 1500250.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 1750270.0,
+      "args": {
+        "Core 0": 66.66666666666667,
+        "Core 1": 100.0,
+        "Core 2": 68.0,
+        "Core 3": 69.23076923076923
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 1750270.0,
+      "args": {
+        "percent": 78.99336961942386
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 1750270.0,
+      "args": {
+        "C": 43.55
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 1750270.0,
+      "args": {
+        "GiB": 0.7624664306640625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 1750270.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 2000260.0,
+      "args": {
+        "Core 0": 100.0,
+        "Core 1": 92.0,
+        "Core 2": 88.46153846153847,
+        "Core 3": 91.66666666666667
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 2000260.0,
+      "args": {
+        "percent": 87.00331170144729
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 2000260.0,
+      "args": {
+        "C": 46.85
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 2000260.0,
+      "args": {
+        "GiB": 0.8113555908203125
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 2000260.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 2253720.0,
+      "args": {
+        "Core 0": 100.0,
+        "Core 1": 88.88888888888889,
+        "Core 2": 91.66666666666667,
+        "Core 3": 84.61538461538461
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 2253720.0,
+      "args": {
+        "percent": 89.75755261973103
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 2253720.0,
+      "args": {
+        "C": 47.4
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 2253720.0,
+      "args": {
+        "GiB": 0.8730010986328125
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 2253720.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 2501730.0,
+      "args": {
+        "Core 0": 87.5,
+        "Core 1": 100.0,
+        "Core 2": 84.0,
+        "Core 3": 91.30434782608695
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 2501730.0,
+      "args": {
+        "percent": 88.70540810454983
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 2501730.0,
+      "args": {
+        "C": 46.85
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 2501730.0,
+      "args": {
+        "GiB": 0.9348297119140625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 2501730.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 2750440.0,
+      "args": {
+        "Core 0": 33.333333333333336,
+        "Core 1": 92.0,
+        "Core 2": 29.166666666666668,
+        "Core 3": 26.923076923076923
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 2750440.0,
+      "args": {
+        "percent": 50.260403167796134
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 2750440.0,
+      "args": {
+        "C": 47.4
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 2750440.0,
+      "args": {
+        "GiB": 1.448760986328125
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 2750440.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 3000680.0,
+      "args": {
+        "Core 0": 90.9090909090909,
+        "Core 1": 100.0,
+        "Core 2": 81.81818181818181,
+        "Core 3": 54.54545454545455
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 3000680.0,
+      "args": {
+        "percent": 77.92520272051824
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 3000680.0,
+      "args": {
+        "C": 47.4
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 3000680.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 3000680.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 3250590.0,
+      "args": {
+        "Core 0": 89.28571428571429,
+        "Core 1": 100.0,
+        "Core 2": 91.66666666666667,
+        "Core 3": 88.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 3250590.0,
+      "args": {
+        "percent": 88.03056173826648
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 3250590.0,
+      "args": {
+        "C": 47.4
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 3250590.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 3250590.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 3500520.0,
+      "args": {
+        "Core 0": 95.65217391304348,
+        "Core 1": 96.0,
+        "Core 2": 92.0,
+        "Core 3": 88.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 3500520.0,
+      "args": {
+        "percent": 88.02645230404997
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 3500520.0,
+      "args": {
+        "C": 48.5
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 3500520.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 3500520.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 3750260.0,
+      "args": {
+        "Core 0": 88.88888888888889,
+        "Core 1": 100.0,
+        "Core 2": 88.88888888888889,
+        "Core 3": 92.3076923076923
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 3750260.0,
+      "args": {
+        "percent": 93.09610124685638
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 3750260.0,
+      "args": {
+        "C": 48.5
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 3750260.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 3750260.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 4000510.0,
+      "args": {
+        "Core 0": 91.66666666666667,
+        "Core 1": 96.15384615384616,
+        "Core 2": 91.30434782608695,
+        "Core 3": 84.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 4000510.0,
+      "args": {
+        "percent": 82.91599615113243
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 4000510.0,
+      "args": {
+        "C": 49.05
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 4000510.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 4000510.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 4250570.0,
+      "args": {
+        "Core 0": 92.0,
+        "Core 1": 96.0,
+        "Core 2": 88.46153846153847,
+        "Core 3": 87.5
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 4250570.0,
+      "args": {
+        "percent": 83.98091381839329
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 4250570.0,
+      "args": {
+        "C": 49.05
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 4250570.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 4250570.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 4501070.0,
+      "args": {
+        "Core 0": 92.3076923076923,
+        "Core 1": 100.0,
+        "Core 2": 91.66666666666667,
+        "Core 3": 87.5
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 4501070.0,
+      "args": {
+        "percent": 89.81952203295182
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 4501070.0,
+      "args": {
+        "C": 49.6
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 4501070.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 4501070.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 4750340.0,
+      "args": {
+        "Core 0": 88.0,
+        "Core 1": 100.0,
+        "Core 2": 91.66666666666667,
+        "Core 3": 88.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 4750340.0,
+      "args": {
+        "percent": 83.24345749142991
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 4750340.0,
+      "args": {
+        "C": 50.15
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 4750340.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 4750340.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 5000420.0,
+      "args": {
+        "Core 0": 91.66666666666667,
+        "Core 1": 100.0,
+        "Core 2": 91.66666666666667,
+        "Core 3": 87.5
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 5000420.0,
+      "args": {
+        "percent": 84.9737451484638
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 5000420.0,
+      "args": {
+        "C": 48.5
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 5000420.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 5000420.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 5250670.0,
+      "args": {
+        "Core 0": 92.0,
+        "Core 1": 96.15384615384616,
+        "Core 2": 88.0,
+        "Core 3": 88.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 5250670.0,
+      "args": {
+        "percent": 94.90458141181493
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 5250670.0,
+      "args": {
+        "C": 51.25
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 5250670.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 5250670.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 5500680.0,
+      "args": {
+        "Core 0": 91.66666666666667,
+        "Core 1": 100.0,
+        "Core 2": 91.66666666666667,
+        "Core 3": 88.46153846153847
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 5500680.0,
+      "args": {
+        "percent": 82.99696794984415
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 5500680.0,
+      "args": {
+        "C": 50.7
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 5500680.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 5500680.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 5751120.0,
+      "args": {
+        "Core 0": 91.30434782608695,
+        "Core 1": 100.0,
+        "Core 2": 91.66666666666667,
+        "Core 3": 87.5
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 5751120.0,
+      "args": {
+        "percent": 88.84154579059509
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 5751120.0,
+      "args": {
+        "C": 50.7
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 5751120.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 5751120.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 6000280.0,
+      "args": {
+        "Core 0": 90.9090909090909,
+        "Core 1": 100.0,
+        "Core 2": 87.5,
+        "Core 3": 87.5
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 6000280.0,
+      "args": {
+        "percent": 89.29916326968491
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 6000280.0,
+      "args": {
+        "C": 51.25
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 6000280.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 6000280.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 6250350.0,
+      "args": {
+        "Core 0": 88.0,
+        "Core 1": 100.0,
+        "Core 2": 91.66666666666667,
+        "Core 3": 87.5
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 6250350.0,
+      "args": {
+        "percent": 83.977349953333
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 6250350.0,
+      "args": {
+        "C": 52.35
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 6250350.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 6250350.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 6500280.0,
+      "args": {
+        "Core 0": 90.9090909090909,
+        "Core 1": 96.0,
+        "Core 2": 91.30434782608695,
+        "Core 3": 86.95652173913044
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 6500280.0,
+      "args": {
+        "percent": 90.02527262355599
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 6500280.0,
+      "args": {
+        "C": 51.8
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 6500280.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 6500280.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 6750490.0,
+      "args": {
+        "Core 0": 91.66666666666667,
+        "Core 1": 100.0,
+        "Core 2": 92.3076923076923,
+        "Core 3": 80.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 6750490.0,
+      "args": {
+        "percent": 83.92997654082298
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 6750490.0,
+      "args": {
+        "C": 51.8
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 6750490.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 6750490.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 7001430.0,
+      "args": {
+        "Core 0": 87.5,
+        "Core 1": 96.15384615384616,
+        "Core 2": 86.95652173913044,
+        "Core 3": 91.66666666666667
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 7001430.0,
+      "args": {
+        "percent": 87.67136879166013
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 7001430.0,
+      "args": {
+        "C": 51.8
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 7001430.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 7001430.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 7250280.0,
+      "args": {
+        "Core 0": 91.66666666666667,
+        "Core 1": 95.65217391304348,
+        "Core 2": 87.5,
+        "Core 3": 95.83333333333333
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 7250280.0,
+      "args": {
+        "percent": 87.40147447537647
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 7250280.0,
+      "args": {
+        "C": 52.9
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 7250280.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 7250280.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 7501020.0,
+      "args": {
+        "Core 0": 91.66666666666667,
+        "Core 1": 88.0,
+        "Core 2": 87.5,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 7501020.0,
+      "args": {
+        "percent": 86.74288747860956
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 7501020.0,
+      "args": {
+        "C": 52.9
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 7501020.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 7501020.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 7750330.0,
+      "args": {
+        "Core 0": 87.5,
+        "Core 1": 91.66666666666667,
+        "Core 2": 88.0,
+        "Core 3": 96.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 7750330.0,
+      "args": {
+        "percent": 88.2454250110233
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 7750330.0,
+      "args": {
+        "C": 53.45
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 7750330.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 7750330.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 8000340.0,
+      "args": {
+        "Core 0": 95.65217391304348,
+        "Core 1": 91.66666666666667,
+        "Core 2": 87.5,
+        "Core 3": 91.66666666666667
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 8000340.0,
+      "args": {
+        "percent": 85.99531050686265
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 8000340.0,
+      "args": {
+        "C": 54.0
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 8000340.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 8000340.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 8250769.999999999,
+      "args": {
+        "Core 0": 100.0,
+        "Core 1": 88.0,
+        "Core 2": 84.0,
+        "Core 3": 91.66666666666667
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 8250769.999999999,
+      "args": {
+        "percent": 80.86068544800258
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 8250769.999999999,
+      "args": {
+        "C": 53.45
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 8250769.999999999,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 8250769.999999999,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 8500280.0,
+      "args": {
+        "Core 0": 100.0,
+        "Core 1": 91.30434782608695,
+        "Core 2": 86.95652173913044,
+        "Core 3": 88.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 8500280.0,
+      "args": {
+        "percent": 95.18799055429517
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 8500280.0,
+      "args": {
+        "C": 52.9
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 8500280.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 8500280.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 8750340.0,
+      "args": {
+        "Core 0": 96.15384615384616,
+        "Core 1": 88.46153846153847,
+        "Core 2": 83.33333333333333,
+        "Core 3": 91.66666666666667
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 8750340.0,
+      "args": {
+        "percent": 77.97856961925612
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 8750340.0,
+      "args": {
+        "C": 52.9
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 8750340.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 8750340.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 9000440.0,
+      "args": {
+        "Core 0": 100.0,
+        "Core 1": 91.30434782608695,
+        "Core 2": 86.95652173913044,
+        "Core 3": 90.9090909090909
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 9000440.0,
+      "args": {
+        "percent": 87.96621324125623
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 9000440.0,
+      "args": {
+        "C": 53.45
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 9000440.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 9000440.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 9250630.0,
+      "args": {
+        "Core 0": 100.0,
+        "Core 1": 91.30434782608695,
+        "Core 2": 91.66666666666667,
+        "Core 3": 87.5
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 9250630.0,
+      "args": {
+        "percent": 90.92926284616946
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 9250630.0,
+      "args": {
+        "C": 53.45
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 9250630.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 9250630.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 9500340.0,
+      "args": {
+        "Core 0": 96.0,
+        "Core 1": 86.95652173913044,
+        "Core 2": 86.95652173913044,
+        "Core 3": 90.9090909090909
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 9500340.0,
+      "args": {
+        "percent": 84.10012759383515
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 9500340.0,
+      "args": {
+        "C": 53.45
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 9500340.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 9500340.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 9750310.0,
+      "args": {
+        "Core 0": 92.0,
+        "Core 1": 91.66666666666667,
+        "Core 2": 88.0,
+        "Core 3": 92.3076923076923
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 9750310.0,
+      "args": {
+        "percent": 86.00933856257731
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 9750310.0,
+      "args": {
+        "C": 54.0
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 9750310.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 9750310.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 10000980.0,
+      "args": {
+        "Core 0": 91.66666666666667,
+        "Core 1": 91.66666666666667,
+        "Core 2": 87.5,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 10000980.0,
+      "args": {
+        "percent": 87.76441397768797
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 10000980.0,
+      "args": {
+        "C": 54.55
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 10000980.0,
+      "args": {
+        "GiB": 1.920013427734375
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 10000980.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 10250270.0,
+      "args": {
+        "Core 0": 100.0,
+        "Core 1": 30.76923076923077,
+        "Core 2": 25.0,
+        "Core 3": 52.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 10250270.0,
+      "args": {
+        "percent": 41.11706999708533
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 10250270.0,
+      "args": {
+        "C": 51.8
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 10250270.0,
+      "args": {
+        "GiB": 0.4250946044921875
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 10250270.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 10500280.0,
+      "args": {
+        "Core 0": 88.46153846153847,
+        "Core 1": 0.0,
+        "Core 2": 4.0,
+        "Core 3": 8.333333333333334
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 10500280.0,
+      "args": {
+        "percent": 24.99901454240197
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 10500280.0,
+      "args": {
+        "C": 52.9
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 10500280.0,
+      "args": {
+        "GiB": 0.6358184814453125
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 10500280.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 10751010.0,
+      "args": {
+        "Core 0": 72.0,
+        "Core 1": 70.83333333333333,
+        "Core 2": 73.07692307692308,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 10751010.0,
+      "args": {
+        "percent": 78.76889741107347
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 10751010.0,
+      "args": {
+        "C": 54.0
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 10751010.0,
+      "args": {
+        "GiB": 0.835113525390625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 10751010.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 11000270.0,
+      "args": {
+        "Core 0": 92.0,
+        "Core 1": 92.0,
+        "Core 2": 91.66666666666667,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 11000270.0,
+      "args": {
+        "percent": 93.27537426075854
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 11000270.0,
+      "args": {
+        "C": 52.35
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 11000270.0,
+      "args": {
+        "GiB": 0.8874664306640625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 11000270.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 11253840.0,
+      "args": {
+        "Core 0": 88.0,
+        "Core 1": 88.0,
+        "Core 2": 80.0,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 11253840.0,
+      "args": {
+        "percent": 84.79244569361877
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 11253840.0,
+      "args": {
+        "C": 54.0
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 11253840.0,
+      "args": {
+        "GiB": 0.9417266845703125
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 11253840.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 11500260.0,
+      "args": {
+        "Core 0": 88.0,
+        "Core 1": 88.0,
+        "Core 2": 87.5,
+        "Core 3": 96.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 11500260.0,
+      "args": {
+        "percent": 90.29156484829744
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 11500260.0,
+      "args": {
+        "C": 54.55
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 11500260.0,
+      "args": {
+        "GiB": 1.0091705322265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 11500260.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 11750260.0,
+      "args": {
+        "Core 0": 28.0,
+        "Core 1": 32.0,
+        "Core 2": 26.923076923076923,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 11750260.0,
+      "args": {
+        "percent": 50.000092003198134
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 11750260.0,
+      "args": {
+        "C": 52.35
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 11750260.0,
+      "args": {
+        "GiB": 1.5185089111328125
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 11750260.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 12000260.0,
+      "args": {
+        "Core 0": 91.30434782608695,
+        "Core 1": 87.5,
+        "Core 2": 91.30434782608695,
+        "Core 3": 96.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 12000260.0,
+      "args": {
+        "percent": 88.00117182801924
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 12000260.0,
+      "args": {
+        "C": 54.0
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 12000260.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 12000260.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 12250260.0,
+      "args": {
+        "Core 0": 91.66666666666667,
+        "Core 1": 91.30434782608695,
+        "Core 2": 92.0,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 12250260.0,
+      "args": {
+        "percent": 91.99759332891702
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 12250260.0,
+      "args": {
+        "C": 54.0
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 12250260.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 12250260.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 12500420.0,
+      "args": {
+        "Core 0": 91.66666666666667,
+        "Core 1": 87.5,
+        "Core 2": 86.36363636363636,
+        "Core 3": 95.83333333333333
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 12500420.0,
+      "args": {
+        "percent": 82.94612715203348
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 12500420.0,
+      "args": {
+        "C": 54.0
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 12500420.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 12500420.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 12750320.0,
+      "args": {
+        "Core 0": 86.36363636363636,
+        "Core 1": 90.9090909090909,
+        "Core 2": 87.5,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 12750320.0,
+      "args": {
+        "percent": 90.03659989450566
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 12750320.0,
+      "args": {
+        "C": 54.55
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 12750320.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 12750320.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 13000260.0,
+      "args": {
+        "Core 0": 92.0,
+        "Core 1": 92.0,
+        "Core 2": 88.0,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 13000260.0,
+      "args": {
+        "percent": 86.02164441224343
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 13000260.0,
+      "args": {
+        "C": 55.1
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 13000260.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 13000260.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 13250330.0,
+      "args": {
+        "Core 0": 91.30434782608695,
+        "Core 1": 91.66666666666667,
+        "Core 2": 91.66666666666667,
+        "Core 3": 96.15384615384616
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 13250330.0,
+      "args": {
+        "percent": 86.97621896136252
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 13250330.0,
+      "args": {
+        "C": 55.65
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 13250330.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 13250330.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 13500330.0,
+      "args": {
+        "Core 0": 88.46153846153847,
+        "Core 1": 91.66666666666667,
+        "Core 2": 87.5,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 13500330.0,
+      "args": {
+        "percent": 86.00085863350404
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 13500330.0,
+      "args": {
+        "C": 55.1
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 13500330.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 13500330.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 13750380.0,
+      "args": {
+        "Core 0": 92.0,
+        "Core 1": 87.5,
+        "Core 2": 82.6086956521739,
+        "Core 3": 95.83333333333333
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 13750380.0,
+      "args": {
+        "percent": 87.98007603799984
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 13750380.0,
+      "args": {
+        "C": 56.75
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 13750380.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 13750380.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 14000450.0,
+      "args": {
+        "Core 0": 92.0,
+        "Core 1": 92.3076923076923,
+        "Core 2": 88.46153846153847,
+        "Core 3": 95.83333333333333
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 14000450.0,
+      "args": {
+        "percent": 86.97728814342494
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 14000450.0,
+      "args": {
+        "C": 56.2
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 14000450.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 14000450.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 14253780.0,
+      "args": {
+        "Core 0": 92.5925925925926,
+        "Core 1": 88.88888888888889,
+        "Core 2": 88.88888888888889,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 14253780.0,
+      "args": {
+        "percent": 85.85580585530812
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 14253780.0,
+      "args": {
+        "C": 56.2
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 14253780.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 14253780.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 14501960.0,
+      "args": {
+        "Core 0": 91.66666666666667,
+        "Core 1": 90.9090909090909,
+        "Core 2": 86.36363636363636,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 14501960.0,
+      "args": {
+        "percent": 85.62130276654042
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 14501960.0,
+      "args": {
+        "C": 55.1
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 14501960.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 14501960.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 14750640.0,
+      "args": {
+        "Core 0": 88.46153846153847,
+        "Core 1": 91.66666666666667,
+        "Core 2": 88.0,
+        "Core 3": 96.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 14750640.0,
+      "args": {
+        "percent": 87.46232937307948
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 14750640.0,
+      "args": {
+        "C": 56.75
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 14750640.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 14750640.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 15000540.0,
+      "args": {
+        "Core 0": 91.66666666666667,
+        "Core 1": 91.66666666666667,
+        "Core 2": 86.95652173913044,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 15000540.0,
+      "args": {
+        "percent": 86.03454630835866
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 15000540.0,
+      "args": {
+        "C": 55.65
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 15000540.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 15000540.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 15250490.0,
+      "args": {
+        "Core 0": 92.0,
+        "Core 1": 84.61538461538461,
+        "Core 2": 87.5,
+        "Core 3": 96.15384615384616
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 15250490.0,
+      "args": {
+        "percent": 89.01887697485253
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 15250490.0,
+      "args": {
+        "C": 54.55
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 15250490.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 15250490.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 15500510.0,
+      "args": {
+        "Core 0": 87.5,
+        "Core 1": 84.0,
+        "Core 2": 87.5,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 15500510.0,
+      "args": {
+        "percent": 97.99274736350887
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 15500510.0,
+      "args": {
+        "C": 57.3
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 15500510.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 15500510.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 15751150.0,
+      "args": {
+        "Core 0": 92.0,
+        "Core 1": 92.3076923076923,
+        "Core 2": 91.30434782608695,
+        "Core 3": 96.15384615384616
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 15751150.0,
+      "args": {
+        "percent": 69.81984358309822
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 15751150.0,
+      "args": {
+        "C": 56.2
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 15751150.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 15751150.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 16000360.0,
+      "args": {
+        "Core 0": 87.5,
+        "Core 1": 90.9090909090909,
+        "Core 2": 86.95652173913044,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 16000360.0,
+      "args": {
+        "percent": 86.2728949754518
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 16000360.0,
+      "args": {
+        "C": 56.75
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 16000360.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 16000360.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 16250319.999999998,
+      "args": {
+        "Core 0": 91.66666666666667,
+        "Core 1": 87.5,
+        "Core 2": 88.0,
+        "Core 3": 96.15384615384616
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 16250319.999999998,
+      "args": {
+        "percent": 93.01584579770973
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 16250319.999999998,
+      "args": {
+        "C": 57.3
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 16250319.999999998,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 16250319.999999998,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 16500660.0,
+      "args": {
+        "Core 0": 90.9090909090909,
+        "Core 1": 91.66666666666667,
+        "Core 2": 78.26086956521739,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 16500660.0,
+      "args": {
+        "percent": 81.88985421863379
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 16500660.0,
+      "args": {
+        "C": 56.75
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 16500660.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 16500660.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 16750879.999999998,
+      "args": {
+        "Core 0": 92.0,
+        "Core 1": 92.0,
+        "Core 2": 87.5,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 16750879.999999998,
+      "args": {
+        "percent": 84.92446003704116
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 16750879.999999998,
+      "args": {
+        "C": 57.3
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 16750879.999999998,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 16750879.999999998,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 17000340.0,
+      "args": {
+        "Core 0": 88.0,
+        "Core 1": 91.66666666666667,
+        "Core 2": 88.46153846153847,
+        "Core 3": 96.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 17000340.0,
+      "args": {
+        "percent": 85.1822061064254
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 17000340.0,
+      "args": {
+        "C": 57.85
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 17000340.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 17000340.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 17250320.0,
+      "args": {
+        "Core 0": 92.0,
+        "Core 1": 88.46153846153847,
+        "Core 2": 88.0,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 17250320.0,
+      "args": {
+        "percent": 89.01028423743556
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 17250320.0,
+      "args": {
+        "C": 56.2
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 17250320.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 17250320.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 17500260.0,
+      "args": {
+        "Core 0": 90.9090909090909,
+        "Core 1": 90.9090909090909,
+        "Core 2": 85.0,
+        "Core 3": 95.83333333333333
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 17500260.0,
+      "args": {
+        "percent": 85.01806021030343
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 17500260.0,
+      "args": {
+        "C": 56.75
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 17500260.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 17500260.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 17750650.0,
+      "args": {
+        "Core 0": 92.0,
+        "Core 1": 88.46153846153847,
+        "Core 2": 88.46153846153847,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 17750650.0,
+      "args": {
+        "percent": 91.85592838638033
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 17750650.0,
+      "args": {
+        "C": 57.3
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 17750650.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 17750650.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 18000550.0,
+      "args": {
+        "Core 0": 87.5,
+        "Core 1": 91.66666666666667,
+        "Core 2": 88.0,
+        "Core 3": 96.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 18000550.0,
+      "args": {
+        "percent": 83.03321794793202
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 18000550.0,
+      "args": {
+        "C": 56.2
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 18000550.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 18000550.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 18250450.0,
+      "args": {
+        "Core 0": 91.66666666666667,
+        "Core 1": 91.30434782608695,
+        "Core 2": 83.33333333333333,
+        "Core 3": 100.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 18250450.0,
+      "args": {
+        "percent": 88.035852058977
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 18250450.0,
+      "args": {
+        "C": 57.3
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 18250450.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 18250450.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 18500670.0,
+      "args": {
+        "Core 0": 87.5,
+        "Core 1": 92.0,
+        "Core 2": 88.0,
+        "Core 3": 91.30434782608695
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 18500670.0,
+      "args": {
+        "percent": 62.94532066164231
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 18500670.0,
+      "args": {
+        "C": 56.75
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 18500670.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 18500670.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 18751910.0,
+      "args": {
+        "Core 0": 96.0,
+        "Core 1": 92.0,
+        "Core 2": 88.0,
+        "Core 3": 88.88888888888889
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 18751910.0,
+      "args": {
+        "percent": 90.55239624469509
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 18751910.0,
+      "args": {
+        "C": 56.75
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 18751910.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 18751910.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 19000280.0,
+      "args": {
+        "Core 0": 100.0,
+        "Core 1": 91.30434782608695,
+        "Core 2": 87.5,
+        "Core 3": 91.30434782608695
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 19000280.0,
+      "args": {
+        "percent": 91.59635677166638
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 19000280.0,
+      "args": {
+        "C": 57.85
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 19000280.0,
+      "args": {
+        "GiB": 1.9867095947265625
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 19000280.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 19250250.0,
+      "args": {
+        "Core 0": 100.0,
+        "Core 1": 50.0,
+        "Core 2": 41.666666666666664,
+        "Core 3": 50.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 19250250.0,
+      "args": {
+        "percent": 42.00523284539439
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 19250250.0,
+      "args": {
+        "C": 55.65
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 19250250.0,
+      "args": {
+        "GiB": 0.0
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 19250250.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 19500230.0,
+      "args": {
+        "Core 0": 0.0,
+        "Core 1": 0.0,
+        "Core 2": 4.0,
+        "Core 3": 0.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 19500230.0,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 19500230.0,
+      "args": {
+        "C": 53.45
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 19500230.0,
+      "args": {
+        "GiB": 0.0
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 19500230.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 19750190.0,
+      "args": {
+        "Core 0": 0.0,
+        "Core 1": 0.0,
+        "Core 2": 0.0,
+        "Core 3": 0.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 19750190.0,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 19750190.0,
+      "args": {
+        "C": 53.45
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 19750190.0,
+      "args": {
+        "GiB": 0.0
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 19750190.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 20000220.0,
+      "args": {
+        "Core 0": 0.0,
+        "Core 1": 0.0,
+        "Core 2": 0.0,
+        "Core 3": 0.0
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 20000220.0,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 20000220.0,
+      "args": {
+        "C": 52.9
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 20000220.0,
+      "args": {
+        "GiB": 0.0
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 20000220.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Per-core CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 0,
+      "ts": 20250220.0,
+      "args": {
+        "Core 0": 0.0,
+        "Core 1": 0.0,
+        "Core 2": 0.0,
+        "Core 3": 3.8461538461538463
+      }
+    },
+    {
+      "name": "Benchmark CPU (%)",
+      "ph": "C",
+      "pid": 100001,
+      "tid": 1,
+      "ts": 20250220.0,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "CPU temperature (C)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 0,
+      "ts": 20250220.0,
+      "args": {
+        "C": 51.8
+      }
+    },
+    {
+      "name": "Benchmark RSS (GiB)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 1,
+      "ts": 20250220.0,
+      "args": {
+        "GiB": 0.0
+      }
+    },
+    {
+      "name": "CPU frequency (GHz)",
+      "ph": "C",
+      "pid": 100002,
+      "tid": 2,
+      "ts": 20250220.0,
+      "args": {
+        "GHz": 2.4
+      }
+    },
+    {
+      "name": "Prefill",
+      "ph": "X",
+      "pid": 19112,
+      "tid": 0,
+      "ts": 10470599.548018072,
+      "args": {},
+      "dur": 1107289.9380233139
+    },
+    {
+      "name": "Decode",
+      "ph": "X",
+      "pid": 19112,
+      "tid": 0,
+      "ts": 11578192.041022703,
+      "args": {},
+      "dur": 7557683.4109961055
+    },
+    {
+      "name": "Warm-up",
+      "ph": "X",
+      "pid": 19112,
+      "tid": 0,
+      "ts": 1147851.4240006916,
+      "args": {},
+      "dur": 8995636.555016972
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 0,
+      "args": {
+        "name": "TID 19112 (python)"
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 1255650.3459927626,
+      "args": {
+        "percent": 95.66997418815718
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 1506234.4390316866,
+      "args": {
+        "percent": 87.7948784904821
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 1758278.509019874,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 0,
+      "args": {
+        "name": "TID 19115 (python)"
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 1758278.509019874,
+      "args": {
+        "percent": 67.44852200171479
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 0,
+      "args": {
+        "name": "TID 19116 (python)"
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 1758278.509019874,
+      "args": {
+        "percent": 63.48096188396686
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 0,
+      "args": {
+        "name": "TID 19117 (python)"
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 1758278.509019874,
+      "args": {
+        "percent": 63.48096188396686
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 0,
+      "args": {
+        "name": "TID 19118 (execution_threa)"
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 1758278.509019874,
+      "args": {
+        "percent": 103.15656306144615
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 2013002.6810220443,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 2013002.6810220443,
+      "args": {
+        "percent": 86.36793213253652
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 2013002.6810220443,
+      "args": {
+        "percent": 86.36793213253652
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 2013002.6810220443,
+      "args": {
+        "percent": 86.36793213253652
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 2013002.6810220443,
+      "args": {
+        "percent": 98.14537742333697
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 2264227.9760329984,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 2264227.9760329984,
+      "args": {
+        "percent": 87.57079974387426
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 2264227.9760329984,
+      "args": {
+        "percent": 87.57079974387426
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 2264227.9760329984,
+      "args": {
+        "percent": 83.59030884642543
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 2264227.9760329984,
+      "args": {
+        "percent": 95.53178153877192
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 2525161.3300060853,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 2525161.3300060853,
+      "args": {
+        "percent": 80.48032066519933
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 2525161.3300060853,
+      "args": {
+        "percent": 80.48032066519933
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 2525161.3300060853,
+      "args": {
+        "percent": 84.31271688735168
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 2525161.3300060853,
+      "args": {
+        "percent": 99.64230177596107
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 2775824.5349978097,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 2775824.5349978097,
+      "args": {
+        "percent": 27.925917568280934
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 2775824.5349978097,
+      "args": {
+        "percent": 31.91533436374964
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 2775824.5349978097,
+      "args": {
+        "percent": 27.925917568280934
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 2775824.5349978097,
+      "args": {
+        "percent": 95.74600309124892
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 3031551.518011838,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 3031551.518011838,
+      "args": {
+        "percent": 78.20840712340024
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 3031551.518011838,
+      "args": {
+        "percent": 70.38756641106022
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 3031551.518011838,
+      "args": {
+        "percent": 70.38756641106022
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 3031551.518011838,
+      "args": {
+        "percent": 97.7605089042503
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 0,
+      "args": {
+        "name": "TID 19119 (callback_thread)"
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 3031551.518011838,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 3284051.6419964842,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 3284051.6419964842,
+      "args": {
+        "percent": 83.16827599370589
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 3284051.6419964842,
+      "args": {
+        "percent": 87.12867008864427
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 3284051.6419964842,
+      "args": {
+        "percent": 83.16827599370589
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 3284051.6419964842,
+      "args": {
+        "percent": 99.0098523734594
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 3284051.6419964842,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 3537297.800008673,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 3537297.800008673,
+      "args": {
+        "percent": 86.8719990569062
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 3537297.800008673,
+      "args": {
+        "percent": 82.92327182704683
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 3537297.800008673,
+      "args": {
+        "percent": 82.92327182704683
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 3537297.800008673,
+      "args": {
+        "percent": 94.76945351662495
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 3537297.800008673,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 3793755.2250223234,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 3793755.2250223234,
+      "args": {
+        "percent": 85.78421934490306
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 3793755.2250223234,
+      "args": {
+        "percent": 81.88493664740747
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 3793755.2250223234,
+      "args": {
+        "percent": 85.78421934490306
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 3793755.2250223234,
+      "args": {
+        "percent": 101.38135013488544
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 3793755.2250223234,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 4046326.145005878,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 4046326.145005878,
+      "args": {
+        "percent": 79.18567981342522
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 4046326.145005878,
+      "args": {
+        "percent": 83.14496380409649
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 4046326.145005878,
+      "args": {
+        "percent": 71.2671118320827
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 4046326.145005878,
+      "args": {
+        "percent": 95.02281577611028
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 4046326.145005878,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 4298699.436010793,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 4298699.436010793,
+      "args": {
+        "percent": 83.21007312771081
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 4298699.436010793,
+      "args": {
+        "percent": 87.1724575623637
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 4298699.436010793,
+      "args": {
+        "percent": 79.24768869305791
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 4298699.436010793,
+      "args": {
+        "percent": 99.05961086632239
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 4298699.436010793,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 4551647.078013048,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 4551647.078013048,
+      "args": {
+        "percent": 86.97452099515479
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 4551647.078013048,
+      "args": {
+        "percent": 86.97452099515479
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 4551647.078013048,
+      "args": {
+        "percent": 79.06774635923162
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 4551647.078013048,
+      "args": {
+        "percent": 98.83468294903953
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 4551647.078013048,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 4804609.256039839,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 4804609.256039839,
+      "args": {
+        "percent": 86.96952315800326
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 4804609.256039839,
+      "args": {
+        "percent": 79.06320287091205
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 4804609.256039839,
+      "args": {
+        "percent": 83.01636301445765
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 4804609.256039839,
+      "args": {
+        "percent": 94.87584344509446
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 4804609.256039839,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 5056741.233041976,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 5056741.233041976,
+      "args": {
+        "percent": 87.2558897985938
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 5056741.233041976,
+      "args": {
+        "percent": 91.22206660762079
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 5056741.233041976,
+      "args": {
+        "percent": 87.2558897985938
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 5056741.233041976,
+      "args": {
+        "percent": 99.15442022567477
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 5056741.233041976,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 5308802.4140452035,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 5308802.4140452035,
+      "args": {
+        "percent": 87.28039721323957
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 5308802.4140452035,
+      "args": {
+        "percent": 79.34581564839961
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 5308802.4140452035,
+      "args": {
+        "percent": 75.37852486597963
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 5308802.4140452035,
+      "args": {
+        "percent": 99.1822695604995
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 5308802.4140452035,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 5562269.16401647,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 5562269.16401647,
+      "args": {
+        "percent": 86.79639440871016
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 5562269.16401647,
+      "args": {
+        "percent": 78.90581309882741
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 5562269.16401647,
+      "args": {
+        "percent": 82.85110375376878
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 5562269.16401647,
+      "args": {
+        "percent": 94.6869757185929
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 5562269.16401647,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 5815007.658035029,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 5815007.658035029,
+      "args": {
+        "percent": 87.04649477884661
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 5815007.658035029,
+      "args": {
+        "percent": 83.08983592526268
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 5815007.658035029,
+      "args": {
+        "percent": 83.08983592526268
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 5815007.658035029,
+      "args": {
+        "percent": 94.95981248601448
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 5815007.658035029,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 6067134.228011128,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 6067134.228011128,
+      "args": {
+        "percent": 87.2577610605878
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 6067134.228011128,
+      "args": {
+        "percent": 91.22402292697815
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 6067134.228011128,
+      "args": {
+        "percent": 83.29149919419744
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 6067134.228011128,
+      "args": {
+        "percent": 99.15654665975886
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 6067134.228011128,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 6320763.032999821,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 6320763.032999821,
+      "args": {
+        "percent": 82.79816640281123
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 6320763.032999821,
+      "args": {
+        "percent": 78.85539657410594
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 6320763.032999821,
+      "args": {
+        "percent": 82.79816640281123
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 6320763.032999821,
+      "args": {
+        "percent": 98.56924571763243
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 6320763.032999821,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 6571947.884047404,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 6571947.884047404,
+      "args": {
+        "percent": 75.64150433738043
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 6571947.884047404,
+      "args": {
+        "percent": 79.62263614461098
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 6571947.884047404,
+      "args": {
+        "percent": 91.56603156630263
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 6571947.884047404,
+      "args": {
+        "percent": 99.52829518076372
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 6571947.884047404,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 6824340.39801592,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 6824340.39801592,
+      "args": {
+        "percent": 87.16581824904806
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 6824340.39801592,
+      "args": {
+        "percent": 83.20373560136404
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 6824340.39801592,
+      "args": {
+        "percent": 87.16581824904806
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 6824340.39801592,
+      "args": {
+        "percent": 99.05206619210006
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 6824340.39801592,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 7076791.152008809,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 7076791.152008809,
+      "args": {
+        "percent": 87.1457092206573
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 7076791.152008809,
+      "args": {
+        "percent": 79.22337201877936
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 7076791.152008809,
+      "args": {
+        "percent": 83.18454061971833
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 7076791.152008809,
+      "args": {
+        "percent": 95.06804642253523
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 7076791.152008809,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 7328787.63001645,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 7328787.63001645,
+      "args": {
+        "percent": 79.3661885996422
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 7328787.63001645,
+      "args": {
+        "percent": 87.30280745960643
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 7328787.63001645,
+      "args": {
+        "percent": 83.33449802962431
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 7328787.63001645,
+      "args": {
+        "percent": 95.23942631957064
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 7328787.63001645,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 7581453.32703134,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 7581453.32703134,
+      "args": {
+        "percent": 83.11377542778348
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 7581453.32703134,
+      "args": {
+        "percent": 87.07157425767792
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 7581453.32703134,
+      "args": {
+        "percent": 83.11377542778348
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 7581453.32703134,
+      "args": {
+        "percent": 94.98717191746682
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 7581453.32703134,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 7834456.339012831,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 7834456.339012831,
+      "args": {
+        "percent": 83.00296441346833
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 7834456.339012831,
+      "args": {
+        "percent": 86.9554865283954
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 7834456.339012831,
+      "args": {
+        "percent": 83.00296441346833
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 7834456.339012831,
+      "args": {
+        "percent": 98.81305287317659
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 7834456.339012831,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 8087997.089023702,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 8087997.089023702,
+      "args": {
+        "percent": 82.82692229592142
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 8087997.089023702,
+      "args": {
+        "percent": 70.9945048250755
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 8087997.089023702,
+      "args": {
+        "percent": 74.93864398202415
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 8087997.089023702,
+      "args": {
+        "percent": 94.65933976676733
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 8087997.089023702,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 8338781.515019946,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 8338781.515019946,
+      "args": {
+        "percent": 87.72474571578658
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 8338781.515019946,
+      "args": {
+        "percent": 79.74976883253326
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 8338781.515019946,
+      "args": {
+        "percent": 79.74976883253326
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 8338781.515019946,
+      "args": {
+        "percent": 95.69972259903992
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 8338781.515019946,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 8589717.83000743,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 8589717.83000743,
+      "args": {
+        "percent": 87.67164689214977
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 8589717.83000743,
+      "args": {
+        "percent": 79.7014971746816
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 8589717.83000743,
+      "args": {
+        "percent": 87.67164689214977
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 8589717.83000743,
+      "args": {
+        "percent": 99.62687146835201
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 8589717.83000743,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 8844106.652017217,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 8844106.652017217,
+      "args": {
+        "percent": 86.48178731356995
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 8844106.652017217,
+      "args": {
+        "percent": 82.55079698113497
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 8844106.652017217,
+      "args": {
+        "percent": 78.61980664869996
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 8844106.652017217,
+      "args": {
+        "percent": 98.27475831087494
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 8844106.652017217,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 9094880.81902964,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 9094880.81902964,
+      "args": {
+        "percent": 87.72833446959521
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 9094880.81902964,
+      "args": {
+        "percent": 83.74068290279543
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 9094880.81902964,
+      "args": {
+        "percent": 83.74068290279543
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 9094880.81902964,
+      "args": {
+        "percent": 91.715986036395
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 9094880.81902964,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 9346682.816045359,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 9346682.816045359,
+      "args": {
+        "percent": 83.39886199825932
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 9346682.816045359,
+      "args": {
+        "percent": 87.37023637912881
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 9346682.816045359,
+      "args": {
+        "percent": 79.42748761738983
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 9346682.816045359,
+      "args": {
+        "percent": 99.28435952173727
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 9346682.816045359,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 9597384.743043222,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 9597384.743043222,
+      "args": {
+        "percent": 83.7648128655151
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 9597384.743043222,
+      "args": {
+        "percent": 79.77601225287152
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 9597384.743043222,
+      "args": {
+        "percent": 91.74241409080224
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 9597384.743043222,
+      "args": {
+        "percent": 99.7200153160894
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 9597384.743043222,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 9849029.40801112,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 9849029.40801112,
+      "args": {
+        "percent": 83.45100422724607
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 9849029.40801112,
+      "args": {
+        "percent": 83.45100422724607
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 9849029.40801112,
+      "args": {
+        "percent": 83.45100422724607
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19118,
+      "ts": 9849029.40801112,
+      "args": {
+        "percent": 95.37257625970979
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19119,
+      "ts": 9849029.40801112,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 10101843.772048596,
+      "args": {
+        "percent": 11.866414360678053
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19115,
+      "ts": 10101843.772048596,
+      "args": {
+        "percent": 79.10942907118702
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19116,
+      "ts": 10101843.772048596,
+      "args": {
+        "percent": 71.19848616406831
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19117,
+      "ts": 10101843.772048596,
+      "args": {
+        "percent": 75.15395761762767
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 10352486.458024941,
+      "args": {
+        "percent": 95.75384139581494
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 10603249.14404191,
+      "args": {
+        "percent": 47.85400966389372
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 0,
+      "args": {
+        "name": "TID 19121 (python)"
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 10603249.14404191,
+      "args": {
+        "percent": 19.93917069328905
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 0,
+      "args": {
+        "name": "TID 19122 (python)"
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 10603249.14404191,
+      "args": {
+        "percent": 19.93917069328905
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 0,
+      "args": {
+        "name": "TID 19123 (python)"
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 10603249.14404191,
+      "args": {
+        "percent": 19.93917069328905
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 10855083.474016283,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 10855083.474016283,
+      "args": {
+        "percent": 83.38815443524747
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 10855083.474016283,
+      "args": {
+        "percent": 83.38815443524747
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 10855083.474016283,
+      "args": {
+        "percent": 83.38815443524747
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 0,
+      "args": {
+        "name": "TID 19124 (execution_threa)"
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 10855083.474016283,
+      "args": {
+        "percent": 99.27161242291366
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 11109719.240048435,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 11109719.240048435,
+      "args": {
+        "percent": 86.3979178683883
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 11109719.240048435,
+      "args": {
+        "percent": 82.47073978346157
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 11109719.240048435,
+      "args": {
+        "percent": 78.54356169853483
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 11109719.240048435,
+      "args": {
+        "percent": 98.17945212316853
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 11360497.054993175,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 11360497.054993175,
+      "args": {
+        "percent": 87.72705833188539
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 11360497.054993175,
+      "args": {
+        "percent": 91.71465189242564
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 11360497.054993175,
+      "args": {
+        "percent": 91.71465189242564
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 11360497.054993175,
+      "args": {
+        "percent": 95.70224545296588
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 11611654.517997522,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 11611654.517997522,
+      "args": {
+        "percent": 71.66818690029714
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 11611654.517997522,
+      "args": {
+        "percent": 63.70505502248634
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 11611654.517997522,
+      "args": {
+        "percent": 67.68662096139174
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 11611654.517997522,
+      "args": {
+        "percent": 99.5391484726349
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 11862520.037044305,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 11862520.037044305,
+      "args": {
+        "percent": 43.84819421097337
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 11862520.037044305,
+      "args": {
+        "percent": 39.86199473724852
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 11862520.037044305,
+      "args": {
+        "percent": 39.86199473724852
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 11862520.037044305,
+      "args": {
+        "percent": 99.65498684312129
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 0,
+      "args": {
+        "name": "TID 19125 (callback_thread)"
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 11862520.037044305,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 12115332.529996522,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 12115332.529996522,
+      "args": {
+        "percent": 83.06551529464633
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 12115332.529996522,
+      "args": {
+        "percent": 87.02101602296283
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 12115332.529996522,
+      "args": {
+        "percent": 83.06551529464633
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 12115332.529996522,
+      "args": {
+        "percent": 98.8875182079123
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 12115332.529996522,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 12367952.766013332,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 12367952.766013332,
+      "args": {
+        "percent": 83.12873240527972
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 12367952.766013332,
+      "args": {
+        "percent": 87.0872434721978
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 12367952.766013332,
+      "args": {
+        "percent": 83.12873240527972
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 12367952.766013332,
+      "args": {
+        "percent": 95.00426560603397
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 12367952.766013332,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 12620584.40799592,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 12620584.40799592,
+      "args": {
+        "percent": 83.12497925911947
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 12620584.40799592,
+      "args": {
+        "percent": 83.12497925911947
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 12620584.40799592,
+      "args": {
+        "percent": 87.08331160479183
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 12620584.40799592,
+      "args": {
+        "percent": 94.99997629613654
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 12620584.40799592,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 12881807.614001445,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 12881807.614001445,
+      "args": {
+        "percent": 80.39102008248017
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 12881807.614001445,
+      "args": {
+        "percent": 80.39102008248017
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 12881807.614001445,
+      "args": {
+        "percent": 88.04730770938303
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 12881807.614001445,
+      "args": {
+        "percent": 99.53173914973735
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 12881807.614001445,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 13135535.345005337,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 13135535.345005337,
+      "args": {
+        "percent": 86.70711677023023
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 13135535.345005337,
+      "args": {
+        "percent": 82.76588418976522
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 13135535.345005337,
+      "args": {
+        "percent": 82.76588418976522
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 13135535.345005337,
+      "args": {
+        "percent": 98.53081451162525
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 13135535.345005337,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 13386308.198038023,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 13386308.198038023,
+      "args": {
+        "percent": 91.71646660255595
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 13386308.198038023,
+      "args": {
+        "percent": 79.75344921961387
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 13386308.198038023,
+      "args": {
+        "percent": 79.75344921961387
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 13386308.198038023,
+      "args": {
+        "percent": 95.70413906353664
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 13386308.198038023,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 13637101.08702071,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 13637101.08702071,
+      "args": {
+        "percent": 87.72178545109672
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 13637101.08702071,
+      "args": {
+        "percent": 75.75972379867444
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 13637101.08702071,
+      "args": {
+        "percent": 83.73443156695596
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 13637101.08702071,
+      "args": {
+        "percent": 95.69649321937824
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 13637101.08702071,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 13888866.029039491,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 13888866.029039491,
+      "args": {
+        "percent": 83.41113671987527
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 13888866.029039491,
+      "args": {
+        "percent": 87.3830956112979
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 13888866.029039491,
+      "args": {
+        "percent": 83.41113671987527
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 13888866.029039491,
+      "args": {
+        "percent": 95.32701339414317
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 13888866.029039491,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 14140822.971006855,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 14140822.971006855,
+      "args": {
+        "percent": 87.31650665473478
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 14140822.971006855,
+      "args": {
+        "percent": 83.34757453406502
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 14140822.971006855,
+      "args": {
+        "percent": 87.31650665473478
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 14140822.971006855,
+      "args": {
+        "percent": 99.22330301674407
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 14140822.971006855,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 14395609.494997188,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 14395609.494997188,
+      "args": {
+        "percent": 78.49708723511148
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 14395609.494997188,
+      "args": {
+        "percent": 86.34679595862264
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 14395609.494997188,
+      "args": {
+        "percent": 78.49708723511148
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 14395609.494997188,
+      "args": {
+        "percent": 94.19650468213378
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 14395609.494997188,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 14649141.042027622,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 14649141.042027622,
+      "args": {
+        "percent": 90.71849349477236
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 14649141.042027622,
+      "args": {
+        "percent": 82.82992884305303
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 14649141.042027622,
+      "args": {
+        "percent": 82.82992884305303
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 14649141.042027622,
+      "args": {
+        "percent": 102.55134047235136
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 14649141.042027622,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 14901811.2400081,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 14901811.2400081,
+      "args": {
+        "percent": 83.11229487231607
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 14901811.2400081,
+      "args": {
+        "percent": 79.15456654506292
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 14901811.2400081,
+      "args": {
+        "percent": 87.0700231995692
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 14901811.2400081,
+      "args": {
+        "percent": 94.9854798540755
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 14901811.2400081,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 15155026.84400417,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 15155026.84400417,
+      "args": {
+        "percent": 78.98407398428158
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 15155026.84400417,
+      "args": {
+        "percent": 78.98407398428158
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 15155026.84400417,
+      "args": {
+        "percent": 86.88248138270974
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 15155026.84400417,
+      "args": {
+        "percent": 94.78088878113789
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 15155026.84400417,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 15407615.783042274,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 15407615.783042274,
+      "args": {
+        "percent": 75.22102936238898
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 15407615.783042274,
+      "args": {
+        "percent": 75.22102936238898
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 15407615.783042274,
+      "args": {
+        "percent": 87.09803399855566
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 15407615.783042274,
+      "args": {
+        "percent": 98.97503863472234
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 15407615.783042274,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 15660622.276016511,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 15660622.276016511,
+      "args": {
+        "percent": 83.00182241622711
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 15660622.276016511,
+      "args": {
+        "percent": 71.14441921390896
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 15660622.276016511,
+      "args": {
+        "percent": 90.90675788443922
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 15660622.276016511,
+      "args": {
+        "percent": 94.85922561854527
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 15660622.276016511,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 15913323.418993969,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 15913323.418993969,
+      "args": {
+        "percent": 83.10211719886574
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 15913323.418993969,
+      "args": {
+        "percent": 87.0593608750022
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 15913323.418993969,
+      "args": {
+        "percent": 91.01660455113867
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 15913323.418993969,
+      "args": {
+        "percent": 98.9310919034116
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 15913323.418993969,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 16166221.819992643,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 16166221.819992643,
+      "args": {
+        "percent": 90.94561258266145
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 16166221.819992643,
+      "args": {
+        "percent": 83.03729844503873
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 16166221.819992643,
+      "args": {
+        "percent": 83.03729844503873
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 16166221.819992643,
+      "args": {
+        "percent": 94.89976965147282
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 16166221.819992643,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 16418828.424997628,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 16418828.424997628,
+      "args": {
+        "percent": 75.2157688023441
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 16418828.424997628,
+      "args": {
+        "percent": 83.13321814995926
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 16418828.424997628,
+      "args": {
+        "percent": 71.2570441285365
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 16418828.424997628,
+      "args": {
+        "percent": 98.9681168451896
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 16418828.424997628,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 16673996.20800279,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 16673996.20800279,
+      "args": {
+        "percent": 90.13677090863237
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 16673996.20800279,
+      "args": {
+        "percent": 86.21778086912661
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 16673996.20800279,
+      "args": {
+        "percent": 78.3798007901151
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 16673996.20800279,
+      "args": {
+        "percent": 94.05576094813813
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 16673996.20800279,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 16926140.96304169,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 16926140.96304169,
+      "args": {
+        "percent": 79.31951627117762
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 16926140.96304169,
+      "args": {
+        "percent": 91.21744371185426
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 16926140.96304169,
+      "args": {
+        "percent": 79.31951627117762
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 16926140.96304169,
+      "args": {
+        "percent": 99.14939533897203
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 16926140.96304169,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 17179171.73402384,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 17179171.73402384,
+      "args": {
+        "percent": 82.99385848799173
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 17179171.73402384,
+      "args": {
+        "percent": 82.99385848799173
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 17179171.73402384,
+      "args": {
+        "percent": 86.9459469874199
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 17179171.73402384,
+      "args": {
+        "percent": 94.85012398627626
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 17179171.73402384,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 17435208.088019863,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 17435208.088019863,
+      "args": {
+        "percent": 82.01960257692994
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 17435208.088019863,
+      "args": {
+        "percent": 78.11390721612376
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 17435208.088019863,
+      "args": {
+        "percent": 89.83099329854232
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 17435208.088019863,
+      "args": {
+        "percent": 97.6423840201547
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 17435208.088019863,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 17689778.094005305,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 17689778.094005305,
+      "args": {
+        "percent": 82.49204347035634
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 17689778.094005305,
+      "args": {
+        "percent": 82.49204347035634
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 17689778.094005305,
+      "args": {
+        "percent": 90.34842856277123
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 17689778.094005305,
+      "args": {
+        "percent": 94.27662110897867
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 17689778.094005305,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 17940580.11402376,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 17940580.11402376,
+      "args": {
+        "percent": 91.70580044892621
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 17940580.11402376,
+      "args": {
+        "percent": 79.7441743034141
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 17940580.11402376,
+      "args": {
+        "percent": 79.7441743034141
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 17940580.11402376,
+      "args": {
+        "percent": 99.68021787926763
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 17940580.11402376,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 18193578.16304546,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 18193578.16304546,
+      "args": {
+        "percent": 86.95719229879577
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 18193578.16304546,
+      "args": {
+        "percent": 83.00459264885052
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 18193578.16304546,
+      "args": {
+        "percent": 79.05199299890525
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 18193578.16304546,
+      "args": {
+        "percent": 98.81499124863156
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 18193578.16304546,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 18448700.7780117,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 18448700.7780117,
+      "args": {
+        "percent": 62.7149419980556
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 18448700.7780117,
+      "args": {
+        "percent": 62.7149419980556
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 18448700.7780117,
+      "args": {
+        "percent": 54.875574248298655
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 18448700.7780117,
+      "args": {
+        "percent": 74.47399362269103
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 18448700.7780117,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 18701024.015026633,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 18701024.015026633,
+      "args": {
+        "percent": 83.2265797174957
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 18701024.015026633,
+      "args": {
+        "percent": 87.18975018023359
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 18701024.015026633,
+      "args": {
+        "percent": 87.18975018023359
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 18701024.015026633,
+      "args": {
+        "percent": 95.11609110570936
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 18701024.015026633,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 18952108.25599497,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19121,
+      "ts": 18952108.25599497,
+      "args": {
+        "percent": 91.60272230267219
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19122,
+      "ts": 18952108.25599497,
+      "args": {
+        "percent": 83.63726818939635
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19123,
+      "ts": 18952108.25599497,
+      "args": {
+        "percent": 79.65454113275842
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19124,
+      "ts": 18952108.25599497,
+      "args": {
+        "percent": 99.56817641594805
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19125,
+      "ts": 18952108.25599497,
+      "args": {
+        "percent": 0.0
+      }
+    },
+    {
+      "name": "Thread CPU (% of one core)",
+      "ph": "C",
+      "pid": 19112,
+      "tid": 19112,
+      "ts": 19204867.195046972,
+      "args": {
+        "percent": 23.738032856537696
+      }
+    }
+  ],
+  "metadata": {
+    "sampling_seconds": 0.25,
+    "scope": "own benchmark and device counters",
+    "warmup_excluded_from_PMU": true
+  }
+}
