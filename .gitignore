@@ -27,3 +27,6 @@ Thumbs.db
 
 # Local model files
 *.litertlm
+# Unified pipeline outputs and local prepared datasets
+/runs/
+/data/prepared/

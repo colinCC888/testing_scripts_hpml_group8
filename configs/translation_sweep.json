@@ -1,0 +1,42 @@
+{
+  "model": {
+    "path": "/absolute/path/model.litertlm",
+    "id": "registered-model-alias",
+    "verify_loaded_file": true
+  },
+  "data": {
+    "directory": "../data/prepared",
+    "prepare_if_missing": false,
+    "datasets": [
+      "iwslt2017",
+      "wmt24pp"
+    ],
+    "limit_per_dataset": 10
+  },
+  "configurations": [
+    {
+      "backend": "cpu",
+      "cpu_threads": 1,
+      "max_output_tokens": 256
+    },
+    {
+      "backend": "cpu",
+      "cpu_threads": 4,
+      "max_output_tokens": 256
+    }
+  ],
+  "repetitions": 1,
+  "warmup_requests": 1,
+  "request_timeout_seconds": 300,
+  "allow_truncation": true,
+  "profiling": {
+    "mode": "full",
+    "perf": "perf",
+    "tracebox": "../gpu_profiling/tracebox",
+    "trace_processor": "trace_processor_shell"
+  },
+  "wandb": {
+    "mode": "disabled",
+    "project": "hpml-gemma-translation"
+  }
+}
