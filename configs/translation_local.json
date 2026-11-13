@@ -7,13 +7,13 @@
   "server_command": ["litert", "lm", "serve", "--host", "127.0.0.1", "--port", "9379"],
   "server_url": "http://127.0.0.1:9379",
   "data": {
-    "directory": "../sweep/data/prepared",
+    "directory": "../data/prepared",
     "prepare_if_missing": true,
     "datasets": ["iwslt2017", "wmt24pp"],
     "limit_per_dataset": 2
   },
   "configurations": [
-    {"backend": "cpu", "cpu_threads": 4, "max_output_tokens": 256}
+    {"backend": "cpu", "cpu_threads": 4, "max_output_tokens": 256, "max_num_tokens": 4096}
   ],
   "repetitions": 1,
   "warmup_requests": 1,

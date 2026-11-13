@@ -2,6 +2,8 @@
 
 ## Target behavior
 
+Every profiling run must evaluate the prepared translation datasets. Optional `max_num_tokens` is a real-translation configuration axis, not an instruction to generate synthetic input. Warm-up also draws from prepared translation pairs and stays outside scored counts. Record capacity in server configs, prediction rows, manifests, and W&B; do not equate configured token capacity with measured KV bytes.
+
 One command runs a model over prepared source/reference pairs for each requested parameter configuration. Each configuration gets warm-up, real translation inference, request timings, device telemetry, perf recording, and Perfetto capture. Predictions are saved before scoring; chrF++ is calculated from those saved predictions. W&B receives results with the same identities as the local files.
 
 **Every score and profile must be traceable to the requests that produced it.** Keep the code small by retaining the existing inference/scoring logic and using a straight-line runner with explicit inputs, outputs, and cleanup.

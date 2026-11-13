@@ -3,6 +3,7 @@ import json
 import os
 import signal
 import socket
+import statistics
 import subprocess
 import time
 import urllib.error
@@ -111,7 +112,7 @@ def chat_stream(base_url, model_id, prompt, max_tokens, timeout, include_details
 
 
 
-def make_server_config(original, backend, threads, model_id=None):
+def make_server_config(original, backend, threads, model_id=None, max_num_tokens=None):
     """Return config for a native server. Never write global ~/.litert-lm/config.json.
 
     Override all pre-existing per-model configurations so they cannot silently
@@ -122,6 +123,12 @@ def make_server_config(original, backend, threads, model_id=None):
         raise ValueError('Expected object in existing LiteRT-LM config')
     overrides = {'backend': backend, 'cpu_thread_count': threads, 'speculative_decoding': False,
                  'temperature': 0, 'thinking': False}
+    # KV/context capacity is an engine setting, not a synthetic input length or
+    # the HTTP output-token limit. Sweep it on the SAME prepared translations.
+    # LiteRT-LM's ModelConfig calls this field max_num_tokens. Omitting it keeps
+    # the existing per-model/default/runtime capacity; None is never sent.
+    if max_num_tokens is not None:
+        overrides['max_num_tokens'] = max_num_tokens
     config.setdefault('default', {}).update(overrides)
     for key, val in config.get('models', {}).items():
         if isinstance(val, dict):
@@ -224,7 +231,9 @@ def predict_one(pair, settings, base_url, model_id, request_id, emit_first_text)
     started = time.monotonic_ns()
     record = {**pair, 'request_id': request_id, 'prediction': '', 'status': 'error',
               'start_monotonic_ns': started, 'first_text_monotonic_ns': None,
-              'ttft_client_seconds': None, 'completion_tokens': None, 'finish_reason': None}
+              'ttft_client_seconds': None, 'completion_tokens': None, 'finish_reason': None,
+              'max_num_tokens': settings.get('max_num_tokens'),
+              'max_output_tokens': settings['max_output_tokens']}
     try:
         text, ttft, latency, reason, details = chat_stream(
             base_url, model_id, make_prompt(pair), settings['max_output_tokens'],
@@ -242,6 +251,14 @@ def predict_one(pair, settings, base_url, model_id, request_id, emit_first_text)
             raise RuntimeError('Empty translation')
         if reason == 'length' and not settings['allow_truncation']:
             raise RuntimeError('Translation truncated at max_output_tokens')
+        # Never shorten the source to make a capacity comparison fit. When the
+        # server reports counts, reject a violation of the requested token budget.
+        # Missing usage remains unknown; character counts are not token counts.
+        capacity = settings.get('max_num_tokens')
+        prompt_tokens = usage.get('prompt_tokens')
+        if capacity is not None and type(prompt_tokens) is int:
+            if prompt_tokens > capacity or (tokens is not None and prompt_tokens+tokens > capacity):
+                raise RuntimeError('Reported input/output tokens exceed requested max_num_tokens')
         record['status'] = 'ok'
     except (OSError, ValueError, RuntimeError, TimeoutError) as exc:
         record['error'] = str(exc)

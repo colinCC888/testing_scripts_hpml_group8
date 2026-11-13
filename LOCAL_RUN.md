@@ -35,6 +35,7 @@ Open [`configs/translation_local.json`](configs/translation_local.json):
 - Confirm that the alias resolves to that same file in the native runtime. Local config explicitly sets `verify_loaded_file: false`: the manifest records unverified identity rather than pretending the alias proves a file binding. You can turn verification on if the process exposes the loaded file through accessible mappings/open files; lack of that evidence will fail the trial.
 - Adjust `server_command` for your CLI. Stop any other server on port 9379; this command starts and stops its own server for each trial.
 - Keep one CPU configuration, one warm-up, and two selected examples per dataset for the first run.
+- The local example explicitly requests `max_num_tokens: 4096` (total context/KV capacity) and `max_output_tokens: 256` (output limit). Capacity is optional: omit it or set it to null to retain the existing native configuration/runtime value. It is not a synthetic prompt length or a measurement of allocated KV bytes.
 - Keep `profiling.mode: "local"` and `wandb.mode: "disabled"` initially.
 - `prepare_if_missing: true` prepares the official datasets on first run. This downloads the source data even though inference uses only two examples per dataset. Use `false` to require already prepared files.
 
@@ -120,7 +121,7 @@ PY
 Additional manual checks:
 
 - Read source/reference/prediction in a few rows; translations should follow the requested direction and contain no unexpected explanation.
-- Confirm warm-up does not appear in `predictions.jsonl` or the scored counts. Find it in the trace/events instead.
+- Confirm warm-up does not appear in `predictions.jsonl` or the scored counts. Find it in the trace/events instead. Warm-up reuses a prepared translation pair; `warmup_result` identifies its dataset/example ID.
 - Open `trace.json` in [Perfetto UI](https://ui.perfetto.dev). Find a `pipeline:request:<request_id>` span and its `first_text:<request_id>` event. Match the ID to its saved row. Loading, warm-up, requests, and shutdown should have distinct spans.
 - Confirm telemetry has samples and the server PID/process tree was tracked. Missing macOS temperature/frequency/power fields can legitimately be null; local telemetry does not measure GPU activity.
 - Check `model_evidence` in the trial manifest. With the example's verification disabled it must say unverified. This is a local functional check, not proof of model-file binding or native backend execution.
@@ -130,10 +131,25 @@ Additional manual checks:
 Add a second configuration to the JSON:
 
 ```json
-{"backend": "cpu", "cpu_threads": 1, "max_output_tokens": 256}
+{"backend": "cpu", "cpu_threads": 1, "max_output_tokens": 256, "max_num_tokens": 4096}
 ```
 
 Run with `--out runs/local-sweep`. Expect two trial folders, separate server lifecycles/warm-up, and four scored requests per trial. Check the generated `native_server_config.json` in each folder: CPU thread count must match the requested setting. The root summary should keep scores/timings separated by config ID and dataset. Native logs or platform profiling are needed to independently confirm delegate/thread execution; generated settings alone show intent.
+
+To compare KV/context capacities instead, keep threads, output limit, dataset selection, and warm-up count fixed:
+
+```json
+"configurations": [
+  {"backend": "cpu", "cpu_threads": 4, "max_output_tokens": 256, "max_num_tokens": 1024},
+  {"backend": "cpu", "cpu_threads": 4, "max_output_tokens": 256, "max_num_tokens": 4096}
+]
+```
+
+Use the local config's `profiling.mode: "local"` on your Mac. Each capacity runs and scores the same prepared translations. Check `max_num_tokens` in the generated server config, trial manifest's `capacity` entry, saved prediction rows, and W&B request/quality tables if enabled. Root summary rows include all configuration settings.
+
+The field is part of [LiteRT-LM's server configuration schema](https://github.com/google-ai-edge/LiteRT-LM/blob/main/python/litert_lm_cli/config_schema.json). Writing the setting is not independent proof of the runtime's actual KV allocation; the manifest labels its evidence as configuration only. Account for the full formatted input and output when choosing capacity. The runner never truncates the source to make it fit. It rejects capacities with no room beyond the requested output budget, records runtime context errors, and checks reported prompt/completion usage for capacity violations when available. Without token usage, actual occupancy remains unknown.
+
+All pipeline model requests, including warm-up, come from prepared translation pairs. The old `kv-cache-study/benchmark_sweep.py` uses a fixed-token workload and is retained only for historical reproduction; it is not called by the pipeline.
 
 ## 7. Check failure behavior
 

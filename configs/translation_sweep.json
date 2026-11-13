@@ -16,13 +16,15 @@
   "configurations": [
     {
       "backend": "cpu",
-      "cpu_threads": 1,
-      "max_output_tokens": 256
+      "cpu_threads": 4,
+      "max_output_tokens": 256,
+      "max_num_tokens": 1024
     },
     {
       "backend": "cpu",
       "cpu_threads": 4,
-      "max_output_tokens": 256
+      "max_output_tokens": 256,
+      "max_num_tokens": 4096
     }
   ],
   "repetitions": 1,

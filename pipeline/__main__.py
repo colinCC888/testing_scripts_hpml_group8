@@ -73,17 +73,24 @@ def read_config(path):
     if not configs or len({json.dumps(c,sort_keys=True) for c in configs}) != len(configs):
         raise ValueError('Require a nonempty list of unique configurations')
     for settings in configs:
-        if set(settings) != {'backend','cpu_threads','max_output_tokens'}:
-            raise ValueError('Each configuration needs backend, cpu_threads, max_output_tokens')
+        required = {'backend','cpu_threads','max_output_tokens'}
+        if not required <= settings.keys() or settings.keys() - required - {'max_num_tokens'}:
+            raise ValueError('Each configuration needs backend, cpu_threads, max_output_tokens; max_num_tokens is optional')
         if settings['backend'] not in ('cpu','gpu'):
             raise ValueError('backend must be cpu or gpu')
         if any(type(settings[k]) is not int or settings[k] < 1 for k in ('cpu_threads','max_output_tokens')):
             raise ValueError('Threads and output tokens must be positive integers')
+        capacity = settings.get('max_num_tokens')
+        if capacity is not None:
+            if type(capacity) is not int or capacity < 1:
+                raise ValueError('max_num_tokens must be a positive integer or null')
+            if capacity <= settings['max_output_tokens']:
+                raise ValueError('max_num_tokens must leave room for input as well as max_output_tokens')
     return config
 
 
 def expand_trials(config, model_hash=None):
-    """One fresh native server per configuration/repetition; no synthetic prefill axis."""
+    """One server per configuration/repetition, always using prepared translations."""
     output = []
     for settings in config['configurations']:
         identity = {'model':config['model'], 'model_sha256':model_hash, 'settings':settings,
@@ -126,7 +133,15 @@ def run_trial(config, trial, selected, root, experiment_id, model_hash):
                     with capture.span(f"pipeline:{trial['trial_id']}:startup"):
                         source = Path(config.get('server_config',Path.home()/'.litert-lm/config.json'))
                         original = json.loads(source.read_text()) if source.exists() else {}
-                        profile = make_server_config(original,settings['backend'],settings['cpu_threads'],config['model']['id'])
+                        profile = make_server_config(original,settings['backend'],settings['cpu_threads'],
+                                                     config['model']['id'],settings.get('max_num_tokens'))
+                        record['capacity'] = {
+                            'requested_max_num_tokens': settings.get('max_num_tokens'),
+                            'declared_max_num_tokens': profile.get('models',{}).get(
+                                config['model']['id'],{}).get('max_num_tokens',
+                                profile.get('default',{}).get('max_num_tokens')),
+                            'verification': 'server configuration only; actual KV allocation not measured'
+                        }
                         write_json(out/'native_server_config.json',profile)
                         native = config['server_command']
                         native = shlex.split(native) if isinstance(native,str) else list(native)
@@ -137,14 +152,18 @@ def run_trial(config, trial, selected, root, experiment_id, model_hash):
                             env=capture.server_environment(),timeout=config['server_startup_timeout_seconds'],
                             check_health=capture.check_health,on_launch=capture.attach)
                         identify_model_id(config['server_url'],config['model']['id'])
+                    # All profiled model requests use prepared translation pairs.
+                    # Warm-up cycles through the same selected examples, but is
+                    # labeled separately and never enters scored predictions.
+                    warmup_pairs = [pair for pairs in selected.values() for pair in pairs]
                     for index in range(config['warmup_requests']):
                         rid = f"{trial['trial_id']}:warmup:{index+1}"
-                        pair = {'id':str(index),'dataset':'warmup','direction':'en-zh',
-                                'source':'Hello.', 'reference':'你好。'}
+                        pair = warmup_pairs[index % len(warmup_pairs)]
                         with capture.span(f'pipeline:{rid}'):
                             warmup = predict_one(pair,dict(settings,allow_truncation=True),config['server_url'],
                                 config['model']['id'],rid,lambda ts: capture.first_text(rid,ts))
-                        emit('warmup_result',request_id=rid,status=warmup['status'],
+                        emit('warmup_result',request_id=rid,dataset=pair['dataset'],example_id=pair['id'],
+                             status=warmup['status'],
                              latency_seconds=warmup['latency_seconds'])
                         if warmup.get('interrupted'):
                             raise KeyboardInterrupt
