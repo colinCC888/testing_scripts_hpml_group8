@@ -9,6 +9,7 @@ venv/
 *.pyc
 .pytest_cache/
 configs/local*.json
+configs/setups/local*.json
 data/extracted/
 results/runs/
 results/reproduced/

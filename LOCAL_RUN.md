@@ -1,5 +1,7 @@
 # Run and verify the pipeline on your Mac
 
+For an easy per-machine model path and W&B destination, follow [SETUP.md](SETUP.md). It adds `--setup`, project URL ingestion, and a login-only command; the inference checks below also apply when you supply a setup file.
+
 No tests or inference runs were executed after the current changes, as requested. This is the manual verification procedure for the new runner; it is not a report of passing checks.
 
 ## What you can verify locally

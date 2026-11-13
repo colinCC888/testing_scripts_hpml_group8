@@ -1,5 +1,7 @@
 # Translation evaluation and inference profiling
 
+For portable machine paths/tools and W&B project/server selection, see [SETUP.md](SETUP.md). Use `--setup` to select a machine and `--wandb-url` to override the destination without changing experiment settings.
+
 The `pipeline/` runner always profiles requests from the prepared translation datasets, and scores their saved predictions. Warm-up also uses prepared translation pairs and is labeled separately, excluded from scores. Optional `max_num_tokens` sweeps KV/context capacity on those same requests; `max_output_tokens` independently limits the generated translation. See [the local capacity sweep instructions](LOCAL_RUN.md#6-check-that-the-parameter-sweep-is-applied). Legacy fixed-token benchmark studies described below are not part of this profiling path.
 
 > **New runner:** use `python -m pipeline` with [`configs/translation_local.json`](configs/translation_local.json) for a local macOS run. See [LOCAL_RUN.md](LOCAL_RUN.md) for setup and the checks to run yourself. Local mode writes client spans viewable in Perfetto; it does not capture native stacks or GPU events. Linux full mode manages perf and tracebox. The new runner has not been executed or tested after these changes, at the user's request. The remaining overview below describes the original `sweep/` workflow and independent studies.

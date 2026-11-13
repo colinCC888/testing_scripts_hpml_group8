@@ -15,12 +15,56 @@ from .inference import (identify_model_id, launch_server, make_server_config,
                         predict_one, stop_server, verify_loaded_model)
 from .metrics import score_predictions
 from .profiling import Capture
-from .reporting import publish, write_json, summarize_trials
+from .reporting import (apply_wandb_url, login_wandb, publish, resolve_wandb,
+                        write_json, summarize_trials)
 
 
-def read_config(path):
-    """Resolve paths once, before any trial. Keep runtime settings explicit."""
-    config = json.loads(path.read_text())
+def load_config_layer(path):
+    """Resolve each file's paths relative to THAT file, before merging a setup."""
+    layer = json.loads(path.read_text())
+    if not isinstance(layer,dict):
+        raise ValueError('Configuration files must contain a JSON object')
+    for key in ('model','data','profiling','wandb'):
+        if key in layer and not isinstance(layer[key],dict):
+            raise ValueError(f'{key} must be a JSON object')
+    base = path.resolve().parent
+    def resolve(value):
+        result = Path(value).expanduser()
+        return str((base/result).resolve()) if not result.is_absolute() else str(result.resolve())
+    for section,key in (('model','path'),('data','directory')):
+        if section in layer and key in layer[section]:
+            layer[section][key] = resolve(layer[section][key])
+    if layer.get('server_config'):
+        layer['server_config'] = resolve(layer['server_config'])
+    for key in ('perf','tracebox','trace_processor','trace_marker','mesa_build','gpu_icd'):
+        value = layer.get('profiling',{}).get(key)
+        if value and ('/' in value or key in ('mesa_build','trace_marker','gpu_icd')):
+            layer['profiling'][key] = resolve(value)
+    # Resolve links per layer so a machine's explicit entity/project can override
+    # a destination inherited from the experiment file.
+    if layer.get('wandb',{}).get('url'):
+        layer['wandb'] = apply_wandb_url(layer['wandb'],layer['wandb']['url'])
+    return layer
+
+
+def merge_setup(config, setup):
+    """Objects merge recursively; explicit values/lists replace earlier values."""
+    result = dict(config)
+    for key,value in setup.items():
+        if isinstance(value,dict) and isinstance(result.get(key),dict):
+            result[key] = merge_setup(result[key],value)
+        else:
+            result[key] = value
+    return result
+
+
+def read_config(path, setup=None, wandb_url=None):
+    """Experiment → machine setup → CLI destination, then defaults/validation."""
+    config = load_config_layer(path)
+    if setup is not None:
+        config = merge_setup(config,load_config_layer(setup))
+    if wandb_url is not None:
+        config['wandb'] = apply_wandb_url(config.get('wandb',{}),wandb_url)
     known = {'model','data','configurations','repetitions','warmup_requests',
              'request_timeout_seconds','allow_truncation','telemetry_interval_seconds',
              'power_command','profiling','wandb','server_command','server_url','server_config',
@@ -28,14 +72,6 @@ def read_config(path):
     unknown = config.keys() - known
     if unknown:
         raise ValueError(f'Unknown config keys: {sorted(unknown)}')
-    base = path.resolve().parent
-    def resolve(value):
-        result = Path(value).expanduser()
-        return str((base/result).resolve()) if not result.is_absolute() else str(result.resolve())
-    config['model']['path'] = resolve(config['model']['path'])
-    config['data']['directory'] = resolve(config['data']['directory'])
-    if 'server_config' in config:
-        config['server_config'] = resolve(config['server_config'])
     config.setdefault('repetitions',1)
     config.setdefault('warmup_requests',1)
     config.setdefault('request_timeout_seconds',300)
@@ -57,12 +93,7 @@ def read_config(path):
         raise ValueError('profiling.mode must be none, local, or full')
     if mode == 'full' and not config['model'].get('verify_loaded_file',True):
         raise ValueError('Full mode requires model.verify_loaded_file=true')
-    for key in ('perf','tracebox','trace_processor','trace_marker','mesa_build','gpu_icd'):
-        value = config['profiling'].get(key)
-        if value and ('/' in value or key in ('mesa_build','trace_marker','gpu_icd')):
-            config['profiling'][key] = resolve(value)
-    if config['wandb'].get('mode','disabled') not in ('disabled','offline','online'):
-        raise ValueError('wandb.mode must be disabled, offline, or online')
+    config['wandb'] = resolve_wandb(config['wandb'])
     names = config['data']['datasets']
     if not names or len(set(names)) != len(names) or any(n not in ('iwslt2017','wmt24pp') for n in names):
         raise ValueError('Choose unique dataset names: iwslt2017, wmt24pp')
@@ -245,18 +276,36 @@ def run_trial(config, trial, selected, root, experiment_id, model_hash):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config',type=Path,required=True)
-    parser.add_argument('--out',type=Path,required=True)
+    parser.add_argument('--setup',type=Path,help='Machine-specific JSON overrides for paths, tools and W&B')
+    parser.add_argument('--wandb-url',help='Override W&B destination with an API URL or browser project URL')
+    parser.add_argument('--login',action='store_true',help='Authenticate to the resolved W&B server and exit without inference')
+    parser.add_argument('--out',type=Path)
     parser.add_argument('--dry-run',action='store_true')
     args = parser.parse_args()
     try:
-        config = read_config(args.config)
+        config = read_config(args.config,args.setup,args.wandb_url)
+        sources = {'experiment':str(args.config.resolve()),
+                   'setup':str(args.setup.resolve()) if args.setup else None,
+                   'wandb_url_override':args.wandb_url is not None}
+        if args.login and args.dry_run:
+            parser.error('--login and --dry-run are separate actions')
+        if args.login:
+            print(json.dumps({'wandb_destination':config['wandb']},indent=2))
+            try:
+                print(json.dumps(login_wandb(config['wandb']),indent=2))
+            except Exception as exc:
+                parser.error(f'W&B login failed: {exc}')
+            return
+        if args.out is None:
+            parser.error('--out is required for a run or dry-run')
         data = Path(config['data']['directory'])
         if args.dry_run:
             counts = 'unresolved: prepare datasets before inference'
             if (data/'manifest.json').exists():
                 _,selection = load_selection(data,config['data']['datasets'],config['data'].get('limit_per_dataset',0))
                 counts = {ds:len(pairs) for ds,pairs in selection.items()}
-            print(json.dumps({'configuration':config,'trials':expand_trials(config),
+            print(json.dumps({'configuration':config,'configuration_sources':sources,
+                              'wandb_destination':config['wandb'],'trials':expand_trials(config),
                               'example_counts':counts,'trial_ids_provisional':True},indent=2))
             return
         if args.out.exists() and (not args.out.is_dir() or any(args.out.iterdir())):
@@ -276,6 +325,7 @@ def main():
     root = args.out.resolve()
     root.mkdir(parents=True,exist_ok=True)
     manifest = {'schema_version':1,'experiment_id':uuid.uuid4().hex,'configuration':config,
+                'configuration_sources':sources,
                 'model_sha256':model_hash,'dataset_manifest':dataset_manifest,
                 'platform':platform.platform(),'python':sys.version,
                 'status':'running','publication':{'status':'not_started'},'trials':[]}
