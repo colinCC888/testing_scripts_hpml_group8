@@ -1,225 +1,639 @@
 # Translation evaluation and inference profiling
 
-For portable machine paths/tools and W&B project/server selection, see [SETUP.md](SETUP.md). Use `--setup` to select a machine and `--wandb-url` to override the destination without changing experiment settings.
-
-The `pipeline/` runner always profiles requests from the prepared translation datasets, and scores their saved predictions. Warm-up also uses prepared translation pairs and is labeled separately, excluded from scores. Optional `max_num_tokens` sweeps KV/context capacity on those same requests; `max_output_tokens` independently limits the generated translation. See [the local capacity sweep instructions](LOCAL_RUN.md#6-check-that-the-parameter-sweep-is-applied). Legacy fixed-token benchmark studies described below are not part of this profiling path.
-
-> **New runner:** use `python -m pipeline` with [`configs/translation_local.json`](configs/translation_local.json) for a local macOS run. See [LOCAL_RUN.md](LOCAL_RUN.md) for setup and the checks to run yourself. Local mode writes client spans viewable in Perfetto; it does not capture native stacks or GPU events. Linux full mode manages perf and tracebox. The new runner has not been executed or tested after these changes, at the user's request. The remaining overview below describes the original `sweep/` workflow and independent studies.
-
-This repository is a collection of LiteRT-LM experiments, primarily for Gemma on a Raspberry Pi 5. Its most integrated entry point is [`sweep/run_all.py`](sweep/run_all.py): it runs synthetic benchmarks, evaluates real translations with **chrF++**, collects device telemetry, and logs results to **Weights & Biases (W&B)**.
-
-**The translation pipeline does not currently run `perf` or Perfetto.** CPU phase profiling and Mesa GPU tracing are separate workflows. The repository therefore has much of the necessary machinery, but does not yet provide one command that scores translations and traces the entire inference pipeline on those same requests.
-
-This README describes the checked-in implementation and a proposed refactoring direction. The proposed components below do not exist yet.
-
-## Repository map
-
-| Location | Responsibility | Relationship to translation evaluation |
-| --- | --- | --- |
-| [`sweep/`](sweep/) | Dataset preparation, native synthetic benchmarks, HTTP translation evaluation, device monitoring, W&B orchestration | Main integration point |
-| [`cpu-inference-profiling/`](cpu-inference-profiling/README.md) | Reproducible CPU study: native timings, phase-controlled PMU counters, stack samples, scheduling, reports | Separate synthetic workload; does not consume translation predictions or scores |
-| [`cpu-profiling-wandb-logging/`](cpu-profiling-wandb-logging/README.md) | Illustrative post-hoc upload of existing CPU summary CSVs and a figure; includes a copy of collection code | Separate W&B example; not called by `run_all.py` |
-| [`W&B_CPU_Profiling/`](W&B_CPU_Profiling/) | Archived CPU study data, tables, traces, and checksums | Stored evidence, not an executable pipeline |
-| [`gpu_profiling/`](gpu_profiling/) | Mesa/tracebox wrapper, scheduling config, and a saved Perfetto trace | Can wrap a command, but no built-in chrF++ or W&B integration |
-| [`quantization/`](quantization/README.md) | Export/quantize model variants; `quick_eval.py` reuses the translation evaluator | Small-subset quality evaluation by registered model alias; no integrated profiling or W&B upload |
-| [`kv-cache-study/`](kv-cache-study/) | Native KV-cache capacity benchmark sweep, analysis, and reports | Separate synthetic study; no translation accuracy measurement |
-| [`INSTALL.md`](INSTALL.md), [`requirements.txt`](requirements.txt) | Initial runtime setup notes and `litert-lm` dependency | Not a complete environment for every study; subfolders have additional requirements |
-
-Within `sweep/`, start with these files:
-
-- [`run_all.py`](sweep/run_all.py): experiment configuration, provenance, server lifecycle, result joins, W&B.
-- [`prepare_datasets.py`](sweep/prepare_datasets.py): official datasets → normalized JSONL and checksummed manifest.
-- [`sweep.py`](sweep/sweep.py): configuration grid → native `litert lm benchmark` processes → timing CSVs.
-- [`evaluate_translations.py`](sweep/evaluate_translations.py): prompts → streamed HTTP requests → predictions → corpus scores.
-- [`device_monitor.py`](sweep/device_monitor.py): background device/server telemetry during each evaluation pass.
-- `sweep_orig.py`: alternate/older sweep implementation; `run_all.py` explicitly invokes `sweep.py`.
-- `test_per_config.py`: tests for the per-configuration evaluation machinery.
-
-## Current data flow
-
-```mermaid
-flowchart TD
-    HF[Official dataset repositories] --> P[prepare_datasets.py]
-    P --> D[Prepared JSONL + manifest with revisions and hashes]
-    M[External .litertlm model] --> R[run_all.py]
-    D --> R
-    R --> B[sweep.py: native synthetic benchmark]
-    B --> BC[benchmark/sweep_summary.csv]
-    R --> S[Managed native server per configuration]
-    D --> E[evaluate_translations.evaluate]
-    E -->|prompt / HTTP SSE| S
-    S -->|streamed translation + optional usage| E
-    E --> PR[predictions.jsonl]
-    PR --> Q[aggregate: corpus chrF++ + latency statistics]
-    S -. server PID .-> T[DeviceMonitor]
-    T --> TS[device_samples.csv + device_summary.json]
-    Q --> J[Join by configuration / dataset / repetition]
-    TS --> J
-    BC --> J
-    J --> C[Local quality CSVs]
-    J --> W[W&B tables + scalar logs + summary]
-    PR -. optional artifact upload .-> W
-```
-
-### 1. Prepare and identify inputs
-
-`prepare()` downloads IWSLT2017 Chinese → English (test split by default) and WMT24++ English → Simplified Chinese. WMT rows flagged as bad sources are excluded by default; blank source/reference pairs are dropped. JSONL records carry `id`, `dataset`, `split`, `direction`, `source`, `reference`, and `domain`, plus available WMT metadata.
-
-`manifest.json` records dataset revisions, source filenames, saved counts, output paths, and SHA-256 hashes. `run_all.py` verifies the prepared file hashes and hashes the model once. It writes `experiment_config.json` with model identity, dataset manifest, configuration grid, runtime information, and settings. Existing output settings are checked for conflicts before reuse.
-
-### 2. Benchmark synthetic workloads
-
-`build_configs()` creates grid or one-factor-at-a-time configurations. IDs look like `cpu_p128_d256_t4`: backend, synthetic prefill count, decode limit, and CPU threads. GPU kernel thread counts are not swept.
-
-`sweep.py` invokes the native benchmark CLI for each configuration and repetition. It saves individual logs/results and configuration summaries, then emits `benchmark/sweep_summary.csv`.
-
-These are **synthetic token workloads**. Their prefill/decode rates and engine timing are not measurements of the real translation sentences. Changing `prefill_tokens` does not truncate or change translation prompts; configurations differing only in synthetic prefill still repeat the same translation workload.
-
-### 3. Run actual translation inference
-
-For each successful benchmark configuration, `run_all.py` writes a private server config, starts `litert lm serve --config ...`, waits for `/v1/models`, selects a registered model ID, and performs excluded warm-up requests. It stops the server in a `finally` block after that configuration.
-
-The server config declares backend, CPU threads, temperature zero, thinking off, and speculative decoding off. `profile.json` explicitly says `backend_verified_by_profiler: false`: requested settings alone do not prove which delegate executed.
-
-For each dataset/repetition, `evaluate()`:
-
-1. Loads the selected JSONL rows and checks evaluation settings for compatible reuse.
-2. Builds a translation-only prompt with `make_prompt()`.
-3. Calls `/v1/chat/completions` with streaming enabled and `max_tokens` equal to the configuration's decode limit.
-4. Collects SSE text, first-text latency, total request duration, finish reason, and token usage when supplied.
-5. Appends and flushes a success/error record to `predictions.jsonl`. Successful IDs are reused on subsequent calls; errors can be retried.
-6. Computes the aggregate and writes `summary.json`.
-
-Python orchestrates this path; the native server performs model inference. **The `--model` file is hashed and benchmarked, but is not passed as a file path to the server launch.** The served model comes from the native model registry. A trustworthy run must verify that the registered `--model-id` resolves to the same file being benchmarked; the current runner does not establish that mapping.
-
-### 4. Calculate translation quality and performance
-
-`chrf_score()` uses SacreBLEU `CHRF(char_order=6, word_order=2, beta=2)`, i.e. **chrF++**. It calculates a corpus score from predictions and references, plus complete-domain corpus scores. It does not currently save a score for each sentence.
-
-`aggregate()` publishes `chrfpp` only when every selected example succeeds; otherwise it publishes `chrfpp_partial` for the successful subset. `--eval-limit` makes completeness refer to that selected subset, not the whole official dataset.
-
-Important measurement boundaries:
-
-- Client TTFT ends at the first nonempty SSE text chunk; it includes client/transport/server overhead and is not engine-only TTFT.
-- Stream chunks are not guaranteed to equal tokens. True token-level inter-token latency is unavailable.
-- Approximate time per output token depends on server-provided completion-token counts. Token throughput is only reported with complete usage coverage among successful requests.
-- Request throughput uses summed successful request durations, rather than the entire experiment wall time. Optional latency-SLO goodput includes attempted error durations when every selected request was attempted; it has no translation-quality threshold.
-- `run_all.py` passes `allow_truncation=True`. A response ending with `finish_reason=length` can be successful and contribute to a complete score. Inspect `truncated_outputs`; completeness does not guarantee adequate output limits or good quality. The standalone evaluator defaults to rejecting truncation.
-
-### 5. Collect telemetry and join results
-
-`DeviceMonitor` surrounds each dataset/repetition evaluation, after warm-up. It samples system CPU/RAM, temperature, frequency, server-process-tree RSS, and optional externally measured power. It writes `device_samples.csv` and `device_summary.json`; it does not collect call stacks, PMU counters, or GPU utilization. This interval also includes evaluator bookkeeping and final scoring, not just server compute.
-
-`flatten_row()` joins telemetry and quality for a configuration/dataset/repetition. The runner later attaches synthetic benchmark metrics using the configuration ID and writes:
-
-- `quality_per_configuration.csv`: one wide row per configuration/dataset/repetition.
-- `quality_by_config_dataset.csv`: chrF++ mean, standard deviation, minimum, and maximum, defined only when all expected repetitions complete successfully.
-
-Power and energy stay null without the configured meter. Sampled energy covers the monitor's recorded sample interval, not automatically every startup/request/shutdown operation.
-
-## What gets sent to Weights & Biases
-
-There are two independent logging paths. W&B stores results; it does not execute the inference itself.
-
-### Integrated translation runner
-
-`run_all.py` calls `wandb.init()` with project (default `hpml-gemma-translation`), optional entity, run name, provenance as `config`, output directory, and mode. The default is **offline**.
-
-| W&B operation | Contents |
-| --- | --- |
-| Run configuration | Model hash/path, dataset manifest, grid, runtime/hardware details, declared inference settings |
-| `run.log()` table `benchmark/sweep_all_configs` | Synthetic `sweep_summary.csv` rows, converted to typed values |
-| `run.log()` scalars | `config/<config_id>/<dataset>/chrFpp_rep_<n>` and `evaluation/finished_evaluations` |
-| Table `evaluation/per_configuration_scores` | Joined quality, telemetry, and synthetic metrics |
-| Table `evaluation/config_dataset_quality_summary` | Quality aggregates across repetitions |
-| `run.summary` | Expected and completed evaluation counts, and `all_complete` |
-| Optional `run.log_artifact()` | Per-pass `translation-predictions` artifact containing `predictions.jsonl`, enabled by `--upload-predictions` |
-
-Raw device samples, server logs, CPU `perf.data`, and Perfetto traces are **not explicitly uploaded as artifacts by this runner**. Local files remain the detailed audit trail. Prediction artifacts include source/reference text as well as generated translations.
-
-`evaluate()` also supports a `wandb_run` argument for progress, dataset metrics, and domain scores. **`run_all.py` does not pass that argument**; its own logging calls provide the integrated run's metrics. Calling the standalone evaluator likewise does not initialize W&B.
-
-- `--wandb-mode online`: SDK sends logs to the configured W&B service using the environment's authentication/settings.
-- `--wandb-mode offline`: SDK records locally under the output's W&B directory; upload later with `wandb sync <offline-run-directory>`.
-- `--wandb-mode disabled`: disables W&B logging; local experiment outputs are still written. The current script still imports the W&B package.
-
-### Post-hoc CPU summary example
-
-[`logging_example.py`](cpu-profiling-wandb-logging/logging_example.py) reads `example_data/timing_summary.csv`, `pmu_summary.csv`, and `thread_scaling.png`. Its default `--mode dry-run` only validates files. Offline/online modes initialize a separate run and log two tables, one image, selected numeric summary values, and a `dataset` artifact containing those three input files.
-
-This is an illustrative importer of existing measurements, not proof of the original historical upload procedure. Online mode requires `WANDB_BASE_URL`; see its folder README for the target service. It does not launch the CPU collector or translation evaluation.
-
-## How profiling currently connects—and where it stops
-
-### CPU profiling
-
-[`run_experiment.py`](cpu-inference-profiling/scripts/run_experiment.py) loads `configs/pi5.json`, records configuration/source identity, and dispatches to [`collector.py`](cpu-inference-profiling/src/collector.py). Collection requires Linux and external model/runtime/perf prerequisites.
-
-The collector has two related workload paths: native CLI timing trials, and a Python LiteRT-LM/FFI worker exposing explicit synthetic prefill/decode calls. The worker emits `HPML_MARK` phase events. Controlled `perf stat` and `perf record` trials use FIFO enable/disable acknowledgements to measure selected phases after warm-up. Stack recording uses user-space cycles, DWARF call graphs, monotonic timestamps, and context-switch records.
-
-[`analyze_cpu.py`](cpu-inference-profiling/src/analyze_cpu.py) reads those raw records and generates tables, figures, a flamegraph, and `CPU_Utilization_Trace.json` / `CPU_Scheduler_Trace.json`. These are Chrome trace-event JSON files viewable in Perfetto. They are derived from the CPU study's telemetry/markers/perf records, rather than a native Perfetto capture of the translation server.
-
-There is **no call from the translation runner to this collector**, no shared request ID, and no chrF++ score in its records. Matching model/thread/token labels across studies does not mean they measured the same inference requests.
-
-### GPU / Perfetto profiling
-
-[`profile_mesa.sh`](gpu_profiling/profile_mesa.sh) generates its own trace config, starts tracebox with scheduler/frequency/process sources, optionally starts Mesa V3D counters, and executes the supplied command via `meson devenv` with `MESA_GPU_TRACES=perfetto`. It requires `TRACEBOX`, an instrumented `MESA_BUILD`, and sudo access. Its generated config is separate from the checked-in `scheduling.cfg`.
-
-The default trace duration is 60 seconds with a 64 MiB DISCARD buffer. A longer workload can outlive the capture, and buffer exhaustion can discard later data. The script preserves the application exit status, but does not validate full trace coverage, expected GPU events, or trace loss. It runs no `perf record`, calculates no translation scores, and uploads nothing to W&B.
-
-Wrapping the translation runner would be an integration experiment, not an existing guarantee of complete coverage: trace duration, server descendants, inherited Mesa/Vulkan settings, actual delegate use, and cleanup all need verification.
-
-## Running the existing integrated path
-
-From the repository root, install `sweep/requirements.txt` into your environment. The target device also needs the native `litert lm` runtime, a registered model, and a server build advertising `--config`. Match the registered alias to the model file yourself. These commands are examples for the target Linux environment, not a claim that inference has been validated on this checkout.
-
-A small single-configuration run on the existing prepared/runtime setup:
-
-```sh
-python3 sweep/run_all.py --prepare --model /absolute/path/model.litertlm --model-id YOUR_REGISTERED_ALIAS --backend cpu --prefill-tokens 128 --decode-tokens 256 --cpu-thread-count 4 --runs 1 --eval-limit 10 --out results/translation-smoke --wandb-mode offline
-```
-
-This performs one synthetic configuration and a ten-example prefix of each dataset. It collects telemetry and scores, **without perf/Perfetto**. Use a new output directory for independent runs. For a full selected-dataset evaluation, set `--eval-limit 0`; increase benchmark/evaluation repetitions as needed. Changing quality-relevant settings requires a fresh output directory.
-
-Preview the plan without loading a model, downloading datasets, or initializing W&B:
-
-```sh
-python3 sweep/run_all.py --dry-run --backend cpu --prefill-tokens 128 --decode-tokens 256 --cpu-thread-count 4 --runs 1 --eval-limit 10
-```
-
-Avoid starting with the defaults unintentionally: the default CPU grid has 6 prefill counts × 4 decode limits × 4 thread counts = 96 configurations, each evaluating both complete prepared datasets.
-
-`--skip-sweep` still requires compatible benchmark summaries in the output folder; missing/failed benchmark configurations are not evaluated. `--resume` forwards reuse to the synthetic sweep; the evaluator independently reuses successful predictions whenever compatible files already exist.
-
-Inspect `status.json`, per-pass `summary.json`, truncation counts, aggregate completeness, and raw files. The runner catches configuration errors and continues, so a zero process exit code or a configuration's `status=ok` does not prove every translation succeeded. W&B's `all_complete` is a completeness indicator, not a quality or trace-coverage guarantee.
-
-## Proposed refactor toward one trustworthy command
-
-Build around the real translation path in `sweep/run_all.py`, while retaining synthetic benchmarks as a distinct optional study. Move reusable logic into an importable package; `quantization/quick_eval.py` currently reaches into `sweep/` via `sys.path`, and the W&B example contains a second copy of the CPU collection code.
-
-A possible package boundary:
+A practical guide from a fresh environment to scored translations, interpretable measurements, parameter sweeps, and Weights & Biases (W&B) results.
+
+The current entry point is **`python -m pipeline`**, run from this repository's root. Python manages a native LiteRT-LM server, sends real translation requests, saves predictions, scores them with chrF++, collects telemetry, and optionally publishes results.
+
+**Start with CPU, two examples per dataset, local profiling, and disabled W&B.** A smoke experiment with those settings completed in WSL2 on this checkout. This validates that environment's local inference/scoring path; it does not establish full native profiler coverage, GPU execution, or successful online publication.
+
+## Contents
+
+- [1. Workflow and terminology](#1-workflow-and-terminology)
+- [2. Install the environment](#2-install-the-environment)
+- [3. Download and register a model](#3-download-and-register-a-model)
+- [4. Configure the experiment](#4-configure-the-experiment)
+- [5. Prepare and understand the data](#5-prepare-and-understand-the-data)
+- [6. Preview and run](#6-preview-and-run)
+- [7. Read the output folders](#7-read-the-output-folders)
+- [8. Interpret measurements](#8-interpret-measurements)
+- [9. W&B logging](#9-wb-logging)
+- [10. Larger experiments and sweeps](#10-larger-experiments-and-sweeps)
+- [11. Native profiling](#11-native-profiling)
+- [12. Troubleshooting](#12-troubleshooting)
+- [13. Repository map and tests](#13-repository-map-and-tests)
+
+## 1. Workflow and terminology
 
 ```text
-translation_bench/
-  cli.py          # One configuration-driven entry point
-  config.py       # Validated experiment schema and stable identities
-  datasets.py     # Preparation, revisions, manifests, selected examples
-  runtime.py      # Model identity, server lifecycle, streaming requests
-  evaluation.py   # Predictions, sentence/corpus quality, completeness
-  telemetry.py    # Device and process measurements
-  profiling.py    # perf and Perfetto lifecycle, coverage and loss checks
-  storage.py      # Event records, atomic summaries, resume rules
-  reporting.py    # Local reports and W&B logging/artifacts
+Model file + registered model ID + experiment configuration
+                          +
+Official datasets -> prepared JSONL + checksummed manifest
+                          |
+                          v
+For each configuration and repetition:
+  start capture/telemetry -> start server -> check model ID
+  -> warm-up -> translate examples -> save predictions
+  -> stop server/capture -> score predictions -> save summaries
+                          |
+                          v
+Experiment summary -> optional W&B publication
 ```
 
-Priorities for making that command trustworthy:
+| Term | Meaning |
+| --- | --- |
+| Experiment | One pipeline invocation and its output directory. |
+| Configuration | A combination of backend, threads, output limit, and context capacity. |
+| Trial | One configuration at one repetition, with its own server lifecycle. |
+| Example | Source text and its reference translation. |
+| Prediction | Generated translation, request status, identifiers, and measurements. |
+| Warm-up | A separately labeled translation request excluded from scored predictions. |
+| Manifest | Configuration, provenance, status, and checksums linking the evidence. |
 
-1. **Establish one identity chain.** Carry `experiment_id`, `config_id`, dataset revision/hash, repetition, and `request_id` through requests, predictions, telemetry windows, trace markers, and W&B rows. Verify the served model alias against the model file/hash. Save source identity and tool versions with a schema version.
-2. **Profile the scored inference.** Start profiling before server startup if loading is in scope; capture warm-up with explicit labels, then the actual requests, and stop only after the chosen inference/shutdown boundary. Capture the native server's workers/descendants as well as the client. Keep scoring and upload separately labeled so their costs can be distinguished from inference.
-3. **Correlate quality with time.** Preserve predictions and references, add sentence-level chrF++ for diagnostic joins, and keep corpus chrF++ as its own metric: averaging sentence scores is not corpus scoring. Record request start/first text/end and common-clock synchronization. Engine-side prefill/decode instrumentation is needed for true phase attribution; client timing alone cannot supply it.
-4. **Make profilers managed resources.** Provide separate `perf stat`, `perf record`, and Perfetto backends with readiness checks, reliable finalization on failures, trace loss/coverage checks, and verified symbols/backend activity. Plan sufficiently large buffers or streaming capture. Measure profiler overhead against an equivalent unprofiled run; use separate matched passes if simultaneous profilers interfere.
-5. **Persist locally before publishing.** Produce a manifest linking predictions, events, raw telemetry, counter outputs, `perf.data`, Perfetto capture, and derived reports by checksum. Upload the same manifest and explicitly selected files as W&B artifacts. Keep optional network upload outside the measurement window.
-6. **Enforce a final validation gate.** Fail with a nonzero exit status for missing requests, disallowed truncation, model mismatch, profiler failure, incomplete trace coverage, or missing required artifacts. Define quality thresholds explicitly if quality-based goodput or acceptance is wanted. Keep partial results with clear failure status.
-7. **Make reuse measurable.** Reused predictions must reference their original trace, or trigger a fresh measured pass; a new trace around cached predictions is not a trace of those historical requests. Freeze all measurement-relevant settings and avoid duplicate uploads on resume.
+The native server runs inference. W&B stores results; it does not execute the model.
 
-The intended future interface could be `python -m translation_bench run --config configs/translation_profile.yaml`. That command and config are **a design target**, not implemented functionality. Its output should answer: which model generated each translation, how that translation scored, which native work occupied its request window, and whether the measurements are complete enough to trust.
+## 2. Install the environment
+
+### Choose the platform
+
+| Platform | Use |
+| --- | --- |
+| Windows + WSL2/Ubuntu | Recommended Windows workflow; follow the Bash commands below. |
+| Native Linux / Raspberry Pi | Same local workflow; use the actual target for hardware studies. |
+| macOS | Local workflow with a compatible runtime; additional checks in [LOCAL_RUN.md](LOCAL_RUN.md). |
+| Native Windows PowerShell | Previews and the archived W&B importer; use WSL for managed pipeline inference. |
+
+LiteRT-LM itself supports Windows. This repository's server cleanup uses Unix process groups, which prevents the complete pipeline from running unchanged in native Windows. WSL measurements describe your WSL/host environment, not Pi performance.
+
+If WSL is not installed, run in administrator PowerShell:
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+Finish Ubuntu setup and restart Windows if requested. Open Ubuntu. All subsequent `bash` commands run inside that environment.
+
+### Enter the repository and create a virtual environment
+
+For the development workspace:
+
+```bash
+cd /mnt/c/Users/colin/Desktop/fa2026/hpml_proj/testing_scripts_hpml_group8
+```
+
+Use your checkout's path if different. Your current directory must contain `pipeline/`, `configs/`, and `requirements.txt`.
+
+Python 3.12 was used in the successful WSL experiment. On Ubuntu with Python 3.12 available:
+
+```bash
+sudo apt update
+sudo apt install python3.12 python3.12-venv curl
+python3.12 -m venv .venv-wsl
+source .venv-wsl/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+Use a supported Python version with compatible dependency wheels for your OS/architecture. Root requirements install the native CLI, preparation/scoring/telemetry dependencies, and W&B. Model weights and external Linux profiler executables are separate.
+
+Verify:
+
+```bash
+python --version
+command -v python
+command -v litert-lm
+litert-lm --help
+litert-lm serve --help
+```
+
+The runtime must support `serve --config`, `/v1/models`, and streaming `/v1/chat/completions`. For the pip-installed CLI use **`litert-lm`**, not the older `litert lm` spelling.
+
+Reactivate with `source .venv-wsl/bin/activate` in new terminals. An existing working WSL `.env` is fine too. Do not reuse a Windows virtual environment inside WSL: Windows and Linux installations are separate.
+
+For orchestration only, `pipeline/requirements.txt` omits the native CLI and W&B. Use root requirements for this guide. Dependencies are not fully pinned; after a successful setup, save versions with `python -m pip freeze > environment-tested.txt`.
+
+## 3. Download and register a model
+
+### Download and import Gemma 4 E2B
+
+```bash
+litert-lm import \
+  --from-huggingface-repo litert-community/gemma-4-E2B-it-litert-lm \
+  gemma-4-E2B-it.litertlm \
+  gemma4-e2b
+litert-lm list
+```
+
+This downloads weights and registers the explicit ID `gemma4-e2b`. If you already have the file, use the local import instead:
+
+```bash
+litert-lm import /absolute/path/to/gemma-4-E2B-it.litertlm gemma4-e2b
+```
+
+If that ID already exists, inspect and reuse the correct entry. Existing installations may use `gemma-4-E2B-it.litertlm` as the ID; either works when used consistently. See Google's [model management guide](https://developers.google.com/edge/litert-lm/cli/model_management).
+
+### Test the model independently
+
+```bash
+litert-lm run gemma4-e2b --backend=cpu --prompt="Translate to English: ??????"
+```
+
+A generated translation confirms basic loading/inference. Alternatively, Google's [usage guide](https://developers.google.com/edge/litert-lm/cli/usage) documents automatic download on first run:
+
+```bash
+litert-lm run \
+  --from-huggingface-repo=litert-community/gemma-4-E2B-it-litert-lm \
+  gemma-4-E2B-it.litertlm --backend=cpu --prompt="Hello!"
+```
+
+Explicit import makes the server ID easier to control.
+
+### Locate the weights and confirm the server ID
+
+```bash
+find "$HOME/.litert-lm" -name '*.litertlm' -print
+```
+
+A path seen in the working setup was:
+
+```text
+/home/colin/.litert-lm/cache/huggingface/litert-community/gemma-4-E2B-it-litert-lm/gemma-4-E2B-it.litertlm
+```
+
+Use the actual path on your machine. The pipeline hashes `model.path` but sends `model.id` to the server. Confirm the registered ID uses that same file; the two fields do not automatically establish a binding.
+
+Start a temporary server in terminal A:
+
+```bash
+litert-lm serve --host 127.0.0.1 --port 9379
+```
+
+In terminal B:
+
+```bash
+curl -s http://127.0.0.1:9379/v1/models | python -m json.tool
+```
+
+Use the exact desired `data[].id`, including any filename extension. Stop the temporary server with Ctrl-C before running the pipeline, which starts its own server on that port.
+
+## 4. Configure the experiment
+
+Create a personal, Git-ignored copy:
+
+```bash
+cp configs/translation_local.json configs/local-wsl.json
+```
+
+Use this configuration, replacing `model.path` and confirming `model.id`. The example assumes the explicit alias imported above:
+
+```json
+{
+  "model": {
+    "path": "/home/YOUR_USER/.litert-lm/cache/huggingface/litert-community/gemma-4-E2B-it-litert-lm/gemma-4-E2B-it.litertlm",
+    "id": "gemma4-e2b",
+    "verify_loaded_file": false
+  },
+  "server_command": ["litert-lm", "serve", "--host", "127.0.0.1", "--port", "9379"],
+  "server_url": "http://127.0.0.1:9379",
+  "data": {
+    "directory": "../data/prepared",
+    "prepare_if_missing": true,
+    "datasets": ["iwslt2017", "wmt24pp"],
+    "limit_per_dataset": 2
+  },
+  "configurations": [
+    {"backend": "cpu", "cpu_threads": 4, "max_output_tokens": 256, "max_num_tokens": 4096}
+  ],
+  "repetitions": 1,
+  "warmup_requests": 1,
+  "request_timeout_seconds": 300,
+  "allow_truncation": false,
+  "telemetry_interval_seconds": 1,
+  "profiling": {"mode": "local"},
+  "wandb": {"mode": "disabled", "project": "hpml-gemma-translation"}
+}
+```
+
+JSON requires double-quoted keys, no `//` comments, and no trailing commas. Validate it:
+
+```bash
+python -m json.tool configs/local-wsl.json > /dev/null
+```
+
+| Setting | Meaning |
+| --- | --- |
+| `model.path` | Existing weights file, hashed for provenance. |
+| `model.id` | Exact registered ID exposed by `/v1/models`. |
+| `verify_loaded_file` | True requires evidence of that file in the server process tree's mappings/open files. False explicitly records unverified identity. |
+| `server_command` / `server_url` | Managed command and matching local endpoint. The runner appends its private `--config`. |
+| `limit_per_dataset` | First N prepared examples per dataset, deterministically selected; 0 means all. |
+| `cpu_threads` | Requested native CPU threads. Generated config shows intent, not independent execution proof. |
+| `max_output_tokens` | Translation output limit, sent as HTTP `max_tokens`. |
+| `max_num_tokens` | Optional context capacity including formatted input and output. Omit/set null to retain runtime/default capacity. |
+| `repetitions` | Fresh-server trials per configuration. |
+| `warmup_requests` | Separately labeled, excluded requests per trial. |
+| `allow_truncation` | False marks responses ending with `finish_reason=length` as errors while retaining their text. |
+| `profiling.mode` | `local`: client spans/telemetry; `full`: Linux native capture; `none`: no tracing, still telemetry. |
+| `wandb.mode` | `disabled`, `offline`, or `online`. |
+
+JSON paths resolve relative to the file supplying them. `../data/prepared` above means repository-root `data/prepared`; `--out` resolves relative to your shell's current directory. Use Linux-visible paths in WSL.
+
+The runner requests temperature zero, thinking disabled, and speculative decoding disabled. It reads existing native settings from `~/.litert-lm/config.json` (or `server_config`), applies trial overrides, and writes a private configuration without overwriting the global one. See [native CLI configuration](https://developers.google.com/edge/litert-lm/cli/configuration).
+
+For machine overrides use `--setup`: nested objects merge, lists replace, and `--wandb-url` overrides the destination last. See [SETUP.md](SETUP.md). The Linux setup example selects full profiling and online W&B; it is not a minimal WSL setup. Some companion documents predate the successful WSL run; this README describes the current path.
+
+## 5. Prepare and understand the data
+
+| Dataset | Direction | Source/selection |
+| --- | --- | --- |
+| `IWSLT/iwslt2017` | Chinese -> English | Official ZIP, test split combining `tst2010` through `tst2015` XML files. |
+| `google/wmt24pp` | English -> Simplified Chinese | `en-zh_CN.jsonl`, excluding flagged bad sources by default. |
+
+[`pipeline/data.py`](pipeline/data.py) downloads, converts, filters blank pairs, and writes:
+
+```text
+data/prepared/
+  iwslt2017_zh_en_test.jsonl
+  wmt24pp_en_zh_CN.jsonl
+  manifest.json
+```
+
+Each JSONL line is one complete record:
+
+```json
+{"id":"iwslt2017-test-000000","dataset":"iwslt2017","split":"test","direction":"zh-en","source":"Chinese source text","reference":"English reference translation","domain":"ted"}
+```
+
+`source` goes into the prompt; `reference` is used for scoring and is not supplied as the answer to the model. WMT retains additional document/bad-source metadata.
+
+The ZIP reader parses XML directly from the archive, aligns by document/segment IDs, and rejects missing/duplicate IDs or mismatched segment sets. It supports test and validation; the pipeline prepares the default test split. It does not select training data.
+
+The successfully prepared revisions contained:
+
+- IWSLT `c18a4f81a47ae6fa079fe9d32db288ddde38451d`: **8,549** test pairs.
+- WMT `fd7405c06494bc66a57b25f55d217a72f96e60dc`: **960** pairs after **38** bad-source exclusions.
+
+Counts may change with upstream revisions. The manifest records repositories, revisions, filenames, ZIP members, counts, relative output paths, and SHA-256 hashes.
+
+`prepare_if_missing: true` prepares automatically if the dataset manifest is absent. Preparation downloads both datasets even if later inference selects one. A limit of 2 affects inference, not download size.
+
+To prepare separately, without running inference:
+
+```bash
+python - <<'PY'
+from pipeline.data import prepare
+prepare('data/prepared')
+PY
+```
+
+The helper accepts `revision_iwslt` and `revision_wmt` keyword arguments for explicit source pins. Existing prepared inputs are reused and validated, not refreshed automatically. Do not hand-edit JSONL after preparation: checksum verification will fail. Use a new data directory for another version.
+
+An unauthenticated Hugging Face warning did not prevent public downloads in the working run. Authenticate if rate limits/access require it; keep credentials out of JSON and Git.
+
+## 6. Preview and run
+
+### Preview
+
+```bash
+python -m pipeline --config configs/local-wsl.json --out runs/preview --dry-run
+```
+
+Check one CPU trial, four threads, output limit 256, local profiling, and disabled W&B. Prepared example counts should be 2 per dataset, or unresolved before preparation. Dry-run does not download data, hash/load the model, start servers/profilers, authenticate, or initialize W&B. Trial IDs are provisional until the real run hashes the model.
+
+### Run
+
+```bash
+python -m pipeline --config configs/local-wsl.json --out runs/cpu-smoke-01
+echo $?
+```
+
+Check the exit status immediately: 0 means all trials completed and publication did not fail. Nonzero means inspect errors. Use a new or empty output directory; the runner has no resume flag and does not silently reuse predictions.
+
+Expected order:
+
+1. Validate configuration, model file, prepared data, and dependencies.
+2. Prepare datasets if needed, hash weights, and create experiment metadata.
+3. Start capture/telemetry and the server; confirm the registered ID.
+4. Send one excluded warm-up translation from the prepared examples.
+5. Send two IWSLT and two WMT translations, sequentially.
+6. Append and flush each completed result to `predictions.jsonl`.
+7. Stop server/capture, score saved predictions, and save summaries.
+8. Optionally publish W&B results and save publication status.
+
+Expect `warmup_result`, four `prediction_saved` events with `status: ok`, and `trial_end` with `status: complete`. Console output is progress/events; generated text lives in the prediction file.
+
+## 7. Read the output folders
+
+```text
+runs/cpu-smoke-01/
+  manifest.json                 # Experiment configuration/status/publication
+  summary.json                  # Trial/dataset rows and repetition aggregates
+  trials/<config_hash>-r1/
+    manifest.json               # Trial identity, evidence, errors, checksums
+    native_server_config.json   # Requested native runtime settings
+    predictions.jsonl           # Generated text and request measurements
+    events.jsonl                # Execution timeline
+    summary.json                # Scores, profiling validation, telemetry
+    telemetry.csv               # Raw device/process samples
+    telemetry_summary.json      # Sample aggregates and scope
+    trace.json                  # Local client spans
+    server.log                  # Native runtime messages
+    profiler.log                # May be empty in local mode
+    wandb/                      # SDK files when enabled
+```
+
+You choose the top-level folder name. `experiment_id` identifies the invocation. A trial ID like `1ee9a43ad4b3-r1` contains a configuration hash and repetition number. The hash includes model/settings identity, not a quality score. Matching configurations can have matching trial IDs in different experiments; retain the experiment ID too.
+
+Read root `manifest.json` first for status/errors/publication, root `summary.json` for comparisons, then trial predictions for actual text. Trial summaries provide detail; events and server logs explain failures.
+
+```bash
+python -m json.tool runs/cpu-smoke-01/manifest.json
+python -m json.tool runs/cpu-smoke-01/summary.json
+python - <<'PY'
+import json
+from pathlib import Path
+root = Path('runs/cpu-smoke-01')
+m = json.loads((root/'manifest.json').read_text())
+print('Experiment:', m['status'], 'Publication:', m['publication']['status'])
+for trial in m['trials']:
+    print('\nTrial:', trial['trial_id'], trial['status'], trial['errors'])
+    path = root/'trials'/trial['trial_id']/'predictions.jsonl'
+    for line in path.read_text().splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        print('\nDataset:', row['dataset'], 'Status:', row['status'])
+        print('Source:', row['source'])
+        print('Reference:', row['reference'])
+        print('Prediction:', row['prediction'])
+        print('Latency:', row['latency_seconds'], 'TTFT:', row['ttft_client_seconds'])
+        if row.get('error'):
+            print('Error:', row['error'])
+PY
+```
+
+Prediction rows also carry request/example/config/trial/experiment IDs, finish reason, limits, monotonic timestamps, stream statistics, and available token usage. The request ID connects a row to events and trace spans. Warm-up is excluded from these scored rows.
+
+### Events and traces
+
+| Event | Meaning |
+| --- | --- |
+| `trial_start` | Resolved trial inference settings. |
+| `span_start` / `span_end` | Lifecycle/startup/warm-up/request/shutdown boundaries. |
+| `server_launched` | Process started; does not alone prove model loading. |
+| `first_text` | First nonempty streamed text observed by the client. |
+| `warmup_result` | Excluded request status/timing. |
+| `prediction_saved` | Completed attempt saved; check its status. |
+| `capture_finalized` | Capture ended; inspect capture/validation errors. |
+| `trial_error` | Trial-level failure message. |
+| `scoring_start` | Finalization/scoring begins, including after failed inference. |
+| `trial_end` | Final trial status. |
+
+A span's duration in seconds is `(end_monotonic_ns - start_monotonic_ns) / 1e9`. Wall timestamps locate calendar time; monotonic timestamps measure intervals. Use prediction timing fields for request metrics.
+
+Open `trace.json` in [Perfetto UI](https://ui.perfetto.dev). Find `pipeline:request:<request_id>` and `first_text:<request_id>`, then match the prediction ID. Local spans describe client-visible timing, not native engine phases.
+
+Failure artifacts are intentional. Startup failure can leave empty predictions and a short trace. An existing file or `scoring_start` event alone does not establish successful inference.
+
+## 8. Interpret measurements
+
+| Field | Meaning |
+| --- | --- |
+| `complete` | Every selected example succeeded, not necessarily every official example. |
+| `chrfpp` | Complete selected-set corpus chrF++, using SacreBLEU `CHRF(char_order=6, word_order=2, beta=2)`. Higher reference overlap; not percent accuracy. |
+| `chrfpp_partial` | Score on successes when some selected examples failed. |
+| `latency_seconds` | Client request duration, including transport/server overhead. |
+| `ttft_client_seconds` | Time to first nonempty text chunk; includes client/transport/server overhead. |
+| `completion_tokens` | Server-reported count, or null. |
+| `approximate_tpot_seconds` | Approximation from token counts and request timing, not direct token-interval measurement. |
+| `stream_chunk_interval_seconds` | Chunk timing; chunks need not be individual tokens. |
+| `completion_tokens_per_second` | Requires counts for all successful requests. |
+| `request_throughput_per_second` | Successes divided by their summed durations, excluding startup/warm-up and other experiment time. |
+| `goodput_requests_per_second` | Optional latency-SLO goodput with `slo_latency_seconds`; includes attempted error durations and has no quality threshold. |
+| `truncated_outputs` | Attempts ending with `finish_reason=length`. |
+
+Null means unavailable/not applicable, not zero. The working server did not supply completion-token counts, so token throughput was null. True token-level inter-token latency is not measured.
+
+Scores are per-dataset corpus scores, not averages of sentence scores. Root `by_config_dataset` averages complete per-repetition corpus scores. One repetition's standard deviation of 0 does not establish repeatability.
+
+The saved WSL smoke run reported:
+
+| Dataset | Successes | chrF++ | Median latency | Median client TTFT |
+| --- | --- | --- | --- | --- |
+| IWSLT | 2/2 | 47.0905 | 2.61016 s | 0.96951 s |
+| WMT24++ | 2/2 | 36.0693 | 2.78230 s | 0.96508 s |
+
+These illustrate one environment/run, not expected scores or performance targets. Two examples verify function, not representative quality or stable tail latency.
+
+Telemetry includes system CPU/RAM, server-process-tree RSS/CPU, and available temperature/frequency. RSS may double-count shared mappings. Local capture includes startup, warm-up, requests, and shutdown, not only steady-state generation. WSL may not expose temperature/frequency; the sampler does not measure GPU utilization. Power/energy remain null without a calibrated external `power_command`; integration covers the sampled interval.
+
+`verify_loaded_file: false` explicitly leaves alias-to-file identity unverified. Generated settings alone do not prove delegate execution or actual KV allocation size.
+
+## 9. W&B logging
+
+### Modes and timing
+
+| Mode | Behavior |
+| --- | --- |
+| `disabled` | Local results only; publisher does not import or initialize W&B. |
+| `offline` | SDK records locally for later synchronization. |
+| `online` | Sends logged results/artifacts to the configured service. |
+
+[`pipeline/reporting.py`](pipeline/reporting.py) publishes after trial capture and scoring finish. It creates **one W&B run per trial**, names it with the trial ID, and groups runs by experiment ID. This is post-experiment reporting, not a live token-generation stream. Failed trials may also be published with failure status.
+
+### Test offline first
+
+Change `wandb.mode` in your personal experiment JSON to `offline`, then run into a fresh folder:
+
+```bash
+python -m pipeline --config configs/local-wsl.json --out runs/cpu-offline-01
+```
+
+Root `manifest.json` should report `publication.status: offline`. SDK files are under each trial's `wandb/` directory. This does not mean the run is visible on the website.
+
+To upload later, authenticate to the intended service and use the actual SDK directory:
+
+```bash
+wandb sync runs/cpu-offline-01/trials/TRIAL_ID/wandb/offline-run-TIMESTAMP-ID
+```
+
+Replace both placeholders using the directories created. A later SDK sync does not automatically rewrite the experiment manifest's original offline publication status. Ensure the SDK is configured for the intended W&B host when syncing.
+
+### Configure online logging
+
+Create `configs/setups/local-wandb.json`. Example for the team's CoreWeave service (choose a project you can write to):
+
+```json
+{
+  "wandb": {
+    "mode": "online",
+    "url": "https://forge.coreweave.com/wandb/hpml-group-8/hpml-translation-local-test",
+    "upload_predictions": true,
+    "upload_traces": true
+  }
+}
+```
+
+For public W&B use `https://wandb.ai/YOUR_ENTITY/YOUR_PROJECT` instead. Browser project roots resolve to API endpoints:
+
+| Browser project URL | API server |
+| --- | --- |
+| `https://wandb.ai/ENTITY/PROJECT` | `https://api.wandb.ai` |
+| `https://forge.coreweave.com/wandb/ENTITY/PROJECT` | `https://api.forge.coreweave.com` |
+
+Use a project root, not a run/artifact/workspace URL. Alternatively set `base_url` (the API endpoint), `entity`, and `project` explicitly. An explicit endpoint wins over `WANDB_BASE_URL`; otherwise environment/SDK settings apply. Put credentials in the SDK login or `WANDB_API_KEY` environment, never in JSON or Git.
+
+Authenticate without model inference:
+
+```bash
+python -m pipeline --config configs/local-wsl.json --setup configs/setups/local-wandb.json --login
+```
+
+Preview the destination, then run:
+
+```bash
+python -m pipeline --config configs/local-wsl.json --setup configs/setups/local-wandb.json --out runs/online-preview --dry-run
+python -m pipeline --config configs/local-wsl.json --setup configs/setups/local-wandb.json --out runs/cpu-online-01
+```
+
+For one invocation, override the destination with `--wandb-url "https://wandb.ai/ENTITY/PROJECT"`; use the same override for login and run. A URL override does **not** change upload mode. The setup above explicitly selects online mode.
+
+### Exactly what gets logged
+
+| W&B item | Contents from the current publisher |
+| --- | --- |
+| Run config | Experiment ID, trial record/settings, model SHA-256, W&B destination, and configuration source paths. |
+| Dataset scalars | Top-level numeric summaries under dataset prefixes: e.g. `iwslt2017/chrfpp`, counts, median latency/TTFT, available throughput, and truncation count. Null fields and nested dictionaries are not expanded into scalar logs. |
+| `quality` table | Dataset, context capacity, complete/partial chrF++, completeness, and success count. |
+| `requests` table | Request ID, dataset/example ID, status, context/output limits, client TTFT, latency, completion tokens, and finish reason. |
+| Run summary | Measurement status, profiling status, and numeric telemetry aggregates. |
+| `translation-experiment` artifact | `experiment_manifest.json`, trial `manifest.json`, `summary.json`, `events.jsonl`, `native_server_config.json`, `telemetry.csv`, and `telemetry_summary.json`. |
+| With `upload_predictions: true` | Adds `predictions.jsonl`, including source text, references, generated translations, errors, and request details. |
+| With `upload_traces: true` | Adds available `trace.json`, `perf.data`, `trace.perfetto-trace`, `perf_report.txt`, `perfetto.cfg`, and `profiler.log`. |
+
+Prediction/trace uploads default to false when omitted. The request table contains timing/status information, not translation text. Read generated text locally or enable the prediction artifact. `server.log` is not explicitly added to the artifact. Raw telemetry is an uploaded file, not a custom time-series chart. Root repetition aggregates remain local; W&B runs/tables are per trial. The SDK may also record its own metadata.
+
+Artifact manifests are snapshots taken during publication; the local root manifest receives final publication references afterward.
+
+### Verify publication
+
+Check root `manifest.json`:
+
+- `publication.status: published`: online publication completed.
+- `publication.runs`: actual run IDs/URLs, artifact names, server, entity, and project.
+- `publication.status: failed`: inspect `publication.error`. Local measurements may be complete even when upload failed and the command returns nonzero.
+
+In the W&B run, compare a request ID/latency and a dataset chrF++ value against local files. Inspect optional prediction/trace artifacts. `measurement_status` and `profiling_status` describe the measurement separately from publication.
+
+The successful local `wsl-third` experiment had W&B disabled, so it uploaded nothing. Changing config affects future invocations; it does not retroactively publish existing outputs. There is no dedicated publish-only CLI flag. A fresh online run makes new measurements; `wandb sync` works for an existing SDK offline run.
+
+## 10. Larger experiments and sweeps
+
+Copy your personal JSON for each experiment and use separate output directories. Start by changing one factor at a time.
+
+### More examples
+
+Increase `data.limit_per_dataset` from 2 to 10 for an intermediate check. Set it to 0 for all prepared examples. At the recorded revisions this is **9,509 scored requests per trial** (8,549 + 960). A full CPU run may take many hours; estimate duration from a smaller subset first.
+
+### Thread sweep
+
+Replace the value of `configurations` with:
+
+```json
+[
+  {"backend":"cpu","cpu_threads":1,"max_output_tokens":256,"max_num_tokens":4096},
+  {"backend":"cpu","cpu_threads":4,"max_output_tokens":256,"max_num_tokens":4096}
+]
+```
+
+With two datasets limited to 2 and one repetition, expect two trials, eight scored requests total, and one warm-up per trial. Inspect each generated native config to confirm requested threads.
+
+### Context/KV capacity sweep
+
+Hold threads, examples, output budget, and warm-up fixed:
+
+```json
+[
+  {"backend":"cpu","cpu_threads":4,"max_output_tokens":256,"max_num_tokens":1024},
+  {"backend":"cpu","cpu_threads":4,"max_output_tokens":256,"max_num_tokens":4096}
+]
+```
+
+Both capacities run the same real translation requests. Capacity is not synthetic prefill length or measured allocated KV bytes. Allow room for the formatted prompt and output. The runner rejects capacity <= output limit, never truncates sources to fit, and records runtime/counted-token violations when available. Missing token usage means actual occupancy remains unknown.
+
+### Repetitions and total work
+
+Set `repetitions: 3` for three fresh-server trials per configuration. Trial count is `len(configurations) * repetitions`. Scored requests are that count times the selected examples across datasets. Warm-ups are additional. The configuration list is explicit, not automatically expanded into a Cartesian product.
+
+Keep `allow_truncation: false` for strict quality runs. Increase output limit and capacity as needed rather than accepting incomplete translations accidentally. Compare root `by_config_dataset` aggregates only when complete. One repetition does not establish stable performance; use repeated matched experiments on the intended hardware.
+
+## 11. Native profiling
+
+Local mode gives translation quality, client timings, telemetry, and client spans. It does not expose native engine prefill/decode timing, CPU call stacks, kernel scheduling, GPU events, or true token-level inter-token latency.
+
+Full mode wraps the server in Linux `perf record` and manages tracebox/Perfetto. Outputs include `perf.data`, `trace.perfetto-trace`, `perfetto.cfg`, and `perf_report.txt`. Validation checks markers, native scheduling, usable stack samples, and trace-loss diagnostics.
+
+Before selecting `profiling.mode: full`, provide:
+
+- Linux on the intended target, with working `perf`, `tracebox`, and `trace_processor_shell` executables.
+- Profiler permissions and writable tracefs `trace_marker`.
+- `model.verify_loaded_file: true` and observable loaded-file evidence.
+- For the implemented GPU path, instrumented Mesa/V3D tooling and `profiling.mesa_build`, with optional GPU ICD setting. This Pi-specific path is not a general Windows/NVIDIA profiler.
+
+Customize [configs/setups/linux.example.json](configs/setups/linux.example.json), including its paths and online W&B destination. Full capture has not been established by the local WSL smoke run. WSL reporting Linux does not establish PMU or Pi GPU tracing availability. Measure profiler overhead with matched unprofiled runs.
+
+The existing `configs/translation_sweep.json` requests full profiling and includes placeholder paths, including an older tracebox location. Edit it before use.
+
+## 12. Troubleshooting
+
+| Symptom | Cause / action |
+| --- | --- |
+| `Expecting property name enclosed in double quotes` | Invalid JSON, often `//` comments. Remove comments/trailing commas and validate with `python -m json.tool`. |
+| No executable named `litert` | Set `server_command` to `["litert-lm", "serve", "--host", "127.0.0.1", "--port", "9379"]`. |
+| `litert-lm` not found | Activate the WSL environment and install root requirements there; Windows pip installs do not apply to WSL. |
+| Missing model | Set an existing Linux-visible `model.path`; locate it with `find`. |
+| Model ID missing from `/v1/models` | Use the exact registered ID, including any `.litertlm` suffix, or import with an explicit alias. |
+| Port 9379 occupied | Stop your manually started or previous server before the pipeline starts its owned one. |
+| Server exits / startup times out | Read trial `server.log` and generated server config; inspect installed CLI help. Large cold loads may need `server_startup_timeout_seconds` increased. |
+| `No IWSLT test parquet files` | Older preparation code. Current `pipeline/data.py` reads official ZIP/XML; confirm checkout and environment. |
+| Hugging Face unauthenticated warning | Public downloads may still work; authenticate if access/rate limits require it. |
+| Dataset hash mismatch | Prepared bytes changed. Restore matching files or prepare into a fresh directory. |
+| Empty predictions | Startup/warm-up may have failed before scored requests. Inspect trial errors/events/server log. |
+| Translation truncated | Raise output limit and capacity as needed. Strict mode preserves text but marks the request failed. |
+| Null tokens/temperature/power | Optional fields are unavailable, not automatically an inference error; do not substitute zero. |
+| Output directory rejected | Use a fresh or empty `--out`; no automatic resume. |
+| Folder ending in `~` | `runs/wsl-first~` includes a literal tilde. Omit that suffix if unintended. |
+| No run on W&B website | Check saved publication status: disabled creates no SDK run, offline requires sync, online requires correct credentials/destination. |
+| Nonzero exit despite translations | Check completeness, profiling/telemetry errors, and publication failure separately. |
+| Ctrl-C during inference | Runner attempts cleanup and saves partial evidence. Inspect manifests and confirm the port is free before another run. |
+
+Development examples: `wsl-first~` failed to find `litert`; `wsl-second~` used the wrong model ID; `wsl-third` completed four scored translations. All had W&B disabled. These local output folders are Git-ignored and may not exist in a fresh checkout.
+
+## 13. Repository map and tests
+
+| Location | Role |
+| --- | --- |
+| [`pipeline/__main__.py`](pipeline/__main__.py) | Config resolution, trial orchestration, finalization. |
+| [`pipeline/data.py`](pipeline/data.py) | Dataset download, ZIP/XML conversion, JSONL/manifest validation. |
+| [`pipeline/inference.py`](pipeline/inference.py) | Prompts, SSE requests, server lifecycle, prediction records. |
+| [`pipeline/metrics.py`](pipeline/metrics.py) | Scoring saved predictions and timing/completeness statistics. |
+| [`pipeline/profiling.py`](pipeline/profiling.py) | Telemetry, client spans, optional native capture/validation. |
+| [`pipeline/reporting.py`](pipeline/reporting.py) | Summaries and W&B publication. |
+| [`configs/`](configs/) | Experiment and machine setup examples. |
+| [`SETUP.md`](SETUP.md), [`LOCAL_RUN.md`](LOCAL_RUN.md) | Additional setup layering and manual checks. |
+| [`sweep_2bearchived/`](sweep_2bearchived/) | Older synthetic benchmark/evaluation workflow, not called by the pipeline. |
+| [`kv-cache-study/`](kv-cache-study/) | Independent synthetic capacity study. |
+| [`quantization/`](quantization/) | Separate export/quantization work; older scripts may reference previous paths. |
+| [`archive/cpu-inference-profiling/`](archive/cpu-inference-profiling/) | Historical CPU collection/analysis and GPU tracing. |
+| [`archive/cpu-inference-profiling/cpu-profiling-wandb-logging/`](archive/cpu-inference-profiling/cpu-profiling-wandb-logging/) | Separate importer for historical CPU CSVs/figure, not translation collection. |
+
+The archived `logging_example.py` defaults to validating existing CSV/image inputs. Offline/online modes log historical results using its own settings. It is independent of the pipeline publisher.
+
+Run focused ZIP-reader regression checks from repository root:
+
+```bash
+python -B -m unittest pipeline.test_data
+```
+
+These cover alignment, XML text, missing/duplicate IDs, empty documents, split separation, and training rejection. They do not run the LLM or publish to W&B.
+
+For each experiment, inspect exit status, root/trial status, selected/successful counts, errors/truncation, actual translations, model evidence, profiling scope, and publication status. Keep manifests and artifacts together so every score remains traceable to its model, data, settings, requests, and environment.

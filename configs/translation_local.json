@@ -1,10 +1,10 @@
 {
   "model": {
     "path": "/home/colin/.litert-lm/cache/huggingface/litert-community/gemma-4-E2B-it-litert-lm/gemma-4-E2B-it.litertlm",
-    "id": "gemma-4-E2B-it",
+    "id": "gemma-4-E2B-it.litertlm",
     "verify_loaded_file": false
   },
-  "server_command": ["litert", "lm", "serve", "--host", "127.0.0.1", "--port", "9379"],
+  "server_command": ["litert-lm", "serve", "--host", "127.0.0.1", "--port", "9379"],
   "server_url": "http://127.0.0.1:9379",
   "data": {
     "directory": "../data/prepared",
@@ -21,5 +21,10 @@
   "allow_truncation": false,
   "telemetry_interval_seconds": 1,
   "profiling": {"mode": "local"},
-  "wandb": {"mode": "disabled", "project": "hpml-gemma-translation"}
+  "wandb": {
+    "mode": "online",
+    "url": "https://forge.coreweave.com/wandb/hpml-group-8/Test",
+    "upload_predictions": true,
+    "upload_traces": true
+  }
 }
