@@ -1,7 +1,7 @@
 {
   "model": {
-    "path": "/absolute/path/to/model.litertlm",
-    "id": "YOUR_REGISTERED_MODEL_ALIAS",
+    "path": "/home/colin/.litert-lm/cache/huggingface/litert-community/gemma-4-E2B-it-litert-lm/gemma-4-E2B-it.litertlm",
+    "id": "gemma-4-E2B-it",
     "verify_loaded_file": false
   },
   "server_command": ["litert", "lm", "serve", "--host", "127.0.0.1", "--port", "9379"],
