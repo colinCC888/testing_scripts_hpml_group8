@@ -1,0 +1,6 @@
+__pycache__/
+chrf_out/
+chrf_work/
+api_key
+*.key
+.env
