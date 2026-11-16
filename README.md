@@ -438,7 +438,7 @@ Telemetry includes system CPU/RAM, server-process-tree RSS/CPU, and available te
 | `offline` | SDK records locally for later synchronization. |
 | `online` | Sends logged results/artifacts to the configured service. |
 
-[`pipeline/reporting.py`](pipeline/reporting.py) publishes after trial capture and scoring finish. It creates **one W&B run per trial**, names it with the trial ID, and groups runs by experiment ID. This is post-experiment reporting, not a live token-generation stream. Failed trials may also be published with failure status.
+[`pipeline/reporting.py`](pipeline/reporting.py) publishes after trial capture and scoring finish. It creates **one W&B run per trial**, names it with the model ID, requested backend, thread count, and trial ID, and groups runs by experiment ID. Backend/profiling tags help filter runs. This is post-experiment reporting, not a live token-generation stream. Failed trials may also be published with failure status.
 
 ### Test offline first
 
@@ -501,14 +501,18 @@ For one invocation, override the destination with `--wandb-url "https://wandb.ai
 
 | W&B item | Contents from the current publisher |
 | --- | --- |
-| Run config | Experiment ID, trial record/settings, model SHA-256, W&B destination, and configuration source paths. |
+| Run config | Flat model ID/path/SHA-256, requested CPU/GPU backend, threads, token limits, profiling mode/scope, platform/Python, and model-file/backend verification labels; plus experiment ID, trial record, destination, and configuration source paths. |
 | Dataset scalars | Top-level numeric summaries under dataset prefixes: e.g. `iwslt2017/chrfpp`, counts, median latency/TTFT, available throughput, and truncation count. Null fields and nested dictionaries are not expanded into scalar logs. |
 | `quality` table | Dataset, context capacity, complete/partial chrF++, completeness, and success count. |
 | `requests` table | Request ID, dataset/example ID, status, context/output limits, client TTFT, latency, completion tokens, and finish reason. |
-| Run summary | Measurement status, profiling status, and numeric telemetry aggregates. |
+| Run summary | The same flat model/backend/settings metadata, measurement/profiling status, and numeric telemetry aggregates. |
 | `translation-experiment` artifact | `experiment_manifest.json`, trial `manifest.json`, `summary.json`, `events.jsonl`, `native_server_config.json`, `telemetry.csv`, and `telemetry_summary.json`. |
 | With `upload_predictions: true` | Adds `predictions.jsonl`, including source text, references, generated translations, errors, and request details. |
 | With `upload_traces: true` | Adds available `trace.json`, `perf.data`, `trace.perfetto-trace`, `perf_report.txt`, `perfetto.cfg`, and `profiler.log`. |
+
+For comparisons, add config/summary columns such as `model_id`, `backend_requested`, `cpu_threads`, `max_num_tokens`, and `profiling_mode` in W&B. Example run name: `gemma-4-E2B-it.litertlm-cpu-t4-1ee9a43ad4b3-r1`.
+
+`backend_requested` records the configured CPU/GPU setting, not independently verified delegate activity. `model_file_verified` records observed model-file use when enabled; it does not verify the delegate. Uploaded local traces remain client spans, not native CPU/GPU profiles. These metadata additions apply to future publications, not existing W&B runs.
 
 Prediction/trace uploads default to false when omitted. The request table contains timing/status information, not translation text. Read generated text locally or enable the prediction artifact. `server.log` is not explicitly added to the artifact. Raw telemetry is an uploaded file, not a custom time-series chart. Root repetition aggregates remain local; W&B runs/tables are per trial. The SDK may also record its own metadata.
 

@@ -117,6 +117,32 @@ def summarize_trials(root, manifest):
     write_json(root/'summary.json',{'trials':rows,'by_config_dataset':aggregates})
 
 
+def trial_metadata(manifest, trial, summary):
+    """Expose comparison columns without claiming profiler-verified execution.
+
+    The model ID selects the registered server model; model_path is the file
+    hashed for provenance. Observed file use does not prove a CPU/GPU delegate.
+    """
+    model = manifest['configuration']['model']
+    settings = trial['settings']
+    evidence = trial.get('model_evidence', {})
+    return {
+        'model_id': model['id'],
+        'model_path': model['path'],
+        'model_sha256': manifest['model_sha256'],
+        'model_file_verified': bool(evidence.get('method') and evidence.get('processes')),
+        'backend_requested': settings['backend'],
+        'backend_verification': 'not independently verified',
+        'cpu_threads': settings['cpu_threads'],
+        'max_output_tokens': settings['max_output_tokens'],
+        'max_num_tokens': settings.get('max_num_tokens'),
+        'profiling_mode': trial.get('profiling_mode', manifest['configuration']['profiling']['mode']),
+        'profiling_scope': summary['profiling'].get('scope', 'See profiling validation in trial summary'),
+        'platform': manifest.get('platform'),
+        'python': manifest.get('python'),
+    }
+
+
 def publish(root, settings):
     """One W&B run per trial; called only after capture and scoring finish."""
     mode = settings.get('mode','disabled')
@@ -131,13 +157,20 @@ def publish(root, settings):
     for trial in manifest['trials']:
         out = root/'trials'/trial['trial_id']
         summary = json.loads((out/'summary.json').read_text())
+        metadata = trial_metadata(manifest, trial, summary)
+        # Human-readable identity and flat config fields support W&B filtering
+        # and comparison without opening an artifact or expanding trial JSON.
+        name = (f"{metadata['model_id']}-{metadata['backend_requested']}"
+                f"-t{metadata['cpu_threads']}-{trial['trial_id']}")
         with wandb.init(project=settings.get('project','hpml-gemma-translation'),entity=settings.get('entity'),
-                        mode=mode,group=manifest['experiment_id'],name=trial['trial_id'],
-                        config={'experiment_id':manifest['experiment_id'],'trial':trial,
-                                'model_sha256':manifest['model_sha256'],
+                        mode=mode,group=manifest['experiment_id'],name=name,
+                        tags=[f"backend:{metadata['backend_requested']}",
+                              f"profiling:{metadata['profiling_mode']}"],
+                        config={**metadata,'experiment_id':manifest['experiment_id'],'trial':trial,
                                 'wandb_destination':settings,
                                 'configuration_sources':manifest.get('configuration_sources',{})},dir=str(out),
                         settings=sdk_settings) as run:
+            run.summary.update(metadata)
             rows = []
             for ds,result in summary['datasets'].items():
                 run.log({f'{ds}/{k}':v for k,v in result.items() if isinstance(v,(int,float))})
