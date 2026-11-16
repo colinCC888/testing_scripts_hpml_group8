@@ -1,4 +1,5 @@
-# Local Python orchestration/scoring. Install the native LiteRT-LM CLI separately.
+# Minimal orchestration/scoring install without the native CLI or W&B.
+# For the complete default installation, use the repository's requirements.txt.
 sacrebleu>=2.4,<3
 psutil>=5.9,<8
 huggingface_hub>=0.25,<2

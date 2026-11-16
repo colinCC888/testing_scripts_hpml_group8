@@ -17,17 +17,17 @@ From the repository root, use a Python version supported by the dependency wheel
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r pipeline/requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-The Python package orchestrates the external LiteRT-LM server. It does not install or load an LLM itself. You also need a working native LiteRT-LM CLI on your Mac, a compatible `.litertlm` model, and its registered model alias. Inspect your runtime's help for installation-specific model registration and server command syntax:
+The root requirements install the native LiteRT-LM CLI, Python pipeline dependencies, and W&B. They do not download model weights or install Linux profiling tools. You still need a compatible `.litertlm` model and its registered model alias. Inspect your runtime's help for installation-specific model registration and server command syntax:
 
 ```sh
-litert lm --help
-litert lm serve --help
+litert-lm --help
+litert-lm serve --help
 ```
 
-If your installed executable is `litert-lm` instead of `litert lm`, use its equivalent help and change `server_command` in the JSON accordingly. The server must accept `--config` and expose `/v1/models` and streamed `/v1/chat/completions`. The existing runner's default command is retained; CLI availability/version compatibility has not been checked on your Mac.
+Set `server_command` to match your executable: the pip installation and machine templates use `litert-lm`; older experiment configs use `litert lm`. The server must accept `--config` and expose `/v1/models` and streamed `/v1/chat/completions`. CLI availability/version compatibility has not been checked on your Mac.
 
 ## 2. Edit the local configuration
 
@@ -168,7 +168,7 @@ Use separate output directories for each check:
 
 ## 8. Verify W&B separately
 
-After the local path works:
+The root installation already includes W&B. If you chose the minimal `pipeline/requirements.txt` installation, add it with:
 
 ```sh
 python -m pip install 'wandb>=0.17,<1'

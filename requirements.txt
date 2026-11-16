@@ -1,2 +1,7 @@
+# Default installation: native CLI, dataset preparation, scoring, telemetry, W&B.
+# Keep orchestration dependencies in one shared list.
+-r pipeline/requirements.txt
 litert-lm
+wandb>=0.17,<1
 
+# Linux perf, tracebox, and trace_processor_shell are external system tools.

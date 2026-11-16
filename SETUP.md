@@ -6,7 +6,13 @@ These changes have not been executed or tested, at your request. Commands below 
 
 ## Set up your Mac once
 
-From the repository root, with the Python environment activated and dependencies installed:
+From the repository root, activate your Python environment and install the complete dependency list:
+
+```sh
+python -m pip install -r requirements.txt
+```
+
+This includes the native LiteRT-LM CLI, preparation/scoring/telemetry dependencies, and W&B. Model weights and Linux profiler executables are separate prerequisites. Then create your machine setup:
 
 ```sh
 cp configs/setups/macos.example.json configs/setups/local-mac.json
