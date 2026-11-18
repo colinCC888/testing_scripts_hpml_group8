@@ -424,7 +424,7 @@ The saved WSL smoke run reported:
 
 These illustrate one environment/run, not expected scores or performance targets. Two examples verify function, not representative quality or stable tail latency.
 
-Telemetry includes system CPU/RAM, server-process-tree RSS/CPU, and available temperature/frequency. RSS may double-count shared mappings. Local capture includes startup, warm-up, requests, and shutdown, not only steady-state generation. WSL may not expose temperature/frequency; the sampler does not measure GPU utilization. Power/energy remain null without a calibrated external `power_command`; integration covers the sampled interval.
+Telemetry includes system CPU/RAM, server-process-tree RSS/CPU, and available temperature/frequency. RSS may double-count shared mappings. Local capture includes startup, warm-up, requests, and shutdown, not only steady-state generation. WSL may not expose temperature/frequency. GPU utilization, memory, power, and energy are sampled only on NVIDIA through NVML (`profiling.gpu_vendor: "nvidia"`); see [NVIDIA GPU](#nvidia-gpu). Power/energy remain null without a calibrated external `power_command`; integration covers the sampled interval.
 
 `verify_loaded_file: false` explicitly leaves alias-to-file identity unverified. Generated settings alone do not prove delegate execution or actual KV allocation size.
 
@@ -581,11 +581,36 @@ Before selecting `profiling.mode: full`, provide:
 - Linux on the intended target, with working `perf`, `tracebox`, and `trace_processor_shell` executables.
 - Profiler permissions and writable tracefs `trace_marker`.
 - `model.verify_loaded_file: true` and observable loaded-file evidence.
-- For the implemented GPU path, instrumented Mesa/V3D tooling and `profiling.mesa_build`, with optional GPU ICD setting. This Pi-specific path is not a general Windows/NVIDIA profiler.
+- For the implemented GPU path, instrumented Mesa/V3D tooling and `profiling.mesa_build`, with optional GPU ICD setting. This Pi-specific path (`gpu_vendor: "v3d"`, the default) is not an NVIDIA profiler; with `gpu_vendor: "nvidia"`, full mode captures CPU-side perf/Perfetto only and GPU data comes from NVML telemetry.
 
 Customize [configs/setups/linux.example.json](configs/setups/linux.example.json), including its paths and online W&B destination. Full capture has not been established by the local WSL smoke run. WSL reporting Linux does not establish PMU or Pi GPU tracing availability. Measure profiler overhead with matched unprofiled runs.
 
 The existing `configs/translation_sweep.json` requests full profiling and includes placeholder paths, including an older tracebox location. Edit it before use.
+
+### NVIDIA GPU
+
+LiteRT-LM has no CUDA backend; on Linux its GPU backend uses Vulkan. The pipeline still sends `backend: "gpu"` to the native server, and `profiling.gpu_vendor: "nvidia"` adds NVML telemetry instead of the Pi V3D tracing.
+
+```bash
+# In a container (e.g. Docker): NVIDIA_DRIVER_CAPABILITIES must be "all" (or include graphics),
+# otherwise Vulkan is missing and LiteRT-LM cannot reach the GPU.
+apt-get install -y vulkan-tools libvulkan1
+vulkaninfo --summary | grep -i DISCRETE_GPU     # must list the NVIDIA GPU
+python -m pip install -r requirements.txt 'nvidia-ml-py>=12'
+python -m pipeline --config configs/translation_local.json \
+  --setup configs/setups/nvidia.example.json --out runs/nvidia-smoke
+```
+
+Edit [configs/setups/nvidia.example.json](configs/setups/nvidia.example.json) first; its `configurations` list replaces the experiment's. Add a `"backend": "cpu"` entry to compare both on the same machine.
+
+| Telemetry field | Meaning |
+| --- | --- |
+| `gpu_util_percent`, `gpu_memory_used_mb`, `gpu_power_watts`, `gpu_temp_c`, `gpu_sm_clock_mhz` | Device-wide NVML samples in `telemetry.csv`, with max/mean in `telemetry_summary.json`. |
+| `process_tree_gpu_memory_mb` | GPU memory held by the server process tree. Often null in containers, where NVML reports host PIDs. |
+| `gpu_memory_increase_mb_max` | Peak device memory above the first sample, taken before the server starts. |
+| `gpu_energy_joules` | NVML board energy counter over the sampled interval (GPU only, not system power). |
+
+A GPU trial fails if NVML sees under 256 MB of GPU memory in use, since that usually means LiteRT-LM fell back to CPU. Otherwise `backend_verification` in W&B states the NVML evidence. That shows the engine placed the model on the GPU, not that every operation ran there. Use `profiling.mode: "local"` in containers or on shared/cloud GPU hosts: they often do not allow `perf` or writable tracefs.
 
 ## 12. Troubleshooting
 

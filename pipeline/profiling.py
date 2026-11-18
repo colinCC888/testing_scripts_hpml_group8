@@ -13,9 +13,11 @@ import threading
 import time
 from pathlib import Path
 
+from .nvidia import GPU_FIELDS, NvidiaGPU
+
 FIELDS = ('timestamp_unix','monotonic_ns','cpu_temp_c','system_cpu_percent','system_ram_used_mb',
           'system_ram_available_mb','process_tree_rss_mb','process_cpu_percent',
-          'cpu_frequency_mhz','measured_power_watts')
+          'cpu_frequency_mhz','measured_power_watts') + GPU_FIELDS
 
 
 def thermal_c():
@@ -49,15 +51,18 @@ class DeviceMonitor:
     """Sample system metrics and native model server process-tree RSS.
 
     RSS is approximate and can double-count shared mapping; CPU percentages
-    are sampled at whole-system level. Does NOT measure GPU utilization.
+    are sampled at whole-system level. GPU counters come only from NVML when
+    nvidia_gpu is an index; other GPUs (e.g. Pi V3D) are not sampled here.
     Only writes power/energy if an explicitly supplied calibrated meter is read.
     """
-    def __init__(self,outdir,pid=None,interval=2.0,power_command=None):
+    def __init__(self,outdir,pid=None,interval=2.0,power_command=None,nvidia_gpu=None):
         if interval <= 0: raise ValueError('interval must be positive')
         self.outdir=Path(outdir)
         self.pid=pid
         self.interval=interval
         self.power_command=power_command
+        self.nvidia_gpu=nvidia_gpu
+        self.gpu_device=self.gpu_info=self._gpu_energy_start=None
         self._stop=threading.Event()
         self._thread=None
         self._values=[]
@@ -73,6 +78,10 @@ class DeviceMonitor:
         import psutil
         self.outdir.mkdir(parents=True,exist_ok=True)
         self.start_throttling=throttling()
+        if self.nvidia_gpu is not None:
+            self.gpu_device=NvidiaGPU(self.nvidia_gpu)
+            self.gpu_info=self.gpu_device.info()
+            self._gpu_energy_start=self.gpu_device.energy_joules()
         self._samplefile=(self.outdir/'telemetry.csv').open('w',encoding='utf-8',newline='')
         self._writer=csv.DictWriter(self._samplefile,fieldnames=FIELDS)
         self._writer.writeheader()
@@ -97,6 +106,7 @@ class DeviceMonitor:
             except (OSError,NotImplementedError):
                 freq=None
             rss=proc_cpu=None
+            alive=set()
             if self.pid is not None:
                 try:
                     root=psutil.Process(self.pid)
@@ -119,6 +129,7 @@ class DeviceMonitor:
                  'process_tree_rss_mb':rss,'process_cpu_percent':proc_cpu,
                  'cpu_frequency_mhz':freq.current if freq else None,
                  'measured_power_watts':watt}
+            rec.update(self.gpu_device.sample(alive) if self.gpu_device else dict.fromkeys(GPU_FIELDS))
             self._writer.writerow(rec)
             self._samplefile.flush()
             self._values.append(rec)
@@ -152,6 +163,17 @@ class DeviceMonitor:
                            for a,b in zip(self._power_series,self._power_series[1:]))
                 result['energy_joules']=round(joules,3)
                 result['power_watts_mean']=result['measured_power_watts_mean']
+        result.update(gpu=self.gpu_info,gpu_energy_joules=None,gpu_memory_increase_mb_max=None,
+                      gpu_scope='NVML device-wide utilization/memory/power; GPU board only, not system power'
+                      if self.gpu_device else 'No NVIDIA GPU sampling (profiling.gpu_vendor is not "nvidia")')
+        if self.gpu_device:
+            # First sample precedes server launch, so it is the pre-load baseline.
+            used=[x['gpu_memory_used_mb'] for x in self._values if x['gpu_memory_used_mb'] is not None]
+            if used: result['gpu_memory_increase_mb_max']=round(max(used)-used[0],3)
+            end=self.gpu_device.energy_joules()
+            if end is not None and self._gpu_energy_start is not None:
+                result['gpu_energy_joules']=round(end-self._gpu_energy_start,3)
+            self.gpu_device.close()
         (self.outdir/'telemetry_summary.json').write_text(json.dumps(result,indent=2)+'\n')
         return False
 
@@ -216,9 +238,13 @@ class Capture:
         self.settings = settings
         self.mode = settings.get('mode', 'full')
         self.full = self.mode == 'full'
-        self.gpu = backend == 'gpu'
+        # Native GPU tracing (Mesa/V3D, perfetto gpu.counters) exists only on the Pi's V3D GPU.
+        # NVIDIA has no equivalent here; it gets NVML telemetry through DeviceMonitor instead.
+        self.gpu_vendor = settings.get('gpu_vendor', 'v3d')
+        self.v3d_gpu = backend == 'gpu' and self.gpu_vendor == 'v3d'
         self.emit = emit
-        self.monitor = DeviceMonitor(out, interval=interval, power_command=power_command)
+        nvidia = settings.get('nvidia_gpu_index', 0) if self.gpu_vendor == 'nvidia' else None
+        self.monitor = DeviceMonitor(out, interval=interval, power_command=power_command, nvidia_gpu=nvidia)
         self.trace = self.producer = self.marker_file = self.log = None
         self.started = False
         self.markers = []
@@ -234,7 +260,7 @@ class Capture:
         if not self.full:
             return
         if platform.system() != 'Linux':
-            raise RuntimeError('Full profiling requires Linux (the Pi); dry-run works on this host')
+            raise RuntimeError('Full profiling requires Linux (the Pi or an NVIDIA host); dry-run works on this host')
         self.perf = executable(self.settings.get('perf', 'perf'))
         self.tracebox = executable(self.settings.get('tracebox', 'tracebox'))
         self.processor = executable(self.settings.get('trace_processor', 'trace_processor_shell'))
@@ -244,7 +270,7 @@ class Capture:
         self.marker_path = next((p for p in candidates if p.exists() and os.access(p, os.W_OK)), None)
         if self.marker_path is None:
             raise RuntimeError('No writable trace_marker; configure tracefs permissions before running')
-        if self.gpu:
+        if self.v3d_gpu:
             mesa = self.settings.get('mesa_build')
             if not mesa:
                 raise ValueError('GPU full profiling requires profiling.mesa_build')
@@ -266,11 +292,11 @@ class Capture:
             if not self.full:
                 return self
             self.marker_file = self.marker_path.open('w', buffering=1)
-            if self.gpu:
+            if self.v3d_gpu:
                 env = dict(os.environ, V3D_DS_COUNTER='cycle-count,CLE-bin-thread-active-cycles,CLE-render-thread-active-cycles,QPU-total-uniform-cache-hit')
                 self.producer = self._start([self.pps], env=env)
             config = self.out/'perfetto.cfg'
-            config.write_text(trace_config(self.gpu, self.settings.get('buffer_kb',65536)))
+            config.write_text(trace_config(self.v3d_gpu, self.settings.get('buffer_kb',65536)))
             reader, writer = os.pipe()
             try:
                 self.trace = self._start([self.tracebox, '--system-sockets', '--txt',
@@ -297,7 +323,7 @@ class Capture:
     def server_command(self, native):
         """perf runs the server from exec, including model loading and inherited workers."""
         command = list(native)
-        if self.full and self.gpu:
+        if self.full and self.v3d_gpu:
             command = [self.meson, 'devenv', '-C', self.settings['mesa_build'], '--'] + command
         if self.full:
             command = [self.perf, 'record', '-e', 'cycles:u', '-F', '99',
@@ -308,7 +334,7 @@ class Capture:
 
     def server_environment(self):
         env = dict(os.environ)
-        if self.full and self.gpu:
+        if self.full and self.v3d_gpu:
             env['MESA_GPU_TRACES'] = 'perfetto'
             if self.settings.get('gpu_icd'):
                 env['VK_ICD_FILENAMES'] = self.settings['gpu_icd']
@@ -467,7 +493,7 @@ class Capture:
             sample_lines = [line for line in report.stdout.splitlines() if '%' in line and not line.lstrip().startswith('#')]
             if not sample_lines or not any('[unknown]' not in line for line in sample_lines):
                 self.errors.append('No usable native symbol samples in perf report')
-            if self.gpu:
+            if self.v3d_gpu:
                 stages = self.query('SELECT COUNT(*) AS count FROM gpu_slice')
                 counters = self.query('SELECT COUNT(*) AS count FROM counter JOIN gpu_counter_track ON counter.track_id = gpu_counter_track.id')
                 checks['gpu_stages'] = int(stages[0]['count'])

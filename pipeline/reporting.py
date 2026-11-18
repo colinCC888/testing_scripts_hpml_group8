@@ -5,6 +5,8 @@ import statistics
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from .nvidia import gpu_use_evidence
+
 
 def validate_server_url(value):
     """Accept HTTP(S) endpoints without embedding credentials in saved configs."""
@@ -121,18 +123,22 @@ def trial_metadata(manifest, trial, summary):
     """Expose comparison columns without claiming profiler-verified execution.
 
     The model ID selects the registered server model; model_path is the file
-    hashed for provenance. Observed file use does not prove a CPU/GPU delegate.
+    hashed for provenance. Observed file use does not prove a CPU/GPU delegate;
+    NVML memory evidence shows GPU placement, not which operations ran there.
     """
     model = manifest['configuration']['model']
     settings = trial['settings']
     evidence = trial.get('model_evidence', {})
+    telemetry = summary.get('telemetry', {})
+    gpu = telemetry.get('gpu') or {}
     return {
         'model_id': model['id'],
         'model_path': model['path'],
         'model_sha256': manifest['model_sha256'],
         'model_file_verified': bool(evidence.get('method') and evidence.get('processes')),
         'backend_requested': settings['backend'],
-        'backend_verification': 'not independently verified',
+        'backend_verification': gpu_use_evidence(telemetry) or 'not independently verified',
+        'gpu_name': gpu.get('name'),
         'cpu_threads': settings['cpu_threads'],
         'max_output_tokens': settings['max_output_tokens'],
         'max_num_tokens': settings.get('max_num_tokens'),
