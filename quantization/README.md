@@ -22,11 +22,16 @@ python3 quantization/quantize_variants.py --src ... --only g_mixed48 dyn_w8   # 
 `.litertlm` files are git-ignored (root `.gitignore`), so `out/` never enters the repo.
 Exporting once and quantizing many times is much faster than re-running the export per recipe.
 
-## Variants (15)
+On Colab, `colab_quantize.ipynb` does both steps (High-RAM runtime; `HF_TOKEN` and optionally
+`WANDB_API_KEY` as Colab secrets). It records CPU, RAM, disk and network for each stage with
+`track_resources.py` and uploads every finished file to a private Hugging Face repo, so a
+disconnect never loses finished work.
+
+## Variants (16)
 
 | Axis | Variants | Question |
 |---|---|---|
-| Bit width | `dyn_w8`, `g_mixed48`, `dyn_w2_b32` | 8 → 4 → 2 bits: where does quality break? |
+| Bit width | `wo_fp16`, `dyn_w8`, `g_mixed48`, `dyn_w2_b32` | 16 → 8 → 4 → 2 bits: where does quality break? |
 | Compute mode | `wo_w8`, `wo_w4` vs `dyn_*` | integer matmul vs. dequantize-to-float |
 | Granularity | `g_mixed48` (channel), `g_mixed48_b32`, `_b64`, `mixed48_b128`, `_b256` | smaller blocks: quality gain vs. speed cost |
 | Algorithm | `g_mixed48` (min-max), `g_mixed48_hr`, `mixed48_octav`, `mixed48_mse` | same int4 layout, different scale/clipping |
@@ -83,3 +88,5 @@ SETUP=configs/setups/linux.example.json CONFIG=configs/translation_sweep.json \
 - **`attn8_mlp4`**: its attention regex is a guess. Read real op names in Model Explorer and fix
   `ATTN_RE` in `quantize_variants.py` first.
 - **`dyn_w2_b32`** is expected to break; it is there as a lower bound.
+- **`wo_fp16`** may be expanded to fp32 at load time, so peak RAM can approach the fp32 model
+  size; check it fits on the Pi before a long run.
