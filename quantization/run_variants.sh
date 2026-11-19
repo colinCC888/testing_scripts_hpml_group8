@@ -73,6 +73,10 @@ for v in "${VARIANTS[@]}"; do
   if ! grep -Fqw -- "$id" <<< "$(litert-lm list)"; then
     litert-lm import "$file" "$id" || { echo "Import failed: $v" >&2; failed+=("$v"); continue; }
   fi
+  # The server opens the registered copy (a hard link under the models directory), so
+  # point model.path there; verify_loaded_file compares paths, and the hash is unchanged.
+  registered="$(litert-lm list | sed -n 's/^Listing models in: //p')/$id/model.litertlm"
+  [ -f "$registered" ] && file="$registered"
   setup="$SETUP_DIR/local-variant-$v.json"
   "$PYTHON" - "$SETUP" "$setup" "$file" "$id" <<'EOF'
 import json, sys
