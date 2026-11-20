@@ -23,8 +23,6 @@
   "profiling": {"mode": "local"},
   "wandb": {
     "mode": "online",
-    "url": "https://forge.coreweave.com/wandb/hpml-group-8/Test",
-    "upload_predictions": true,
-    "upload_traces": true
+    "url": "https://forge.coreweave.com/wandb/hpml-group-8/Test"
   }
 }

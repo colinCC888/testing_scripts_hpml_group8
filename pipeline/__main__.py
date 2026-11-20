@@ -10,6 +10,7 @@ import time
 import uuid
 from pathlib import Path
 
+from .cpu_report import build_cpu_reports
 from .data import hash_file, load_selection, prepare
 from .inference import (identify_model_id, launch_server, make_server_config,
                         predict_one, stop_server, verify_loaded_model)
@@ -362,11 +363,20 @@ def main():
         write_json(root/'manifest.json',manifest)
         summarize_trials(root,manifest)
     try:
+        build_cpu_reports(root,manifest['trials'])
+        manifest['cpu_reports'] = {'status':'complete'}
+    except Exception as exc:
+        manifest['cpu_reports'] = {'status':'failed','error':str(exc)}
+        print(f'CPU reporting failed: {exc}',file=sys.stderr)
+    write_json(root/'manifest.json',manifest)
+    try:
         manifest['publication'] = publish(root,config['wandb'])
     except Exception as exc:
         manifest['publication'] = {'status':'failed','error':str(exc)}
     write_json(root/'manifest.json',manifest)
-    raise SystemExit(0 if manifest['status']=='complete' and manifest['publication']['status'] != 'failed' else 1)
+    success = (manifest['status']=='complete' and manifest['cpu_reports']['status']=='complete'
+               and manifest['publication']['status'] != 'failed')
+    raise SystemExit(0 if success else 1)
 
 
 if __name__ == '__main__':

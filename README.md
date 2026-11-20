@@ -436,9 +436,9 @@ Telemetry includes system CPU/RAM, server-process-tree RSS/CPU, and available te
 | --- | --- |
 | `disabled` | Local results only; publisher does not import or initialize W&B. |
 | `offline` | SDK records locally for later synchronization. |
-| `online` | Sends logged results/artifacts to the configured service. |
+| `online` | Publishes benchmark metrics, tables, and charts to the configured service. |
 
-[`pipeline/reporting.py`](pipeline/reporting.py) publishes after trial capture and scoring finish. It creates **one W&B run per trial**, names it with the model ID, requested backend, thread count, and trial ID, and groups runs by experiment ID. Backend/profiling tags help filter runs. This is post-experiment reporting, not a live token-generation stream. Failed trials may also be published with failure status.
+[`pipeline/wandb_benchmark.py`](pipeline/wandb_benchmark.py) publishes after capture and scoring. Each recorded trial gets a run. Multi-trial sweeps also get a `sweep-overview` run. All runs from one invocation share the experiment ID as their W&B group.
 
 ### Test offline first
 
@@ -448,7 +448,7 @@ Change `wandb.mode` in your personal experiment JSON to `offline`, then run into
 python -m pipeline --config configs/local-wsl.json --out runs/cpu-offline-01
 ```
 
-Root `manifest.json` should report `publication.status: offline`. SDK files are under each trial's `wandb/` directory. This does not mean the run is visible on the website.
+Root `manifest.json` should report `publication.status: offline`. SDK files are under each trial's `wandb/` directory and under the output root's `wandb/` directory for the sweep overview.
 
 To upload later, authenticate to the intended service and use the actual SDK directory:
 
@@ -467,8 +467,7 @@ Create `configs/setups/local-wandb.json`. Example for the team's CoreWeave servi
   "wandb": {
     "mode": "online",
     "url": "https://forge.coreweave.com/wandb/hpml-group-8/hpml-translation-local-test",
-    "upload_predictions": true,
-    "upload_traces": true
+    "include_temperature": false
   }
 }
 ```
@@ -499,34 +498,26 @@ For one invocation, override the destination with `--wandb-url "https://wandb.ai
 
 ### Exactly what gets logged
 
-| W&B item | Contents from the current publisher |
+| W&B item | Contents |
 | --- | --- |
-| Run config | Flat model ID/path/SHA-256, requested CPU/GPU backend, threads, token limits, profiling mode/scope, platform/Python, and model-file/backend verification labels; plus experiment ID, trial record, destination, and configuration source paths. |
-| Dataset scalars | Top-level numeric summaries under dataset prefixes: e.g. `iwslt2017/chrfpp`, counts, median latency/TTFT, available throughput, and truncation count. Null fields and nested dictionaries are not expanded into scalar logs. |
-| `quality` table | Dataset, context capacity, complete/partial chrF++, completeness, and success count. |
-| `requests` table | Request ID, dataset/example ID, status, context/output limits, client TTFT, latency, completion tokens, and finish reason. |
-| Run summary | The same flat model/backend/settings metadata, measurement/profiling status, and numeric telemetry aggregates. |
-| `translation-experiment` artifact | `experiment_manifest.json`, trial `manifest.json`, `summary.json`, `events.jsonl`, `native_server_config.json`, `telemetry.csv`, and `telemetry_summary.json`. |
-| With `upload_predictions: true` | Adds `predictions.jsonl`, including source text, references, generated translations, errors, and request details. |
-| With `upload_traces: true` | Adds available `trace.json`, `perf.data`, `trace.perfetto-trace`, `perf_report.txt`, `perfetto.cfg`, and `profiler.log`. |
+| Trial configuration | Model ID, config ID, requested backend, CPU threads, total and output token limits, repetition, and measurement status in the run summary. |
+| `benchmark_summary` | One row per dataset with median and p95 client TTFT in ms, chrF++ for complete selections, attempted/succeeded/truncated counts, and median rates and sample counts for available prefill, decode, and estimated decode measurements. Available metrics and request coverage also appear as dataset-prefixed scalars. |
+| `benchmark_requests` and charts | Dataset, request order, status, TTFT and available rates. Charts show one series per dataset. |
+| Optional CPU temperature | Set `wandb.include_temperature: true` for the trial peak and elapsed-time chart when readings exist. |
+| `sweep_summary` and comparison charts | One row per configuration and dataset, with planned/completed repetitions, request counts, median trial timing and rate statistics, mean trial chrF++, and sample standard deviations where at least two completed trials contributed. A single varying numeric setting becomes the chart x-axis. Otherwise the chart uses configuration numbers from the table. |
 
-For comparisons, add config/summary columns such as `model_id`, `backend_requested`, `cpu_threads`, `max_num_tokens`, and `profiling_mode` in W&B. Example run name: `gemma-4-E2B-it.litertlm-cpu-t4-1ee9a43ad4b3-r1`.
-
-`backend_requested` records the configured CPU/GPU setting, not independently verified delegate activity. `model_file_verified` records observed model-file use when enabled; it does not verify the delegate. Uploaded local traces remain client spans, not native CPU/GPU profiles. These metadata additions apply to future publications, not existing W&B runs.
-
-Prediction/trace uploads default to false when omitted. The request table contains timing/status information, not translation text. Read generated text locally or enable the prediction artifact. `server.log` is not explicitly added to the artifact. Raw telemetry is an uploaded file, not a custom time-series chart. Root repetition aggregates remain local; W&B runs/tables are per trial. The SDK may also record its own metadata.
-
-Artifact manifests are snapshots taken during publication; the local root manifest receives final publication references afterward.
+Current translation measurements leave native prefill and decode rates blank. Estimated decode uses the reciprocal of the saved approximate time per output token. It requires a reported completion-token count and positive time after first text. Detailed diagnostics, telemetry, and translations stay in the local output directory. Older `upload_predictions` and `upload_traces` config keys are accepted for compatibility and ignored.
 
 ### Verify publication
 
 Check root `manifest.json`:
 
 - `publication.status: published`: online publication completed.
-- `publication.runs`: actual run IDs/URLs, artifact names, server, entity, and project.
+- `publication.runs`: trial run IDs, URLs, server, entity, and project.
+- `publication.sweep_overview_run` contains the overview run reference when generated.
 - `publication.status: failed`: inspect `publication.error`. Local measurements may be complete even when upload failed and the command returns nonzero.
 
-In the W&B run, compare a request ID/latency and a dataset chrF++ value against local files. Inspect optional prediction/trace artifacts. `measurement_status` and `profiling_status` describe the measurement separately from publication.
+In a W&B trial run, compare a request TTFT and dataset chrF++ against the local predictions and summary. Check `measurement_status` for trial completion.
 
 The successful local `wsl-third` experiment had W&B disabled, so it uploaded nothing. Changing config affects future invocations; it does not retroactively publish existing outputs. There is no dedicated publish-only CLI flag. A fresh online run makes new measurements; `wandb sync` works for an existing SDK offline run.
 

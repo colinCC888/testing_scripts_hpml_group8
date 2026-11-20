@@ -174,7 +174,7 @@ The root installation already includes W&B. If you chose the minimal `pipeline/r
 python -m pip install 'wandb>=0.17,<1'
 ```
 
-Change `wandb.mode` to `offline`, run into a fresh directory, and inspect local W&B runs under the trial directory. Expect a per-dataset quality table, request timing/status table, summary metrics, and a manifest artifact. Scores and IDs must match the local files. Local traces/predictions upload only when their respective flags are enabled.
+Change `wandb.mode` to `offline`, run into a fresh directory, and inspect local W&B runs under the trial directory. Expect `benchmark_summary`, `benchmark_requests`, and charts for available timings. Scores and timings should match the local files. Traces, predictions, and full telemetry stay local. For a multi-trial sweep, check the overview run under the output root.
 
 For online verification, configure your W&B account/service, select `online`, and repeat with a new output directory. Compare one request ID/latency and one dataset chrF++ against local records. A publication failure is recorded separately and returns nonzero without changing a successful local measurement into a failed inference measurement.
 
