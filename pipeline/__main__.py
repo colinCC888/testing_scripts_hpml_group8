@@ -14,6 +14,7 @@ from .data import hash_file, load_selection, prepare
 from .inference import (identify_model_id, launch_server, make_server_config,
                         predict_one, stop_server, verify_loaded_model)
 from .metrics import score_predictions
+from .nvidia import GPU_IN_USE_MB, gpu_use_evidence
 from .profiling import Capture
 from .reporting import (apply_wandb_url, login_wandb, publish, resolve_wandb,
                         write_json, summarize_trials)
@@ -93,6 +94,11 @@ def read_config(path, setup=None, wandb_url=None):
         raise ValueError('profiling.mode must be none, local, or full')
     if mode == 'full' and not config['model'].get('verify_loaded_file',True):
         raise ValueError('Full mode requires model.verify_loaded_file=true')
+    if config['profiling'].get('gpu_vendor','v3d') not in ('v3d','nvidia'):
+        raise ValueError('profiling.gpu_vendor must be v3d (Pi) or nvidia')
+    index = config['profiling'].get('nvidia_gpu_index',0)
+    if type(index) is not int or index < 0:
+        raise ValueError('profiling.nvidia_gpu_index must be an integer >= 0')
     config['wandb'] = resolve_wandb(config['wandb'])
     names = config['data']['datasets']
     if not names or len(set(names)) != len(names) or any(n not in ('iwslt2017','wmt24pp') for n in names):
@@ -259,6 +265,10 @@ def run_trial(config, trial, selected, root, experiment_id, model_hash):
         record['errors'].extend(capture.monitor.errors)
     telemetry_path = out/'telemetry_summary.json'
     telemetry = json.loads(telemetry_path.read_text()) if telemetry_path.exists() else {}
+    # LiteRT-LM can fall back to CPU; never report such a trial as a GPU measurement.
+    if settings['backend'] == 'gpu' and telemetry.get('gpu') and not gpu_use_evidence(telemetry):
+        record['errors'].append(f'Requested GPU backend but NVML saw under {GPU_IN_USE_MB} MB of GPU memory in use; '
+                                'the server likely ran on CPU (check server.log and Vulkan visibility)')
     summary = {'datasets':scores,'profiling':profile_result,'telemetry':telemetry,
                'inference_complete':inference_complete,'quality_complete':inference_complete}
     write_json(out/'summary.json',summary)

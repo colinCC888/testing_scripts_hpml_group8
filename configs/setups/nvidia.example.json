@@ -1,0 +1,25 @@
+{
+  "model": {
+    "path": "/absolute/path/to/your/imported/model.litertlm",
+    "id": "gemma4-e2b",
+    "verify_loaded_file": true
+  },
+  "data": {
+    "directory": "../../data/prepared"
+  },
+  "server_command": ["litert-lm", "serve", "--host", "127.0.0.1", "--port", "9379"],
+  "configurations": [
+    {"backend": "gpu", "cpu_threads": 4, "max_output_tokens": 256, "max_num_tokens": 4096}
+  ],
+  "profiling": {
+    "mode": "local",
+    "gpu_vendor": "nvidia",
+    "nvidia_gpu_index": 0
+  },
+  "wandb": {
+    "mode": "online",
+    "url": "https://forge.coreweave.com/wandb/hpml-group-8/hpml-translation-nvidia-test",
+    "upload_predictions": false,
+    "upload_traces": true
+  }
+}
