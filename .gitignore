@@ -9,6 +9,7 @@ venv/
 *.pyc
 .pytest_cache/
 configs/local*.json
+configs/setups/local*.json
 data/extracted/
 results/runs/
 results/reproduced/
@@ -27,3 +28,6 @@ Thumbs.db
 
 # Local model files
 *.litertlm
+# Unified pipeline outputs and local prepared datasets
+/runs/
+/data/prepared/

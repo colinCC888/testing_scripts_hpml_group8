@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Reproducible, resumable LiteRT-LM KV-cache capacity experiment.
 
+Historical fixed-token benchmark, not the translation profiler. The pipeline
+sweeps max_num_tokens directly on prepared translation datasets; it never calls
+this script. Retain this script only to reproduce the separate historical study.
+
 Targets the LiteRT-LM 0.17.1 native CLI recorded in the team repo. No third-party
 Python dependencies. Actual inference must run on a machine with the model/runtime.
 """

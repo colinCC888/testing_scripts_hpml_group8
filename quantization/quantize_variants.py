@@ -22,13 +22,17 @@ in Model Explorer, read the real op/tensor names, and fix them before trusting t
 """
 
 import argparse
+import json
 import os
 import time
+import traceback
 
 try:  # AEQ was renamed LiteRT Quantizer; same API
-    from litert_quantizer import qtyping, quantizer, recipe, recipe_manager
+    from litert_quantizer import qtyping, recipe, recipe_manager
+    from litert_quantizer.litert_quantizer import quantize_litertlm
 except ImportError:
-    from ai_edge_quantizer import qtyping, quantizer, recipe, recipe_manager
+    from ai_edge_quantizer import qtyping, recipe, recipe_manager
+    from ai_edge_quantizer.litert_quantizer import quantize_litertlm
 
 Op = qtyping.TFLOperationName
 G = qtyping.QuantGranularity
@@ -103,6 +107,13 @@ def variants() -> dict[str, tuple[str, callable]]:
         "dyn_w2_b32":    ("int2 blockwise-32 body, int8 PLE, int4 emb (expected to break: lower bound)",
                           lambda: gemma4(dyn(4, EMB), dyn(2, FC, gran=G.BLOCKWISE_32), PLE8)),
 
+        # ---- Axis: bit width, float end. FP16 weights (float casting), compute stays float.
+        #   Quality upper bound. CAUTION: kernels may expand fp16 weights to fp32 at load
+        #   time, so peak RAM can approach the fp32 model size; check it fits on the Pi.
+        "wo_fp16":       ("weight-only fp16 (float casting): quality upper bound",
+                          lambda: gemma4(wo(16, EMB, algo=A.FLOAT_CASTING),
+                                         wo(16, FC, algo=A.FLOAT_CASTING))),
+
         # ---- Axis: compute mode (integer vs float matmul)
         "wo_w8":         ("weight-only int8 (float compute)",
                           lambda: gemma4(wo(8, EMB), wo(8, FC))),
@@ -146,23 +157,40 @@ def main() -> None:
 
     os.makedirs(args.out_dir, exist_ok=True)
     names = args.only or list(v)
+    failed = []
     for name in names:
         desc, build = v[name]
         out = os.path.join(args.out_dir, f"gemma4_e2b_{name}.litertlm")
         if os.path.exists(out):
             print(f"[skip] {out} exists")
             continue
-        print(f"=== {name}: {desc}")
+        print(f"=== {name}: {desc}", flush=True)
         t0 = time.time()
+        # A .litertlm bundle holds several TFLite sections (embedder, per-layer embedder,
+        # prefill/decode). quantize_litertlm quantizes each section with the recipe keyed by its
+        # model_type and rebuilds the bundle. (quantizer.Quantizer only takes a single .tflite.)
+        recipe_path = os.path.join(args.out_dir, f"{name}.recipe.json")
+        with open(recipe_path, "w") as f:
+            json.dump(build(), f, indent=1)
+        produced = os.path.join(
+            args.out_dir, f"{os.path.splitext(os.path.basename(args.src))[0]}_{name}.recipe.litertlm")
         try:
-            qt = quantizer.Quantizer(args.src)
-            qt.load_quantization_recipe(build())
-            qt.quantize().export_model(out)
-        except Exception as e:  # keep going; one bad recipe should not kill the batch
-            print(f"[FAILED] {name}: {e!r}")
+            status = quantize_litertlm(args.src, recipe_path, output_dir=args.out_dir, overwrite_outputs=True)
+        except Exception:  # keep going; one bad recipe should not kill the batch
+            print(f"[FAILED] {name}:")
+            traceback.print_exc()
+            failed.append(name)
             continue
+        if status != 0 or not os.path.exists(produced):
+            print(f"[FAILED] {name}: quantize_litertlm returned {status}; expected {produced}")
+            failed.append(name)
+            continue
+        os.replace(produced, out)
         size_gb = os.path.getsize(out) / 1e9
         print(f"    -> {out}  {size_gb:.2f} GB  ({time.time() - t0:.0f}s)")
+    if failed:
+        print("failed:", " ".join(failed))
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
