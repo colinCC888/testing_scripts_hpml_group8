@@ -20,12 +20,152 @@
         "speculative_decoding": false
       }
     },
-    "gemma-cpu-2threads": {
-      "id": "gemma-4-E2B-it.litertlm",
-      "path": "~/.litert-lm/cache/huggingface/litert-community/gemma-4-E2B-it-litert-lm/gemma-4-E2B-it.litertlm",
+    "dyn_w2_b32": {
+      "id": "dyn_w2_b32.litertlm",
+      "path": "../../../quantized_models/variants/gemma4_e2b_dyn_w2_b32.litertlm",
       "verify_loaded_file": false,
       "backend": "cpu",
-      "cpu_threads": 2,
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "dyn_w4_all": {
+      "id": "dyn_w4_all.litertlm",
+      "path": "../../../quantized_models/variants/gemma4_e2b_dyn_w4_all.litertlm",
+      "verify_loaded_file": false,
+      "backend": "cpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "dyn_w8": {
+      "id": "dyn_w8.litertlm",
+      "path": "../../../quantized_models/variants/gemma4_e2b_dyn_w8.litertlm",
+      "verify_loaded_file": false,
+      "backend": "cpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "g_mixed48": {
+      "id": "g_mixed48.litertlm",
+      "path": "../../../quantized_models/variants/gemma4_e2b_g_mixed48.litertlm",
+      "verify_loaded_file": false,
+      "backend": "cpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "g_mixed48_b32": {
+      "id": "g_mixed48_b32.litertlm",
+      "path": "../../../quantized_models/variants/gemma4_e2b_g_mixed48_b32.litertlm",
+      "verify_loaded_file": false,
+      "backend": "cpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "g_mixed48_hr": {
+      "id": "g_mixed48_hr.litertlm",
+      "path": "../../../quantized_models/variants/gemma4_e2b_g_mixed48_hr.litertlm",
+      "verify_loaded_file": false,
+      "backend": "cpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "wo_fp16": {
+      "id": "wo_fp16.litertlm",
+      "path": "../../../quantized_models/variants/gemma4_e2b_wo_fp16.litertlm",
+      "verify_loaded_file": false,
+      "backend": "cpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "wo_w4": {
+      "id": "wo_w4.litertlm",
+      "path": "../../../quantized_models/variants/gemma4_e2b_wo_w4.litertlm",
+      "verify_loaded_file": false,
+      "backend": "cpu",
+      "cpu_threads": 4,
       "max_num_tokens": 4096,
       "max_output_tokens": 256,
       "engine": {
@@ -49,7 +189,7 @@
       "iwslt2017",
       "wmt24pp"
     ],
-    "limit_per_dataset": 2
+    "limit_per_dataset": 4
   },
   "repetitions": 1,
   "warmup_requests": 1,

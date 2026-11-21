@@ -145,8 +145,11 @@ def bar_chart(rows, path):
     for axis, (field, label) in zip(axes, CHART_FIELDS):
         bars = [(index, row[field], config_color(row['alias']))
                 for index, row in enumerate(rows) if row[field] is not None]
-        axis.bar([x for x, _, _ in bars], [value for _, value, _ in bars],
-                 width=.55, color=[color for _, _, color in bars])
+        values = [value for _, value, _ in bars]
+        container = axis.bar([x for x, _, _ in bars], values,
+                             width=.55, color=[color for _, _, color in bars])
+        axis.bar_label(container, labels=[str(value) for value in values], padding=4)
+        axis.margins(y=.16)
         axis.set_ylabel(label)
         axis.grid(axis='y', alpha=.25)
         axis.set_axisbelow(True)
