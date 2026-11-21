@@ -27,12 +27,24 @@ BASELINE_COLOR = '#d96b39'
 CANDIDATE_COLOR = '#2276b3'
 
 
-def read_comparison_rows(root, manifest, include_temperature):
+def read_comparison_rows(root, manifest, include_temperature, *,
+                         include_cpu_utilization=False, include_gpu_utilization=False):
     config = manifest['configuration']
     datasets = config['data']['datasets']
     metrics = (*SUMMARY_METRIC_FIELDS, *ALIAS_METRIC_FIELDS)
+    telemetry_fields = {}
     if include_temperature:
-        metrics += ('cpu_temp_c_peak', 'gpu_temp_c_peak')
+        telemetry_fields.update(cpu_temp_c_peak='cpu_temp_c_max', gpu_temp_c_peak='gpu_temp_c_max')
+    if include_cpu_utilization:
+        telemetry_fields.update(system_cpu_percent_mean='system_cpu_percent_mean',
+                                process_cpu_percent_mean='process_cpu_percent_mean',
+                                process_cpu_percent_max='process_cpu_percent_max')
+    if include_gpu_utilization:
+        telemetry_fields.update(gpu_util_percent_mean='gpu_util_percent_mean',
+                                gpu_util_percent_max='gpu_util_percent_max')
+    resource_fields = tuple(telemetry_fields)
+    if include_gpu_utilization:
+        resource_fields += ('gpu_execution_coverage_pct',)
 
     recorded = defaultdict(list)
     evidence = defaultdict(list)
@@ -44,20 +56,21 @@ def read_comparison_rows(root, manifest, include_temperature):
         requests = request_rows(out / 'predictions.jsonl')
         rows = {row['dataset']: row for row in trial_rows(trial, summary, requests)}
         combined = summarize_datasets([rows.get(dataset, {}) for dataset in datasets], metrics)
-        if include_temperature:
-            telemetry = summary.get('telemetry', {})
-            combined['cpu_temp_c_peak'] = telemetry.get('cpu_temp_c_max')
-            combined['gpu_temp_c_peak'] = telemetry.get('gpu_temp_c_max')
+        telemetry = summary.get('telemetry', {})
+        hotspots = summary.get('hotspots', {})
+        combined.update({field: telemetry.get(source) for field, source in telemetry_fields.items()})
+        if include_gpu_utilization:
+            combined['gpu_execution_coverage_pct'] = hotspots.get('gpu_execution_coverage_pct')
         alias = trial['alias']
         recorded[alias].append((trial['status'], combined))
         evidence[alias].append(
-            (trial.get('optimization_evidence', {}).get('status'), summary.get('hotspots', {}))
+            (trial.get('optimization_evidence', {}).get('status'), hotspots)
         )
 
     overview = []
     for alias in config['models']:
         trial = planned[alias]
-        stats = summarize_repetitions(recorded[alias], metrics)
+        stats = summarize_repetitions(recorded[alias], (*metrics, *resource_fields))
         overview.append({
             'alias': alias,
             **{field: stats[field] for field, _ in CHART_FIELDS},
@@ -197,8 +210,13 @@ def quality_scatter(rows, path):
     figure.savefig(path, dpi=150)
 
 
-def build_comparison_report(root, manifest, include_temperature):
-    rows = read_comparison_rows(root, manifest, include_temperature)
+def build_comparison_report(root, manifest, include_temperature, *,
+                            include_cpu_utilization=False, include_gpu_utilization=False):
+    rows = read_comparison_rows(
+        root, manifest, include_temperature,
+        include_cpu_utilization=include_cpu_utilization,
+        include_gpu_utilization=include_gpu_utilization,
+    )
     (root / 'comparison_summary.json').write_text(json.dumps(rows, indent=2) + '\n',
                                                   encoding='utf-8')
     bar_chart(rows, root / 'comparison_bars.png')

@@ -281,7 +281,12 @@ def main():
     write_json(root/'manifest.json',manifest)
     try:
         if 'models' in config:
-            build_comparison_report(root, manifest, config['wandb'].get('include_temperature', False))
+            wandb_settings = config['wandb']
+            build_comparison_report(
+                root, manifest, wandb_settings.get('include_temperature', False),
+                include_cpu_utilization=wandb_settings.get('include_cpu_utilization', False),
+                include_gpu_utilization=wandb_settings.get('include_gpu_utilization', False),
+            )
             manifest['comparison_report'] = {'status': 'complete', 'table': 'comparison_summary.json'}
     except Exception as exc:
         manifest['comparison_report'] = {'status': 'failed', 'error': str(exc)}

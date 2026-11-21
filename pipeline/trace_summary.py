@@ -71,6 +71,7 @@ def gpu_hotspots(capture, windows, offset):
     starts = [start for start, _, _ in windows]
     stages = defaultdict(lambda: defaultdict(list))
     counts = Counter()
+    execution_intervals = []
     for row in slices:
         start = int(row['ts']) - offset
         end = start + int(row['dur'])
@@ -83,9 +84,14 @@ def gpu_hotspots(capture, windows, offset):
             if left < right:
                 stages[dataset][row['name'] or '[unknown]'].append((left, right))
                 counts[dataset] += 1
+                execution_intervals.append((left, right))
     durations = {dataset: {name: merged_duration(intervals) for name, intervals in values.items()}
                  for dataset, values in stages.items()}
-    return durations, dict(counts)
+    request_time = merged_duration((start, end) for start, end, _ in windows)
+    coverage = None
+    if execution_intervals and request_time:
+        coverage = 100 * merged_duration(execution_intervals) / request_time
+    return durations, dict(counts), coverage
 
 
 def summarize_capture(capture, trial_id, profile):
@@ -110,9 +116,12 @@ def summarize_capture(capture, trial_id, profile):
         summary.update(cpu_status='analysis_failed', cpu_error=str(exc))
     if capture.v3d_gpu:
         try:
-            stages, counts = gpu_hotspots(capture, windows, profile['checks']['clock_offset_ns'])
+            stages, counts, coverage = gpu_hotspots(
+                capture, windows, profile['checks']['clock_offset_ns'],
+            )
             summary['gpu_stage_ns'] = stages
             summary['gpu_slice_window_counts'] = counts
+            summary['gpu_execution_coverage_pct'] = coverage
             summary['gpu_status'] = 'complete' if stages else 'no_attributed_slices'
         except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as exc:
             summary.update(gpu_status='analysis_unavailable', gpu_error=str(exc))

@@ -122,6 +122,9 @@ def read_config(path, setup=None, wandb_url=None):
         configs = [entry['settings'] for entry in aliases.values()]
         models = [entry['model'] for entry in aliases.values()]
     else:
+        if any(config['wandb'].get(key) for key in
+               ('include_cpu_utilization', 'include_gpu_utilization', 'upload_gpu_traces')):
+            raise ValueError('W&B utilization and GPU trace options require a models configuration')
         config.setdefault('server_command',['litert','lm','serve','--host','127.0.0.1','--port','9379'])
         configs = config['configurations']
         models = [config['model']]

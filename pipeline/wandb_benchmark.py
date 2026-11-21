@@ -1,4 +1,5 @@
 """Publish only the benchmark tables, charts and comparison metadata to W&B."""
+import csv
 import json
 from collections import defaultdict
 
@@ -12,6 +13,7 @@ from .benchmark import (
     temperature_trace,
     trial_rows,
 )
+from .perfetto_upload import add_trace_links, trace_link_cells
 
 
 REQUEST_CHART_TITLES = {
@@ -49,7 +51,10 @@ def publish(root, settings):
     }
     publication = {'status': 'offline' if mode == 'offline' else 'published', 'runs': []}
     if 'models' in manifest['configuration']:
-        publication['sweep_overview_run'] = publish_model_comparison(wandb, run_options, root)
+        publication['sweep_overview_run'] = publish_model_comparison(
+            wandb, run_options, root, manifest=manifest,
+            upload_gpu_traces=settings.get('upload_gpu_traces', False),
+        )
         return publication
     model_id = manifest['configuration']['model']['id']
     reported_trials = []
@@ -75,17 +80,31 @@ def publish(root, settings):
     return publication
 
 
-def publish_model_comparison(wandb, run_options, root):
+def publish_model_comparison(wandb, run_options, root, *, manifest=None, upload_gpu_traces=False):
     rows = json.loads((root / 'comparison_summary.json').read_text(encoding='utf-8'))
     with wandb.init(**run_options, name='sweep-overview', job_type='sweep-overview',
                     dir=str(root)) as run:
+        if upload_gpu_traces:
+            add_trace_links(wandb, run, root, manifest, rows,
+                            offline=run_options['mode'] == 'offline')
+        csv_path = write_comparison_csv(root, rows)
         run.log({
-            'comparison_table': table(wandb, rows),
+            'comparison_table': table(wandb, trace_link_cells(wandb, rows)),
             'comparison_bars': wandb.Image(str(root / 'comparison_bars.png')),
             'quality_vs_decode': wandb.Image(str(root / 'quality_vs_decode.png')),
         })
+        run.save(str(csv_path), base_path=str(root.resolve()), policy='now')
         reference = run_reference(run)
     return reference
+
+
+def write_comparison_csv(root, rows):
+    path = root.resolve() / 'comparison_table.csv'
+    with path.open('w', encoding='utf-8', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    return path
 
 
 def publish_trial(wandb, run_options, model_id, trial_dir, trial, include_temperature):

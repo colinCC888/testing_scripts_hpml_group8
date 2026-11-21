@@ -1,0 +1,58 @@
+{
+  "models": {
+    "baseline": {
+      "id": "gemma-4-E2B-it.litertlm",
+      "path": "~/.litert-lm/models/gemma-4-E2B-it.litertlm/model.litertlm",
+      "verify_loaded_file": true,
+      "backend": "cpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": ["litert-lm", "serve", "--host", "127.0.0.1", "--port", "9379"],
+        "speculative_decoding": false
+      }
+    },
+    "pi-gpu": {
+      "id": "gemma-4-E2B-it.litertlm",
+      "path": "~/.litert-lm/models/gemma-4-E2B-it.litertlm/model.litertlm",
+      "verify_loaded_file": true,
+      "backend": "gpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": ["litert-lm", "serve", "--host", "127.0.0.1", "--port", "9379"],
+        "speculative_decoding": false
+      }
+    }
+  },
+  "server_url": "http://127.0.0.1:9379",
+  "data": {
+    "directory": "../../data/prepared",
+    "prepare_if_missing": true,
+    "datasets": ["iwslt2017", "wmt24pp"],
+    "limit_per_dataset": 4
+  },
+  "repetitions": 1,
+  "warmup_requests": 1,
+  "request_timeout_seconds": 300,
+  "allow_truncation": false,
+  "telemetry_interval_seconds": 1,
+  "profiling": {
+    "mode": "full",
+    "gpu_vendor": "v3d",
+    "perf": "perf",
+    "tracebox": "tracebox",
+    "trace_processor": "trace_processor_shell",
+    "mesa_build": "~/src/mesa/build"
+  },
+  "wandb": {
+    "mode": "online",
+    "url": "https://forge.coreweave.com/wandb/hpml-group-8/Test",
+    "include_temperature": true,
+    "include_cpu_utilization": true,
+    "include_gpu_utilization": true,
+    "upload_gpu_traces": true
+  }
+}

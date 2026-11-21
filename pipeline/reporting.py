@@ -60,15 +60,18 @@ def apply_wandb_url(settings, url):
 def resolve_wandb(settings):
     """Resolve destination before saving/dry-run; never accept API keys in JSON."""
     legacy_upload_flags = {'upload_predictions', 'upload_traces'}
-    allowed = {'mode','base_url','url','entity','project','include_temperature'} | legacy_upload_flags
+    boolean_flags = ('include_temperature', 'include_cpu_utilization',
+                     'include_gpu_utilization', 'upload_gpu_traces')
+    allowed = {'mode','base_url','url','entity','project',*boolean_flags} | legacy_upload_flags
     unknown = settings.keys() - allowed
     if unknown:
         raise ValueError(f'Unknown wandb keys: {sorted(unknown)}. Authenticate with --login or WANDB_API_KEY; do not store keys in JSON.')
     result = apply_wandb_url(settings,settings['url']) if settings.get('url') else dict(settings)
     for key in legacy_upload_flags:
         result.pop(key, None)
-    if type(result.get('include_temperature', False)) is not bool:
-        raise ValueError('wandb.include_temperature must be a boolean')
+    for key in boolean_flags:
+        if type(result.get(key, False)) is not bool:
+            raise ValueError(f'wandb.{key} must be a boolean')
     result.setdefault('mode','disabled')
     result.setdefault('project','hpml-gemma-translation')
     if result['mode'] not in ('disabled','offline','online'):
