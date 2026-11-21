@@ -39,7 +39,6 @@ def publish(root, settings):
     import wandb
 
     manifest = json.loads((root / 'manifest.json').read_text())
-    model_id = manifest['configuration']['model']['id']
     include_temperature = settings.get('include_temperature', False)
     run_options = {
         'project': settings.get('project', 'hpml-gemma-translation'),
@@ -49,6 +48,10 @@ def publish(root, settings):
         'settings': sdk_settings(wandb, settings),
     }
     publication = {'status': 'offline' if mode == 'offline' else 'published', 'runs': []}
+    if 'models' in manifest['configuration']:
+        publication['sweep_overview_run'] = publish_model_comparison(wandb, run_options, root)
+        return publication
+    model_id = manifest['configuration']['model']['id']
     reported_trials = []
     try:
         for trial in manifest['trials']:
@@ -70,6 +73,19 @@ def publish(root, settings):
         # Preserve references for runs that finished before the failure.
         publication.update(status='failed', error=str(exc))
     return publication
+
+
+def publish_model_comparison(wandb, run_options, root):
+    rows = json.loads((root / 'comparison_summary.json').read_text(encoding='utf-8'))
+    with wandb.init(**run_options, name='sweep-overview', job_type='sweep-overview',
+                    dir=str(root)) as run:
+        run.log({
+            'comparison_table': table(wandb, rows),
+            'comparison_bars': wandb.Image(str(root / 'comparison_bars.png')),
+            'quality_vs_decode': wandb.Image(str(root / 'quality_vs_decode.png')),
+        })
+        reference = run_reference(run)
+    return reference
 
 
 def publish_trial(wandb, run_options, model_id, trial_dir, trial, include_temperature):

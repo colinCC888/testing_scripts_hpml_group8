@@ -13,6 +13,8 @@ SUMMARY_METRIC_FIELDS = (
     'ttft_ms_median', 'ttft_ms_p95', *(f'{field}_median' for field in RATE_FIELDS), 'chrfpp',
 )
 COVERAGE_FIELDS = ('attempted', 'succeeded', 'truncated')
+ALIAS_METRIC_FIELDS = ('latency_ms_median', 'latency_ms_p95',
+                       *(f'{field}_mean' for field in RATE_FIELDS))
 SETTING_FIELDS = ('backend', 'cpu_threads', 'max_num_tokens', 'max_output_tokens')
 NUMERIC_AXIS_LABELS = {
     'cpu_threads': 'CPU threads',
@@ -86,10 +88,16 @@ def trial_rows(trial, summary, requests):
             'succeeded': sum(request['status'] == 'ok' for request in dataset_requests),
             'truncated': result.get('truncated_outputs'),
         }
+        if 'alias' in trial:
+            latency = result.get('latency_seconds') or {}
+            row['latency_ms_median'] = milliseconds(latency.get('median'))
+            row['latency_ms_p95'] = milliseconds(latency.get('p95'))
         for field in RATE_FIELDS:
             values = [request[field] for request in dataset_requests if request[field] is not None]
             row[f'{field}_median'] = statistics.median(values) if values else None
             row[f'{field}_n'] = len(values)
+            if 'alias' in trial:
+                row[f'{field}_mean'] = statistics.mean(values) if values else None
         rows.append(row)
     return rows
 
@@ -119,7 +127,8 @@ def summarize_repetitions(recorded, metrics):
     for field in metrics:
         values = [row[field] for row in completed if row[field] is not None]
         # Each chrF++ value is a corpus score from a single repetition.
-        aggregate = statistics.mean if field == 'chrfpp' else statistics.median
+        use_mean = field == 'chrfpp' or field.endswith('_mean')
+        aggregate = statistics.mean if use_mean else statistics.median
         summary[field] = aggregate(values) if values else None
         summary[f'{field}_stdev'] = statistics.stdev(values) if len(values) > 1 else None
     for field in COVERAGE_FIELDS:
@@ -137,7 +146,7 @@ def overview_rows(manifest, trials, include_temperature=False):
     configurations = {}
     planned_repetitions = Counter()
     for trial in planned:
-        configurations[trial['config_id']] = trial['settings']
+        configurations[trial['config_id']] = trial
         planned_repetitions[trial['config_id']] += 1
 
     results_by_config_and_dataset = defaultdict(list)
@@ -147,17 +156,25 @@ def overview_rows(manifest, trials, include_temperature=False):
             results_by_config_and_dataset[key].append((trial['status'], row))
 
     metrics = list(SUMMARY_METRIC_FIELDS)
+    aliases = manifest['configuration'].get('models')
+    if aliases:
+        metrics.extend(ALIAS_METRIC_FIELDS)
+        alias_order = {alias: index for index, alias in enumerate(aliases)}
+        configurations = dict(sorted(configurations.items(),
+                                     key=lambda item: alias_order[item[1]['alias']]))
     if include_temperature:
         metrics.append('cpu_temp_c_peak')
+        if aliases:
+            metrics.append('gpu_temp_c_peak')
     datasets = manifest['configuration']['data']['datasets']
     rows = []
-    for index, (config_id, settings) in enumerate(configurations.items(), start=1):
+    for index, (config_id, config) in enumerate(configurations.items(), start=1):
         for dataset in datasets:
             recorded = results_by_config_and_dataset[config_id, dataset]
             rows.append({
                 'configuration': index,
                 'config_id': config_id,
-                **{key: settings.get(key) for key in SETTING_FIELDS},
+                **{key: config['settings'].get(key) for key in SETTING_FIELDS},
                 'dataset': dataset,
                 'planned_repetitions': planned_repetitions[config_id],
                 **summarize_repetitions(recorded, metrics),
