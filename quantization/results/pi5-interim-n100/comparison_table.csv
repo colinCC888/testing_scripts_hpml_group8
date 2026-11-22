@@ -1,0 +1,13 @@
+model,variant,dataset,direction,backend,cpu_threads,planned,attempted,succeeded,failed,not_attempted,truncated_reported,chrfpp,chrfpp_partial,ttft_ms_p50,ttft_ms_p95,latency_s_mean,latency_s_p50,latency_s_p95,estimated_decode_tokens_per_second,output_limit_enforced,status
+official,Google Gemma 4 E2B,iwslt2017,zh-en,cpu,4,100,100,100,0,0,0,40.6422,,2575.91,3006.9675,4.35136,4.10757,6.8161,,False,complete
+quantize_0,g_mixed48,iwslt2017,zh-en,cpu,4,100,100,100,0,0,0,37.5702,,1181.145,1222.867,3.14418,3.00599,5.44591,,True,complete
+quantize_1,dyn_w8,iwslt2017,zh-en,cpu,4,100,100,100,0,0,0,41.427,,1368.105,1430.71,4.92951,4.64326,9.18572,,False,complete
+quantize_2,wo_w4,iwslt2017,zh-en,cpu,4,100,0,0,0,100,,,,,,,,,,False,kernel_oom_before_evaluation
+quantize_3,g_mixed48_b32,iwslt2017,zh-en,cpu,4,100,100,100,0,0,0,40.9285,,1407.805,1468.7015,3.8593,3.71494,6.71518,,False,complete
+quantize_4,g_mixed48_hr,iwslt2017,zh-en,cpu,4,100,100,100,0,0,0,40.6962,,2811.17,2954.154,8.1383,7.73861,14.1676,,False,complete
+official,Google Gemma 4 E2B,wmt24pp,en-zh,cpu,4,100,100,100,0,0,0,31.6475,,2478.74,3507.139,10.02602,9.76195,17.64633,,False,complete
+quantize_0,g_mixed48,wmt24pp,en-zh,cpu,4,100,100,100,0,0,0,24.1247,,1187.58,1918.892,10.20239,9.5091,19.3683,,True,complete
+quantize_1,dyn_w8,wmt24pp,en-zh,cpu,4,100,100,100,0,0,0,33.0492,,1384.675,2125.2475,16.84531,16.14325,30.4002,,False,complete
+quantize_2,wo_w4,wmt24pp,en-zh,cpu,4,100,0,0,0,100,,,,,,,,,,False,kernel_oom_before_evaluation
+quantize_3,g_mixed48_b32,wmt24pp,en-zh,cpu,4,100,100,100,0,0,0,32.0756,,1404.97,2288.4485,12.53332,12.15649,23.86806,,False,complete
+quantize_4,g_mixed48_hr,wmt24pp,en-zh,cpu,4,100,100,100,0,0,0,31.1914,,2838.76,4817.636,26.39336,25.67828,50.72838,,False,complete
