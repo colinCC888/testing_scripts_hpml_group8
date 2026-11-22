@@ -1,0 +1,273 @@
+{
+  "models": {
+    "cpu-baseline": {
+      "id": "gemma-4-E2B-it.litertlm",
+      "path": "~/.litert-lm/models/gemma-4-E2B-it.litertlm/model.litertlm",
+      "verify_loaded_file": true,
+      "backend": "cpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "../../.venv/bin/litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "gpu-baseline": {
+      "id": "gemma-4-E2B-it.litertlm",
+      "path": "~/.litert-lm/models/gemma-4-E2B-it.litertlm/model.litertlm",
+      "verify_loaded_file": true,
+      "backend": "gpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "../../.venv/bin/litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "cpu-dyn-w8": {
+      "id": "mine_gemma4_e2b_dyn_w8",
+      "path": "~/.litert-lm/models/mine_gemma4_e2b_dyn_w8/model.litertlm",
+      "verify_loaded_file": true,
+      "backend": "cpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "../../.venv/bin/litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "gpu-dyn-w8": {
+      "id": "mine_gemma4_e2b_dyn_w8",
+      "path": "~/.litert-lm/models/mine_gemma4_e2b_dyn_w8/model.litertlm",
+      "verify_loaded_file": true,
+      "backend": "gpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "../../.venv/bin/litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "cpu-g-mixed48": {
+      "id": "mine_gemma4_e2b_g_mixed48",
+      "path": "~/.litert-lm/models/mine_gemma4_e2b_g_mixed48/model.litertlm",
+      "verify_loaded_file": true,
+      "backend": "cpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "../../.venv/bin/litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "gpu-g-mixed48": {
+      "id": "mine_gemma4_e2b_g_mixed48",
+      "path": "~/.litert-lm/models/mine_gemma4_e2b_g_mixed48/model.litertlm",
+      "verify_loaded_file": true,
+      "backend": "gpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "../../.venv/bin/litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "cpu-g-mixed48-b32": {
+      "id": "mine_gemma4_e2b_g_mixed48_b32",
+      "path": "~/.litert-lm/models/mine_gemma4_e2b_g_mixed48_b32/model.litertlm",
+      "verify_loaded_file": true,
+      "backend": "cpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "../../.venv/bin/litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "gpu-g-mixed48-b32": {
+      "id": "mine_gemma4_e2b_g_mixed48_b32",
+      "path": "~/.litert-lm/models/mine_gemma4_e2b_g_mixed48_b32/model.litertlm",
+      "verify_loaded_file": true,
+      "backend": "gpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "../../.venv/bin/litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "cpu-g-mixed48-hr": {
+      "id": "mine_gemma4_e2b_g_mixed48_hr",
+      "path": "~/.litert-lm/models/mine_gemma4_e2b_g_mixed48_hr/model.litertlm",
+      "verify_loaded_file": true,
+      "backend": "cpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "../../.venv/bin/litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "gpu-g-mixed48-hr": {
+      "id": "mine_gemma4_e2b_g_mixed48_hr",
+      "path": "~/.litert-lm/models/mine_gemma4_e2b_g_mixed48_hr/model.litertlm",
+      "verify_loaded_file": true,
+      "backend": "gpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "../../.venv/bin/litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "cpu-wo-w4": {
+      "id": "mine_gemma4_e2b_wo_w4",
+      "path": "~/.litert-lm/models/mine_gemma4_e2b_wo_w4/model.litertlm",
+      "verify_loaded_file": true,
+      "backend": "cpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "../../.venv/bin/litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    },
+    "gpu-wo-w4": {
+      "id": "mine_gemma4_e2b_wo_w4",
+      "path": "~/.litert-lm/models/mine_gemma4_e2b_wo_w4/model.litertlm",
+      "verify_loaded_file": true,
+      "backend": "gpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "../../.venv/bin/litert-lm",
+          "serve",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "9379"
+        ],
+        "speculative_decoding": false
+      }
+    }
+  },
+  "server_url": "http://127.0.0.1:9379",
+  "data": {
+    "directory": "../../data/prepared",
+    "prepare_if_missing": true,
+    "datasets": [
+      "iwslt2017",
+      "wmt24pp"
+    ],
+    "limit_per_dataset": 4
+  },
+  "repetitions": 1,
+  "warmup_requests": 1,
+  "request_timeout_seconds": 300,
+  "allow_truncation": false,
+  "telemetry_interval_seconds": 1,
+  "profiling": {
+    "mode": "trace",
+    "gpu_vendor": "v3d",
+    "tracebox": "~/.local/share/perfetto/prebuilts/tracebox-2d21883e9c55818f"
+  },
+  "wandb": {
+    "mode": "online",
+    "url": "https://forge.coreweave.com/wandb/hpml-group-8/Test",
+    "include_temperature": true,
+    "include_cpu_utilization": true,
+    "include_gpu_utilization": false,
+    "upload_gpu_traces": true
+  }
+}
+

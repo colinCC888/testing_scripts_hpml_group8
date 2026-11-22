@@ -438,7 +438,7 @@ Telemetry includes system CPU/RAM, server-process-tree RSS/CPU, and available te
 | `offline` | SDK records locally for later synchronization. |
 | `online` | Publishes benchmark metrics, tables, and charts to the configured service. |
 
-[`pipeline/wandb_benchmark.py`](pipeline/wandb_benchmark.py) publishes after capture and scoring. Each recorded trial gets a run. Multi-trial sweeps also get a `sweep-overview` run. All runs from one invocation share the experiment ID as their W&B group.
+[`pipeline/wandb_benchmark.py`](pipeline/wandb_benchmark.py) publishes after capture and scoring. Single-model sweeps create one run per recorded trial. Model comparison sweeps create one `sweep-overview` run. All runs from one invocation share the experiment ID as their W&B group. Its `comparison_table` has one row per model/backend alias and columns for chrF++, median TTFT, and estimated decode tokens/s. The full report remains in the saved `comparison_table.csv` file.
 
 ### Test offline first
 

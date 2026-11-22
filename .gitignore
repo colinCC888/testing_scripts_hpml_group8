@@ -25,7 +25,7 @@ Thumbs.db
 /sweep/results/
 /sweep/sweep_results/
 /sweep/wandb/
-
+/sweep
 # Local model files
 *.litertlm
 # Unified pipeline outputs and local prepared datasets

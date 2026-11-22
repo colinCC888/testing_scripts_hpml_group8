@@ -13,7 +13,7 @@ from .benchmark import (
     temperature_trace,
     trial_rows,
 )
-from .perfetto_upload import add_trace_links, trace_link_cells
+from .perfetto_upload import add_trace_links
 
 
 REQUEST_CHART_TITLES = {
@@ -89,7 +89,7 @@ def publish_model_comparison(wandb, run_options, root, *, manifest=None, upload_
                             offline=run_options['mode'] == 'offline')
         csv_path = write_comparison_csv(root, rows)
         run.log({
-            'comparison_table': table(wandb, trace_link_cells(wandb, rows)),
+            'comparison_table': compact_comparison_table(wandb, rows),
             'comparison_bars': wandb.Image(str(root / 'comparison_bars.png')),
             'quality_vs_decode': wandb.Image(str(root / 'quality_vs_decode.png')),
         })
@@ -105,6 +105,17 @@ def write_comparison_csv(root, rows):
         writer.writeheader()
         writer.writerows(rows)
     return path
+
+
+def compact_comparison_table(wandb, rows):
+    """One visible row per model/backend run, with the requested key metrics."""
+    return wandb.Table(
+        columns=['Run', 'chrF++', 'TTFT (ms)', 'Estimated decode (tok/s)'],
+        data=[[
+            row['alias'], row['chrfpp'], row['ttft_ms_median'],
+            row['estimated_decode_tokens_per_second_median'],
+        ] for row in rows],
+    )
 
 
 def publish_trial(wandb, run_options, model_id, trial_dir, trial, include_temperature):
