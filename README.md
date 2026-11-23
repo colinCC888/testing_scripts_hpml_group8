@@ -578,6 +578,18 @@ Customize [configs/setups/linux.example.json](configs/setups/linux.example.json)
 
 The existing `configs/translation_sweep.json` requests full profiling and includes placeholder paths, including an older tracebox location. Edit it before use.
 
+### Raspberry Pi smoke test
+
+The Pi smoke test requires the registered LiteRT-LM baseline model and W&B credentials. Run it from the repository root on the Pi. [Pi configs](configs/pi/)
+
+```sh
+.venv/bin/python -m pipeline --config configs/pi/pi-smoke.json --out runs/pi-smoke
+```
+
+The smoke test runs one CPU trial with one warm-up and one scored IWSLT translation. It uses local profiling and publishes a `sweep-overview` run with a one-row comparison table to the team's W&B `Test` project. Check for `status: "complete"` and `publication.status: "published"` in the output manifest, and follow `publication.sweep_overview_run.url` to the W&B run.
+
+The quantized comparison uses `profiling.mode: "trace"`, which this checkout rejects. [Quantized comparison config](configs/pi/pi-quantized-comparison.json)
+
 ### NVIDIA GPU
 
 LiteRT-LM has no CUDA backend; on Linux its GPU backend uses Vulkan. The pipeline still sends `backend: "gpu"` to the native server, and `profiling.gpu_vendor: "nvidia"` adds NVML telemetry instead of the Pi V3D tracing.
