@@ -17,20 +17,6 @@
         "command": ["litert-lm", "serve", "--host", "127.0.0.1", "--port", "9379"],
         "speculative_decoding": false
       }
-    },
-    "pi-gpu": {
-      "id": "gemma-4-E2B-it.litertlm",
-      "dtype_quantization": "Mixed INT2/INT4/INT8 weights",
-      "path": "~/.litert-lm/models/gemma-4-E2B-it.litertlm/model.litertlm",
-      "verify_loaded_file": true,
-      "backend": "gpu",
-      "cpu_threads": 4,
-      "max_num_tokens": 4096,
-      "max_output_tokens": 256,
-      "engine": {
-        "command": ["litert-lm", "serve", "--host", "127.0.0.1", "--port", "9379"],
-        "speculative_decoding": false
-      }
     }
   },
   "server_url": "http://127.0.0.1:9379",

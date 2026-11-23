@@ -441,7 +441,7 @@ Telemetry includes system CPU/RAM, server-process-tree RSS/CPU, and available te
 | `offline` | SDK records locally for later synchronization. |
 | `online` | Publishes benchmark metrics, tables, and charts to the configured service. |
 
-[`pipeline/wandb_benchmark.py`](pipeline/wandb_benchmark.py) publishes after capture and scoring. Single-model sweeps create one run per recorded trial. Model comparison sweeps create one `sweep-overview` run. All runs from one invocation share the experiment ID as their W&B group. Each `comparison_table` row shows chrF++, median TTFT, and estimated decode tokens/s alongside the alias's backend, hardware, dtype or quantization, CPU threads, token limits, batch size, warm-ups per trial, and planned and completed repetitions. The report takes hardware and dtype labels from the config. The GPU model appears on GPU rows. The full report is saved as `comparison_table.csv`.
+[`pipeline/wandb_benchmark.py`](pipeline/wandb_benchmark.py) publishes after capture and scoring. Single-model sweeps create one run per recorded trial. Model comparison sweeps create one `sweep-overview` run. All runs from one invocation share the experiment ID as their W&B group. Each `comparison_table` row shows chrF++, median TTFT, and estimated decode tokens/s alongside the alias's backend, hardware, dtype or quantization, CPU threads, token limits, batch size, warm-ups per trial, and planned and completed repetitions. The report takes hardware and dtype labels from the config. The GPU model appears on GPU rows. W&B receives this as a native table, while the full CSV export stays in the local output directory as `comparison_table.csv`.
 
 ### Test offline first
 

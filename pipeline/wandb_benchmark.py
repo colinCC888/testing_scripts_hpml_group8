@@ -87,13 +87,16 @@ def publish_model_comparison(wandb, run_options, root, *, manifest=None, upload_
         if upload_gpu_traces:
             add_trace_links(wandb, run, root, manifest, rows,
                             offline=run_options['mode'] == 'offline')
-        csv_path = write_comparison_csv(root, rows)
+        write_comparison_csv(root, rows)
+        comparison = comparison_table(wandb, rows)
         run.log({
-            'comparison_table': comparison_table(wandb, rows),
+            'comparison_table': comparison,
             'comparison_bars': wandb.Image(str(root / 'comparison_bars.png')),
             'quality_vs_decode': wandb.Image(str(root / 'quality_vs_decode.png')),
         })
-        run.save(str(csv_path), base_path=str(root.resolve()), policy='now')
+        # Keep the table in the run summary as well as the history/media log so
+        # API consumers can read runs.summary["comparison_table"] directly.
+        run.summary['comparison_table'] = comparison
         reference = run_reference(run)
     return reference
 
