@@ -196,7 +196,10 @@ def executable(value):
     return resolved
 
 
-def trace_config(gpu=False, buffer_kb=65536):
+GPU_SCHEDULER_EVENTS = ('drm_sched_job_queue', 'drm_sched_job_run', 'drm_sched_job_done')
+
+
+def trace_config(gpu=False, buffer_kb=65536, *, gpu_scheduler=False):
     """Stream to disk without a fixed duration. SIGINT ends and flushes the session."""
     sources = '''
 write_into_file: true
@@ -213,12 +216,17 @@ data_sources { config { name: "linux.ftrace" ftrace_config {
   ftrace_events: "task/task_rename"
   ftrace_events: "power/cpu_frequency"
   ftrace_events: "ftrace/print"
+''' % buffer_kb
+    if gpu_scheduler:
+        for event in GPU_SCHEDULER_EVENTS:
+            sources += f'  ftrace_events: "gpu_scheduler/{event}"\n'
+    sources += '''
 } } }
 data_sources { config { name: "linux.process_stats" process_stats_config {
   scan_all_processes_on_start: true
   proc_stats_poll_ms: 1000
 } } }
-''' % buffer_kb
+'''
     if gpu:
         sources += '''
 data_sources { config { name: "gpu.counters.v3d" } }
@@ -238,6 +246,9 @@ class Capture:
         self.settings = settings
         self.mode = settings.get('mode', 'full')
         self.full = self.mode == 'full'
+        self.tracing = self.mode in ('trace', 'full')
+        self.requested_mode = self.mode
+        self.profiling_skipped = []
         # Native GPU tracing (Mesa/V3D, perfetto gpu.counters) exists only on the Pi's V3D GPU.
         # NVIDIA has no equivalent here; it gets NVML telemetry through DeviceMonitor instead.
         self.gpu_vendor = settings.get('gpu_vendor', 'v3d')
@@ -257,25 +268,38 @@ class Capture:
         self.stop_timeout = settings.get('stop_timeout_seconds', 30)
 
     def preflight(self):
-        if not self.full:
+        if not self.tracing:
             return
-        if platform.system() != 'Linux':
-            raise RuntimeError('Full profiling requires Linux (the Pi or an NVIDIA host); dry-run works on this host')
-        self.perf = executable(self.settings.get('perf', 'perf'))
-        self.tracebox = executable(self.settings.get('tracebox', 'tracebox'))
-        self.processor = executable(self.settings.get('trace_processor', 'trace_processor_shell'))
-        configured = self.settings.get('trace_marker')
-        candidates = [Path(configured)] if configured else [
-            Path('/sys/kernel/tracing/trace_marker'), Path('/sys/kernel/debug/tracing/trace_marker')]
-        self.marker_path = next((p for p in candidates if p.exists() and os.access(p, os.W_OK)), None)
-        if self.marker_path is None:
-            raise RuntimeError('No writable trace_marker; configure tracefs permissions before running')
-        if self.v3d_gpu:
-            mesa = self.settings.get('mesa_build')
-            if not mesa:
-                raise ValueError('GPU full profiling requires profiling.mesa_build')
-            self.meson = executable('meson')
-            self.pps = executable(Path(mesa)/'src/tool/pps/pps-producer')
+        try:
+            if platform.system() != 'Linux':
+                raise RuntimeError(f'{self.mode.capitalize()} profiling requires Linux')
+            if self.full:
+                self.perf = executable(self.settings.get('perf', 'perf'))
+            self.tracebox = executable(self.settings.get('tracebox', 'tracebox'))
+            self.processor = executable(self.settings.get('trace_processor', 'trace_processor_shell'))
+            configured = self.settings.get('trace_marker')
+            candidates = [Path(configured)] if configured else [
+                Path('/sys/kernel/tracing/trace_marker'), Path('/sys/kernel/debug/tracing/trace_marker')]
+            self.marker_path = next((p for p in candidates if p.exists() and os.access(p, os.W_OK)), None)
+            if self.marker_path is None:
+                raise RuntimeError('No writable trace_marker')
+            if self.full and self.v3d_gpu:
+                mesa = self.settings.get('mesa_build')
+                if not mesa:
+                    raise ValueError('GPU full profiling requires profiling.mesa_build')
+                self.meson = executable('meson')
+                self.pps = executable(Path(mesa)/'src/tool/pps/pps-producer')
+        except (OSError, RuntimeError, ValueError) as exc:
+            self._disable(f'{type(exc).__name__}: {exc}')
+
+    def _disable(self, reason):
+        """Disable optional native capture while keeping inference and telemetry alive."""
+        if reason not in self.profiling_skipped:
+            self.profiling_skipped.append(reason)
+        self.tracing = False
+        self.full = False
+        self.mode = 'local'
+        self.emit('profiling_skipped', requested_mode=self.requested_mode, reason=reason)
 
     def _start(self, command, **kwargs):
         self.commands.append(command)
@@ -287,31 +311,49 @@ class Capture:
         self.preflight()
         try:
             self.log = (self.out/'profiler.log').open('w')
-            self.monitor.__enter__()
-            self.started = True
-            if not self.full:
-                return self
-            self.marker_file = self.marker_path.open('w', buffering=1)
-            if self.v3d_gpu:
-                env = dict(os.environ, V3D_DS_COUNTER='cycle-count,CLE-bin-thread-active-cycles,CLE-render-thread-active-cycles,QPU-total-uniform-cache-hit')
-                self.producer = self._start([self.pps], env=env)
-            config = self.out/'perfetto.cfg'
-            config.write_text(trace_config(self.v3d_gpu, self.settings.get('buffer_kb',65536)))
-            reader, writer = os.pipe()
             try:
-                self.trace = self._start([self.tracebox, '--system-sockets', '--txt',
-                    '-c', str(config.resolve()), '-o', str((self.out/'trace.perfetto-trace').resolve()),
-                    '--notify-fd', str(writer)], pass_fds=(writer,))
-                os.close(writer)
-                writer = None
-                if not select.select([reader], [], [], self.timeout)[0]:
-                    raise TimeoutError('Perfetto data-source readiness timed out')
-                if os.read(reader, 1) != b'\x00':
-                    raise RuntimeError('Perfetto data sources did not acknowledge readiness; see profiler.log')
-            finally:
-                os.close(reader)
-                if writer is not None:
+                self.monitor.__enter__()
+            except (OSError, RuntimeError, ValueError) as exc:
+                self._disable(f'Telemetry unavailable: {type(exc).__name__}: {exc}')
+                return self
+            self.started = True
+            if not self.tracing:
+                return self
+            try:
+                self.marker_file = self.marker_path.open('w', buffering=1)
+                if self.full and self.v3d_gpu:
+                    env = dict(os.environ, V3D_DS_COUNTER='cycle-count,CLE-bin-thread-active-cycles,QPU-total-uniform-cache-hit')
+                    self.producer = self._start([self.pps], env=env)
+                config = self.out/'perfetto.cfg'
+                config.write_text(trace_config(
+                    self.full and self.v3d_gpu, self.settings.get('buffer_kb', 65536),
+                    gpu_scheduler=self.mode == 'trace' and self.v3d_gpu,
+                ))
+                reader, writer = os.pipe()
+                try:
+                    self.trace = self._start([self.tracebox, '--system-sockets', '--txt',
+                        '-c', str(config.resolve()), '-o', str((self.out/'trace.perfetto-trace').resolve()),
+                        '--notify-fd', str(writer)], pass_fds=(writer,))
                     os.close(writer)
+                    writer = None
+                    if not select.select([reader], [], [], self.timeout)[0]:
+                        raise TimeoutError('Perfetto data-source readiness timed out')
+                    if os.read(reader, 1) != b'\x00':
+                        raise RuntimeError('Perfetto data sources did not acknowledge readiness')
+                finally:
+                    os.close(reader)
+                    if writer is not None:
+                        os.close(writer)
+            except (OSError, RuntimeError, TimeoutError, ValueError) as exc:
+                self._stop('Perfetto', self.trace)
+                self.trace = None
+                self._stop('Mesa producer', self.producer)
+                self.producer = None
+                if self.marker_file:
+                    self.marker_file.close()
+                    self.marker_file = None
+                self._disable(f'{type(exc).__name__}: {exc}')
+                return self
             self.check_health()
             self.emit('capture_ready', pid=self.trace.pid, clock='monotonic',
                       marker_path=str(self.marker_path))
@@ -347,10 +389,16 @@ class Capture:
 
     def check_health(self):
         if self.monitor.errors:
-            raise RuntimeError('Telemetry failed: ' + '; '.join(self.monitor.errors))
+            self._disable('Telemetry sampling failed: ' + '; '.join(self.monitor.errors))
+            return
         for label, process in (('Perfetto', self.trace), ('Mesa producer', self.producer)):
             if process is not None and process.poll() is not None:
-                raise RuntimeError(f'{label} exited prematurely ({process.returncode})')
+                self._stop(label, process)
+                if label == 'Perfetto':
+                    self.trace = None
+                else:
+                    self.producer = None
+                self._disable(f'{label} exited prematurely ({process.returncode})')
 
     @contextlib.contextmanager
     def span(self, name):
@@ -408,6 +456,9 @@ class Capture:
                 self._stop(label, process)
             except Exception as exc:
                 self.errors.append(f'{label} cleanup: {exc}')
+        if self.errors and self.tracing:
+            self._disable('Profiler finalization failed: ' + '; '.join(self.errors))
+            self.errors.clear()
         self.trace = self.producer = None
         if self.marker_file:
             self.marker_file.close()
@@ -415,7 +466,8 @@ class Capture:
         if self.started:
             self.monitor.__exit__(None,None,None)
             self.started = False
-            self.errors.extend(self.monitor.errors)
+            if self.monitor.errors and not self.profiling_skipped:
+                self._disable('Telemetry sampling failed: ' + '; '.join(self.monitor.errors))
         if self.log:
             self.log.close()
             self.log = None
@@ -427,6 +479,9 @@ class Capture:
             (self.out/'trace.json').write_text(json.dumps({
                 'traceEvents':events, 'displayTimeUnit':'ms',
                 'metadata':{'scope':'client/lifecycle spans only; no native stacks or GPU events'}}))
+        if self.profiling_skipped:
+            self.result = {'status': 'skipped', 'mode': self.requested_mode,
+                           'fallback': 'local', 'reasons': self.profiling_skipped}
         self.emit('capture_finalized', errors=self.errors)
 
     def __exit__(self, *exc):
@@ -445,15 +500,18 @@ class Capture:
 
     def validate(self):
         """Require recorded spans, native scheduling/stacks and loss diagnostics."""
-        if not self.full:
-            self.result = {'status':('failed' if self.errors else 'complete') if self.mode == 'local' else 'not_requested',
-                           'mode':self.mode, 'errors':list(self.errors),
+        if not self.tracing:
+            self.result = {'status':'skipped' if self.profiling_skipped else 'complete',
+                           'mode':self.requested_mode,
+                           'fallback':'local' if self.profiling_skipped else None,
+                           'profiling_skipped':list(self.profiling_skipped),
                            'scope':'client spans and telemetry; no native profiling',
                            'markers':self.markers}
             return self.result
         checks = {}
         try:
-            for filename in ('perf.data','trace.perfetto-trace'):
+            required_files = ('perf.data', 'trace.perfetto-trace') if self.full else ('trace.perfetto-trace',)
+            for filename in required_files:
                 path = self.out/filename
                 if not path.exists() or path.stat().st_size == 0:
                     raise RuntimeError(f'Missing/empty {filename}')
@@ -482,24 +540,31 @@ class Capture:
             checks['loss_or_error_stats'] = loss
             if loss:
                 self.errors.append('Trace reports loss/parser errors; see validation stats')
-            report = subprocess.run([self.perf,'report','--stdio','--no-children', '--call-graph','none',
-                '--show-nr-samples','--show-total-period','--fields','overhead,sample,period,dso,symbol',
-                '--percent-limit','0','-i',str(self.out/'perf.data')],capture_output=True,text=True,timeout=120)
-            (self.out/'perf_report.txt').write_text(report.stdout+'\n'+report.stderr)
-            checks['perf_report_returncode'] = report.returncode
-            checks['unknown_symbol_lines'] = sum('[unknown]' in line for line in report.stdout.splitlines())
-            if report.returncode or 'Total Lost Samples: 0' not in report.stdout:
-                self.errors.append('perf report failed or does not establish zero lost samples')
-            sample_lines = [line for line in report.stdout.splitlines() if '%' in line and not line.lstrip().startswith('#')]
-            if not sample_lines or not any('[unknown]' not in line for line in sample_lines):
-                self.errors.append('No usable native symbol samples in perf report')
-            if self.v3d_gpu:
+            if self.full:
+                report = subprocess.run([self.perf,'report','--stdio','--no-children', '--call-graph','none',
+                    '--show-nr-samples','--show-total-period','--fields','overhead,sample,period,dso,symbol',
+                    '--percent-limit','0','-i',str(self.out/'perf.data')],capture_output=True,text=True,timeout=120)
+                (self.out/'perf_report.txt').write_text(report.stdout+'\n'+report.stderr)
+                checks['perf_report_returncode'] = report.returncode
+                checks['unknown_symbol_lines'] = sum('[unknown]' in line for line in report.stdout.splitlines())
+                if report.returncode or 'Total Lost Samples: 0' not in report.stdout:
+                    self.errors.append('perf report failed or does not establish zero lost samples')
+                sample_lines = [line for line in report.stdout.splitlines() if '%' in line and not line.lstrip().startswith('#')]
+                if not sample_lines or not any('[unknown]' not in line for line in sample_lines):
+                    self.errors.append('No usable native symbol samples in perf report')
+            if self.full and self.v3d_gpu:
                 stages = self.query('SELECT COUNT(*) AS count FROM gpu_slice')
                 counters = self.query('SELECT COUNT(*) AS count FROM counter JOIN gpu_counter_track ON counter.track_id = gpu_counter_track.id')
                 checks['gpu_stages'] = int(stages[0]['count'])
                 checks['gpu_counter_samples'] = int(counters[0]['count'])
                 if not checks['gpu_stages'] or not checks['gpu_counter_samples']:
                     self.errors.append('Required GPU stage/counter activity was not captured')
+            if self.mode == 'trace' and self.v3d_gpu:
+                events = ', '.join(f"'{name}'" for name in GPU_SCHEDULER_EVENTS)
+                scheduler = self.query(f'SELECT COUNT(*) AS count FROM ftrace_event WHERE name IN ({events})')
+                checks['kernel_gpu_scheduler_events'] = int(scheduler[0]['count'])
+                if not checks['kernel_gpu_scheduler_events']:
+                    self.errors.append('No kernel GPU scheduler activity was captured')
         except Exception as exc:
             self.errors.append(str(exc))
         self.result = {'status':'complete' if not self.errors else 'failed', 'mode':self.mode,

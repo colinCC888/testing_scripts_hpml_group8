@@ -1,7 +1,9 @@
 {
+  "hardware": {"cpu_model": "Broadcom BCM2712 (Arm Cortex-A76)"},
   "models": {
     "cpu-baseline": {
       "id": "gemma-4-E2B-it.litertlm",
+      "dtype_quantization": "Mixed INT2/INT4/INT8 weights",
       "path": "~/.litert-lm/models/gemma-4-E2B-it.litertlm/model.litertlm",
       "verify_loaded_file": true,
       "backend": "cpu",
@@ -22,6 +24,7 @@
     "limit_per_dataset": 1
   },
   "repetitions": 1,
+  "batch_size": 1,
   "warmup_requests": 1,
   "allow_truncation": false,
   "profiling": {"mode": "local"},

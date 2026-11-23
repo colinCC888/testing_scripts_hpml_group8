@@ -1,7 +1,12 @@
 {
+  "hardware": {
+    "cpu_model": "Broadcom BCM2712 (Arm Cortex-A76)",
+    "gpu_model": "VideoCore VII"
+  },
   "models": {
     "cpu-baseline": {
       "id": "gemma-4-E2B-it.litertlm",
+      "dtype_quantization": "Mixed INT2/INT4/INT8 weights",
       "path": "~/.litert-lm/models/gemma-4-E2B-it.litertlm/model.litertlm",
       "verify_loaded_file": true,
       "backend": "cpu",
@@ -22,6 +27,7 @@
     },
     "gpu-baseline": {
       "id": "gemma-4-E2B-it.litertlm",
+      "dtype_quantization": "Mixed INT2/INT4/INT8 weights",
       "path": "~/.litert-lm/models/gemma-4-E2B-it.litertlm/model.litertlm",
       "verify_loaded_file": true,
       "backend": "gpu",
@@ -42,6 +48,7 @@
     },
     "cpu-dyn-w8": {
       "id": "mine_gemma4_e2b_dyn_w8",
+      "dtype_quantization": "Dynamic INT8, channelwise",
       "path": "~/.litert-lm/models/mine_gemma4_e2b_dyn_w8/model.litertlm",
       "verify_loaded_file": true,
       "backend": "cpu",
@@ -62,6 +69,7 @@
     },
     "gpu-dyn-w8": {
       "id": "mine_gemma4_e2b_dyn_w8",
+      "dtype_quantization": "Dynamic INT8, channelwise",
       "path": "~/.litert-lm/models/mine_gemma4_e2b_dyn_w8/model.litertlm",
       "verify_loaded_file": true,
       "backend": "gpu",
@@ -82,6 +90,7 @@
     },
     "cpu-g-mixed48": {
       "id": "mine_gemma4_e2b_g_mixed48",
+      "dtype_quantization": "Mixed INT4/INT8, channelwise",
       "path": "~/.litert-lm/models/mine_gemma4_e2b_g_mixed48/model.litertlm",
       "verify_loaded_file": true,
       "backend": "cpu",
@@ -102,6 +111,7 @@
     },
     "gpu-g-mixed48": {
       "id": "mine_gemma4_e2b_g_mixed48",
+      "dtype_quantization": "Mixed INT4/INT8, channelwise",
       "path": "~/.litert-lm/models/mine_gemma4_e2b_g_mixed48/model.litertlm",
       "verify_loaded_file": true,
       "backend": "gpu",
@@ -122,6 +132,7 @@
     },
     "cpu-g-mixed48-b32": {
       "id": "mine_gemma4_e2b_g_mixed48_b32",
+      "dtype_quantization": "Mixed INT4/INT8, INT4 blocks of 32",
       "path": "~/.litert-lm/models/mine_gemma4_e2b_g_mixed48_b32/model.litertlm",
       "verify_loaded_file": true,
       "backend": "cpu",
@@ -142,6 +153,7 @@
     },
     "gpu-g-mixed48-b32": {
       "id": "mine_gemma4_e2b_g_mixed48_b32",
+      "dtype_quantization": "Mixed INT4/INT8, INT4 blocks of 32",
       "path": "~/.litert-lm/models/mine_gemma4_e2b_g_mixed48_b32/model.litertlm",
       "verify_loaded_file": true,
       "backend": "gpu",
@@ -162,6 +174,7 @@
     },
     "cpu-g-mixed48-hr": {
       "id": "mine_gemma4_e2b_g_mixed48_hr",
+      "dtype_quantization": "Mixed INT4/INT8, Hadamard rotation",
       "path": "~/.litert-lm/models/mine_gemma4_e2b_g_mixed48_hr/model.litertlm",
       "verify_loaded_file": true,
       "backend": "cpu",
@@ -182,6 +195,7 @@
     },
     "gpu-g-mixed48-hr": {
       "id": "mine_gemma4_e2b_g_mixed48_hr",
+      "dtype_quantization": "Mixed INT4/INT8, Hadamard rotation",
       "path": "~/.litert-lm/models/mine_gemma4_e2b_g_mixed48_hr/model.litertlm",
       "verify_loaded_file": true,
       "backend": "gpu",
@@ -202,6 +216,7 @@
     },
     "cpu-wo-w4": {
       "id": "mine_gemma4_e2b_wo_w4",
+      "dtype_quantization": "Weight-only INT4/INT8",
       "path": "~/.litert-lm/models/mine_gemma4_e2b_wo_w4/model.litertlm",
       "verify_loaded_file": true,
       "backend": "cpu",
@@ -222,6 +237,7 @@
     },
     "gpu-wo-w4": {
       "id": "mine_gemma4_e2b_wo_w4",
+      "dtype_quantization": "Weight-only INT4/INT8",
       "path": "~/.litert-lm/models/mine_gemma4_e2b_wo_w4/model.litertlm",
       "verify_loaded_file": true,
       "backend": "gpu",
@@ -252,6 +268,7 @@
     "limit_per_dataset": 4
   },
   "repetitions": 1,
+  "batch_size": 1,
   "warmup_requests": 1,
   "request_timeout_seconds": 300,
   "allow_truncation": false,

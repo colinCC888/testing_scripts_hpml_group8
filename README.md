@@ -229,10 +229,13 @@ python -m json.tool configs/local-wsl.json > /dev/null
 | `cpu_threads` | Requested native CPU threads. Generated config shows intent, not independent execution proof. |
 | `max_output_tokens` | Translation output limit, sent as HTTP `max_tokens`. |
 | `max_num_tokens` | Optional context capacity including formatted input and output. Omit/set null to retain runtime/default capacity. |
+| `hardware.cpu_model` / `hardware.gpu_model` | Optional exact hardware names for comparison reports. Supply them in the experiment or machine setup. |
+| `models.<alias>.dtype_quantization` | Optional model precision or quantization recipe to show for that alias. |
+| `batch_size` | Defaults to 1. The translation pipeline sends one sequence per request and accepts only 1. |
 | `repetitions` | Fresh-server trials per configuration. |
 | `warmup_requests` | Separately labeled, excluded requests per trial. |
 | `allow_truncation` | False marks responses ending with `finish_reason=length` as errors while retaining their text. |
-| `profiling.mode` | `local`: client spans/telemetry; `full`: Linux native capture; `none`: no tracing, still telemetry. |
+| `profiling.mode` | `local`: client spans and telemetry. `trace`: optional Linux Perfetto capture. `full`: optional Linux Perfetto capture and perf stacks. `none`: telemetry only. Missing profiler tools or permissions automatically fall back to local capture and are recorded in the trial summary. |
 | `wandb.mode` | `disabled`, `offline`, or `online`. |
 
 JSON paths resolve relative to the file supplying them. `../data/prepared` above means repository-root `data/prepared`; `--out` resolves relative to your shell's current directory. Use Linux-visible paths in WSL.
@@ -438,7 +441,7 @@ Telemetry includes system CPU/RAM, server-process-tree RSS/CPU, and available te
 | `offline` | SDK records locally for later synchronization. |
 | `online` | Publishes benchmark metrics, tables, and charts to the configured service. |
 
-[`pipeline/wandb_benchmark.py`](pipeline/wandb_benchmark.py) publishes after capture and scoring. Single-model sweeps create one run per recorded trial. Model comparison sweeps create one `sweep-overview` run. All runs from one invocation share the experiment ID as their W&B group. Its `comparison_table` has one row per model/backend alias and columns for chrF++, median TTFT, and estimated decode tokens/s. The full report remains in the saved `comparison_table.csv` file.
+[`pipeline/wandb_benchmark.py`](pipeline/wandb_benchmark.py) publishes after capture and scoring. Single-model sweeps create one run per recorded trial. Model comparison sweeps create one `sweep-overview` run. All runs from one invocation share the experiment ID as their W&B group. Each `comparison_table` row shows chrF++, median TTFT, and estimated decode tokens/s alongside the alias's backend, hardware, dtype or quantization, CPU threads, token limits, batch size, warm-ups per trial, and planned and completed repetitions. The report takes hardware and dtype labels from the config. The GPU model appears on GPU rows. The full report is saved as `comparison_table.csv`.
 
 ### Test offline first
 
@@ -567,7 +570,7 @@ Local mode gives translation quality, client timings, telemetry, and client span
 
 Full mode wraps the server in Linux `perf record` and manages tracebox/Perfetto. Outputs include `perf.data`, `trace.perfetto-trace`, `perfetto.cfg`, and `perf_report.txt`. Validation checks markers, native scheduling, usable stack samples, and trace-loss diagnostics.
 
-Before selecting `profiling.mode: full`, provide:
+For native profiling when the tools are available, provide:
 
 - Linux on the intended target, with working `perf`, `tracebox`, and `trace_processor_shell` executables.
 - Profiler permissions and writable tracefs `trace_marker`.
@@ -582,13 +585,15 @@ The existing `configs/translation_sweep.json` requests full profiling and includ
 
 The Pi smoke test requires the registered LiteRT-LM baseline model and W&B credentials. Run it from the repository root on the Pi. [Pi configs](configs/pi/)
 
+The Pi configs use Raspberry Pi 5 hardware labels and the published Gemma 4 E2B baseline quantization. [Raspberry Pi 5 specifications](https://www.raspberrypi.com/products/raspberry-pi-5/#specification) · [Gemma 4 E2B LiteRT-LM model card](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm)
+
 ```sh
 .venv/bin/python -m pipeline --config configs/pi/pi-smoke.json --out runs/pi-smoke
 ```
 
 The smoke test runs one CPU trial with one warm-up and one scored IWSLT translation. It uses local profiling and publishes a `sweep-overview` run with a one-row comparison table to the team's W&B `Test` project. Check for `status: "complete"` and `publication.status: "published"` in the output manifest, and follow `publication.sweep_overview_run.url` to the W&B run.
 
-The quantized comparison uses `profiling.mode: "trace"`, which this checkout rejects. [Quantized comparison config](configs/pi/pi-quantized-comparison.json)
+The Pi GPU and quantized comparison configs use `profiling.mode: "trace"`. This mode attempts to capture Perfetto kernel scheduling and GPU scheduler events for GPU trials. If trace tools or tracefs access are unavailable, the trial continues with local spans and telemetry and records the skip reason. [Pi GPU config](configs/pi/pi-gpu-profiling.example.json) · [Quantized comparison config](configs/pi/pi-quantized-comparison.json)
 
 ### NVIDIA GPU
 

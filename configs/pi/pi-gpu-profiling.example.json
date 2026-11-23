@@ -1,7 +1,12 @@
 {
+  "hardware": {
+    "cpu_model": "Broadcom BCM2712 (Arm Cortex-A76)",
+    "gpu_model": "VideoCore VII"
+  },
   "models": {
     "baseline": {
       "id": "gemma-4-E2B-it.litertlm",
+      "dtype_quantization": "Mixed INT2/INT4/INT8 weights",
       "path": "~/.litert-lm/models/gemma-4-E2B-it.litertlm/model.litertlm",
       "verify_loaded_file": true,
       "backend": "cpu",
@@ -15,6 +20,7 @@
     },
     "pi-gpu": {
       "id": "gemma-4-E2B-it.litertlm",
+      "dtype_quantization": "Mixed INT2/INT4/INT8 weights",
       "path": "~/.litert-lm/models/gemma-4-E2B-it.litertlm/model.litertlm",
       "verify_loaded_file": true,
       "backend": "gpu",
@@ -32,20 +38,19 @@
     "directory": "../../data/prepared",
     "prepare_if_missing": true,
     "datasets": ["iwslt2017", "wmt24pp"],
-    "limit_per_dataset": 4
+    "limit_per_dataset": 1
   },
   "repetitions": 1,
+  "batch_size": 1,
   "warmup_requests": 1,
   "request_timeout_seconds": 300,
   "allow_truncation": false,
   "telemetry_interval_seconds": 1,
   "profiling": {
-    "mode": "full",
+    "mode": "trace",
     "gpu_vendor": "v3d",
-    "perf": "perf",
-    "tracebox": "tracebox",
-    "trace_processor": "trace_processor_shell",
-    "mesa_build": "~/src/mesa/build"
+    "tracebox": "~/.local/share/perfetto/prebuilts/tracebox-2d21883e9c55818f",
+    "trace_processor": "trace_processor_shell"
   },
   "wandb": {
     "mode": "online",

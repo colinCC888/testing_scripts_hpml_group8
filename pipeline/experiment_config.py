@@ -17,7 +17,7 @@ def load_config_layer(path):
     layer = json.loads(path.read_text())
     if not isinstance(layer,dict):
         raise ValueError('Configuration files must contain a JSON object')
-    for key in ('model','models','data','profiling','wandb'):
+    for key in ('model','models','data','profiling','wandb','hardware'):
         if key in layer and not isinstance(layer[key],dict):
             raise ValueError(f'{key} must be a JSON object')
     base = path.resolve().parent
@@ -77,6 +77,7 @@ def read_config(path, setup=None, wandb_url=None):
     if wandb_url is not None:
         config['wandb'] = apply_wandb_url(config.get('wandb',{}),wandb_url)
     known = {'model','models','trial_order_seed','data','configurations','repetitions','warmup_requests',
+             'hardware','batch_size',
              'request_timeout_seconds','allow_truncation','telemetry_interval_seconds',
              'power_command','profiling','wandb','server_command','server_url','server_config',
              'server_startup_timeout_seconds','slo_latency_seconds'}
@@ -85,6 +86,7 @@ def read_config(path, setup=None, wandb_url=None):
         raise ValueError(f'Unknown config keys: {sorted(unknown)}')
     config.setdefault('repetitions',1)
     config.setdefault('warmup_requests',1)
+    config.setdefault('batch_size',1)
     config.setdefault('request_timeout_seconds',300)
     config.setdefault('server_startup_timeout_seconds',150)
     config.setdefault('telemetry_interval_seconds',2)
@@ -92,6 +94,14 @@ def read_config(path, setup=None, wandb_url=None):
     config.setdefault('profiling',{'mode':'local'})
     config.setdefault('wandb',{'mode':'disabled'})
     config.setdefault('server_url','http://127.0.0.1:9379')
+    if type(config['batch_size']) is not int or config['batch_size'] != 1:
+        raise ValueError('batch_size must be 1; the translation pipeline sends one sequence per request')
+    hardware = config.get('hardware', {})
+    if unknown := hardware.keys() - {'cpu_model', 'gpu_model'}:
+        raise ValueError(f'Unknown hardware keys: {sorted(unknown)}')
+    for field, value in hardware.items():
+        if value is not None and (not isinstance(value, str) or not value.strip()):
+            raise ValueError(f'hardware.{field} must be a nonempty string or null')
     for key, minimum in [('repetitions',1),('warmup_requests',0)]:
         if type(config[key]) is not int or config[key] < minimum:
             raise ValueError(f'{key} must be an integer >= {minimum}')
@@ -99,8 +109,8 @@ def read_config(path, setup=None, wandb_url=None):
         if not isinstance(config[key],(int,float)) or config[key] <= 0:
             raise ValueError(f'{key} must be positive')
     mode = config['profiling'].get('mode','local')
-    if mode not in ('none','local','full'):
-        raise ValueError('profiling.mode must be none, local, or full')
+    if mode not in ('none','local','trace','full'):
+        raise ValueError('profiling.mode must be none, local, trace, or full')
     if config['profiling'].get('gpu_vendor','v3d') not in ('v3d','nvidia'):
         raise ValueError('profiling.gpu_vendor must be v3d (Pi) or nvidia')
     index = config['profiling'].get('nvidia_gpu_index',0)
@@ -130,8 +140,8 @@ def read_config(path, setup=None, wandb_url=None):
         models = [config['model']]
         if not configs or len({json.dumps(c, sort_keys=True) for c in configs}) != len(configs):
             raise ValueError('Require a nonempty list of unique configurations')
-    if mode == 'full' and any(not model.get('verify_loaded_file', True) for model in models):
-        raise ValueError('Full mode requires model file verification')
+    if mode in ('trace', 'full') and any(not model.get('verify_loaded_file', True) for model in models):
+        raise ValueError(f'{mode.capitalize()} mode requires model file verification')
     if 'trial_order_seed' in config and type(config['trial_order_seed']) is not int:
         raise ValueError('trial_order_seed must be an integer')
     for settings in configs:
@@ -162,11 +172,16 @@ def resolve_aliases(config):
             raise ValueError('Model aliases must be nonempty')
         if missing := required - entry.keys():
             raise ValueError(f'{alias}: missing fields {", ".join(sorted(missing))}')
-        if unknown := entry.keys() - required:
+        if unknown := entry.keys() - required - {'dtype_quantization'}:
             raise ValueError(f'{alias}: unknown fields {", ".join(sorted(unknown))}')
         for field in ('id', 'path'):
             if not isinstance(entry.get(field), str) or not entry[field].strip():
                 raise ValueError(f'{alias}: {field} must be a nonempty string')
+        dtype_quantization = entry.get('dtype_quantization')
+        if dtype_quantization is not None and (
+            not isinstance(dtype_quantization, str) or not dtype_quantization.strip()
+        ):
+            raise ValueError(f'{alias}: dtype_quantization must be a nonempty string or null')
         verify = entry['verify_loaded_file']
         if type(verify) is not bool:
             raise ValueError(f'{alias}: verify_loaded_file must be a boolean')

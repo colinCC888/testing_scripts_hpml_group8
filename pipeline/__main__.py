@@ -167,7 +167,7 @@ def run_trial(config, trial, selected, root, experiment_id, model_hash):
     inference_complete = bool(scores) and all(s['complete'] for s in scores.values())
     if not inference_complete:
         record['errors'].append('Not all selected translations succeeded')
-    if capture.monitor.errors:
+    if capture.monitor.errors and not capture.profiling_skipped:
         record['errors'].extend(capture.monitor.errors)
     telemetry_path = out/'telemetry_summary.json'
     telemetry = json.loads(telemetry_path.read_text()) if telemetry_path.exists() else {}

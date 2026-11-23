@@ -31,6 +31,7 @@ def read_comparison_rows(root, manifest, include_temperature, *,
                          include_cpu_utilization=False, include_gpu_utilization=False):
     config = manifest['configuration']
     datasets = config['data']['datasets']
+    hardware = config.get('hardware', {})
     metrics = (*SUMMARY_METRIC_FIELDS, *ALIAS_METRIC_FIELDS)
     telemetry_fields = {}
     if include_temperature:
@@ -68,7 +69,7 @@ def read_comparison_rows(root, manifest, include_temperature, *,
         )
 
     overview = []
-    for alias in config['models']:
+    for alias, model_config in config['models'].items():
         trial = planned[alias]
         stats = summarize_repetitions(recorded[alias], (*metrics, *resource_fields))
         overview.append({
@@ -79,12 +80,13 @@ def read_comparison_rows(root, manifest, include_temperature, *,
             'planned_repetitions': planned_repetitions[alias],
             'datasets': ', '.join(datasets),
             'model_id': trial['model']['id'],
+            'cpu_model': hardware.get('cpu_model'),
+            'gpu_model': hardware.get('gpu_model') if trial['settings']['backend'] == 'gpu' else None,
+            'dtype_quantization': model_config.get('dtype_quantization'),
+            'batch_size': config.get('batch_size', 1),
+            'warmup_requests': config.get('warmup_requests'),
             **{field: trial['settings'].get(field) for field in SETTING_FIELDS},
             'config_id': trial['config_id'],
-            'model_sha256': trial.get('model_sha256'),
-            'engine_executable': trial.get('engine_executable', trial['engine']['command'][0]),
-            'engine_sha256': trial.get('engine_sha256'),
-            'engine_build_id': trial['engine'].get('build_id'),
             'speculative_decoding_requested': trial['engine']['speculative_decoding'],
             **stats,
             **diagnostics(evidence[alias], datasets),

@@ -89,7 +89,7 @@ def publish_model_comparison(wandb, run_options, root, *, manifest=None, upload_
                             offline=run_options['mode'] == 'offline')
         csv_path = write_comparison_csv(root, rows)
         run.log({
-            'comparison_table': compact_comparison_table(wandb, rows),
+            'comparison_table': comparison_table(wandb, rows),
             'comparison_bars': wandb.Image(str(root / 'comparison_bars.png')),
             'quality_vs_decode': wandb.Image(str(root / 'quality_vs_decode.png')),
         })
@@ -107,14 +107,28 @@ def write_comparison_csv(root, rows):
     return path
 
 
-def compact_comparison_table(wandb, rows):
-    """One visible row per model/backend run, with the requested key metrics."""
+def comparison_table(wandb, rows):
+    """Show the metrics and run conditions for each model/backend alias."""
+    fields = (
+        ('Run', 'alias'),
+        ('chrF++', 'chrfpp'),
+        ('TTFT (ms)', 'ttft_ms_median'),
+        ('Estimated decode (tok/s)', 'estimated_decode_tokens_per_second_median'),
+        ('Requested backend', 'backend'),
+        ('CPU model', 'cpu_model'),
+        ('GPU model', 'gpu_model'),
+        ('Dtype / quantization', 'dtype_quantization'),
+        ('CPU threads', 'cpu_threads'),
+        ('Requested total token budget', 'max_num_tokens'),
+        ('Output token limit', 'max_output_tokens'),
+        ('Batch size', 'batch_size'),
+        ('Warm-ups per trial', 'warmup_requests'),
+        ('Planned repetitions', 'planned_repetitions'),
+        ('Completed repetitions', 'completed_repetitions'),
+    )
     return wandb.Table(
-        columns=['Run', 'chrF++', 'TTFT (ms)', 'Estimated decode (tok/s)'],
-        data=[[
-            row['alias'], row['chrfpp'], row['ttft_ms_median'],
-            row['estimated_decode_tokens_per_second_median'],
-        ] for row in rows],
+        columns=[label for label, _ in fields],
+        data=[[row.get(key) for _, key in fields] for row in rows],
     )
 
 

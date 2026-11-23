@@ -11,14 +11,18 @@ def captured_gpu_traces(root, manifest):
     if manifest['configuration']['profiling'].get('gpu_vendor', 'v3d') != 'v3d':
         return traces
     for trial in manifest['trials']:
-        if trial['settings']['backend'] != 'gpu' or trial['profiling_mode'] != 'full':
+        mode = trial.get('profiling_mode')
+        if trial['settings']['backend'] != 'gpu' or mode not in ('trace', 'full'):
             continue
         trial_dir = root / 'trials' / trial['trial_id']
         trace = trial_dir / 'trace.perfetto-trace'
         if not trace.is_file() or not trace.stat().st_size:
             continue
         summary = json.loads((trial_dir / 'summary.json').read_text(encoding='utf-8'))
-        if summary['profiling']['status'] == 'complete':
+        profile = summary['profiling']
+        if profile['status'] == 'complete' and (
+            mode == 'full' or profile.get('checks', {}).get('kernel_gpu_scheduler_events')
+        ):
             traces[trial['alias']].append((trial['repetition'], trace))
     return traces
 
