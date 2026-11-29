@@ -178,8 +178,8 @@ class DeviceMonitor:
         return False
 
 
-# Capture ownership is deliberately explicit: Python owns tracebox and producers;
-# the server session owns perf and its native descendants.
+# Capture owns the tracebox, Mesa and perf sampling processes; server PIDs are
+# scoped into their configs only after the managed server is ready.
 import contextlib
 import io
 import os
@@ -196,16 +196,22 @@ def executable(value):
     return resolved
 
 
-GPU_SCHEDULER_EVENTS = ('drm_sched_job_queue', 'drm_sched_job_run', 'drm_sched_job_done')
+GPU_SCHEDULER_EVENTS = ('drm_sched_job', 'drm_run_job', 'drm_sched_process_job',
+                        'drm_sched_job_queue', 'drm_sched_job_run', 'drm_sched_job_done')
+V3D_COMPUTE_EVENTS = ('v3d_submit_csd', 'v3d_csd_irq')
+V3D_RESET_EVENTS = ('v3d_reset_begin', 'v3d_reset_end')
+V3D_RENDER_EVENTS = ('v3d_submit_cl', 'v3d_rcl_irq', 'v3d_bcl_irq',
+                     'v3d_submit_csd_ioctl', 'v3d_cache_clean_begin', 'v3d_cache_clean_end')
 
 
-def trace_config(gpu=False, buffer_kb=65536, *, gpu_scheduler=False):
+def trace_config(gpu=False, buffer_kb=65536, *, gpu_scheduler=False, native_pids=(),
+                 cpu_sample_frequency_hz=49, available_gpu_events=None):
     """Stream to disk without a fixed duration. SIGINT ends and flushes the session."""
     sources = '''
 write_into_file: true
 file_write_period_ms: 1000
 flush_period_ms: 1000
-buffers { size_kb: %d fill_policy: DISCARD }
+buffers { size_kb: %d fill_policy: %s }
 data_sources { config { name: "linux.ftrace" ftrace_config {
   ftrace_events: "sched/sched_switch"
   ftrace_events: "sched/sched_waking"
@@ -216,10 +222,15 @@ data_sources { config { name: "linux.ftrace" ftrace_config {
   ftrace_events: "task/task_rename"
   ftrace_events: "power/cpu_frequency"
   ftrace_events: "ftrace/print"
-''' % buffer_kb
+''' % (buffer_kb, 'RING_BUFFER' if gpu_scheduler else 'DISCARD')
     if gpu_scheduler:
+        sources += '  ftrace_events: "power/cpu_idle"\n'
         for event in GPU_SCHEDULER_EVENTS:
-            sources += f'  ftrace_events: "gpu_scheduler/{event}"\n'
+            if available_gpu_events is None or f'gpu_scheduler:{event}' in available_gpu_events:
+                sources += f'  ftrace_events: "gpu_scheduler/{event}"\n'
+        for event in (*V3D_COMPUTE_EVENTS, *V3D_RENDER_EVENTS, *V3D_RESET_EVENTS):
+            if available_gpu_events is None or f'v3d:{event}' in available_gpu_events:
+                sources += f'  ftrace_events: "v3d/{event}"\n'
     sources += '''
 } } }
 data_sources { config { name: "linux.process_stats" process_stats_config {
@@ -232,6 +243,21 @@ data_sources { config { name: "linux.process_stats" process_stats_config {
 data_sources { config { name: "gpu.counters.v3d" } }
 data_sources { config { name: "gpu.renderstages.broadcom" } }
 '''
+    if native_pids:
+        pids = sorted({int(pid) for pid in native_pids})
+        if any(pid <= 0 for pid in pids):
+            raise ValueError('Native profiling PIDs must be positive')
+        if type(cpu_sample_frequency_hz) is not int or not 1 <= cpu_sample_frequency_hz <= 200:
+            raise ValueError('cpu_sample_frequency_hz must be an integer from 1 to 200')
+        sources += f'''
+data_sources {{ config {{ name: "linux.perf" perf_event_config {{
+  timebase {{ frequency: {cpu_sample_frequency_hz} timestamp_clock: PERF_CLOCK_MONOTONIC }}
+  callstack_sampling {{
+    scope {{ {' '.join(f'target_pid: {pid}' for pid in pids)} }}
+    user_frames: UNWIND_DWARF
+  }}
+}} }} }}
+'''
     return sources
 
 
@@ -239,7 +265,7 @@ class Capture:
     """Own telemetry, Perfetto, markers and validation for one real inference trial.
 
     No privilege changes: tools and trace_marker must already be accessible.
-    `server_command()` wraps the actual native command in perf, preserving inherit.
+    Native profilers attach to the managed server process tree at inference start.
     """
     def __init__(self, out, settings, backend, emit, interval=2, power_command=None):
         self.out = Path(out)
@@ -253,16 +279,24 @@ class Capture:
         # NVIDIA has no equivalent here; it gets NVML telemetry through DeviceMonitor instead.
         self.gpu_vendor = settings.get('gpu_vendor', 'v3d')
         self.v3d_gpu = backend == 'gpu' and self.gpu_vendor == 'v3d'
+        self.gpu_trace = self.v3d_gpu and self.tracing
         self.emit = emit
         nvidia = settings.get('nvidia_gpu_index', 0) if self.gpu_vendor == 'nvidia' else None
         self.monitor = DeviceMonitor(out, interval=interval, power_command=power_command, nvidia_gpu=nvidia)
         self.trace = self.producer = self.marker_file = self.log = None
+        self.processor = None
+        self.processor_unavailable_reason = None
+        self.marker_unavailable_reason = None
         self.started = False
+        self.trace_active = False
         self.markers = []
         self.errors = []
         self.commands = []
         self.native_pids = []
-        self.perf_process = None
+        self.available_gpu_events = None
+        self.trace_prefix = []
+        self.cpu_profiler = None
+        self._active_phase = None
         self.result = {'status': 'not_started', 'mode': self.mode}
         self.timeout = settings.get('startup_timeout_seconds', 30)
         self.stop_timeout = settings.get('stop_timeout_seconds', 30)
@@ -276,13 +310,35 @@ class Capture:
             if self.full:
                 self.perf = executable(self.settings.get('perf', 'perf'))
             self.tracebox = executable(self.settings.get('tracebox', 'tracebox'))
-            self.processor = executable(self.settings.get('trace_processor', 'trace_processor_shell'))
+            if self.v3d_gpu:
+                self._gpu_preflight()
+            try:
+                self.processor = executable(self.settings.get('trace_processor', 'trace_processor_shell'))
+            except ValueError as exc:
+                # Perfetto's launcher caches versioned binaries without adding them to PATH.
+                cached = []
+                if self.v3d_gpu and self.settings.get('trace_processor', 'trace_processor_shell') == 'trace_processor_shell':
+                    cached = sorted((Path.home() / '.local/share/perfetto/prebuilts').glob('trace_processor_shell-*'))
+                self.processor = next((str(p) for p in reversed(cached) if p.is_file() and os.access(p, os.X_OK)), None)
+                if self.processor:
+                    self.emit('trace_processor_selected', path=self.processor)
+                else:
+                    self.processor_unavailable_reason = str(exc)
+                    self.emit('trace_analysis_unavailable', reason=self.processor_unavailable_reason)
             configured = self.settings.get('trace_marker')
             candidates = [Path(configured)] if configured else [
                 Path('/sys/kernel/tracing/trace_marker'), Path('/sys/kernel/debug/tracing/trace_marker')]
-            self.marker_path = next((p for p in candidates if p.exists() and os.access(p, os.W_OK)), None)
+            self.marker_path = None
+            marker_errors = []
+            for candidate in candidates:
+                try:
+                    if candidate.exists() and os.access(candidate, os.W_OK):
+                        self.marker_path = candidate
+                        break
+                except OSError as exc:
+                    marker_errors.append(f'{type(exc).__name__}: {exc}')
             if self.marker_path is None:
-                raise RuntimeError('No writable trace_marker')
+                self._disable_markers('; '.join(marker_errors) or 'No writable trace_marker')
             if self.full and self.v3d_gpu:
                 mesa = self.settings.get('mesa_build')
                 if not mesa:
@@ -291,6 +347,38 @@ class Capture:
                 self.pps = executable(Path(mesa)/'src/tool/pps/pps-producer')
         except (OSError, RuntimeError, ValueError) as exc:
             self._disable(f'{type(exc).__name__}: {exc}')
+
+    def _gpu_preflight(self):
+        self.trace_prefix = [] if os.geteuid() == 0 else [executable('sudo'), '-n']
+        probe = subprocess.run(self.trace_prefix + ['cat', '/sys/kernel/tracing/available_events'],
+                               capture_output=True, text=True, timeout=10)
+        writable = subprocess.run(self.trace_prefix + ['test', '-w', '/sys/kernel/tracing/tracing_on'],
+                                  capture_output=True, text=True, timeout=10)
+        if probe.returncode or writable.returncode:
+            raise RuntimeError('Root tracefs access unavailable; authorize sudo before starting capture')
+        self.available_gpu_events = set(probe.stdout.split())
+        required = {f'v3d:{name}' for name in V3D_COMPUTE_EVENTS}
+        if not required <= self.available_gpu_events or not any(
+            f'gpu_scheduler:{name}' in self.available_gpu_events for name in GPU_SCHEDULER_EVENTS
+        ):
+            raise RuntimeError('Required V3D CSD or DRM scheduler tracepoints unavailable')
+        self.emit('gpu_tracepoint_preflight', enabled=sorted(self.available_gpu_events.intersection(
+            {f'gpu_scheduler:{n}' for n in GPU_SCHEDULER_EVENTS} |
+            {f'v3d:{n}' for n in (*V3D_COMPUTE_EVENTS, *V3D_RENDER_EVENTS, *V3D_RESET_EVENTS)})))
+
+    def _disable_markers(self, reason):
+        self.marker_path = None
+        self.marker_file = None
+        self.marker_unavailable_reason = reason
+        self.emit('trace_markers_unavailable', reason=reason)
+
+    def _open_marker(self):
+        if self.marker_path is None:
+            return
+        try:
+            self.marker_file = self.marker_path.open('w', buffering=1)
+        except OSError as exc:
+            self._disable_markers(f'{type(exc).__name__}: {exc}')
 
     def _disable(self, reason):
         """Disable optional native capture while keeping inference and telemetry alive."""
@@ -304,7 +392,8 @@ class Capture:
     def _start(self, command, **kwargs):
         self.commands.append(command)
         self.emit('profiler_launch', command=command)
-        return subprocess.Popen(command, stdout=self.log, stderr=self.log,
+        stdout = kwargs.pop('stdout', self.log)
+        return subprocess.Popen(command, stdout=stdout, stderr=self.log,
                                 start_new_session=True, **kwargs)
 
     def __enter__(self):
@@ -317,60 +406,103 @@ class Capture:
                 self._disable(f'Telemetry unavailable: {type(exc).__name__}: {exc}')
                 return self
             self.started = True
-            if not self.tracing:
-                return self
-            try:
-                self.marker_file = self.marker_path.open('w', buffering=1)
-                if self.full and self.v3d_gpu:
-                    env = dict(os.environ, V3D_DS_COUNTER='cycle-count,CLE-bin-thread-active-cycles,QPU-total-uniform-cache-hit')
-                    self.producer = self._start([self.pps], env=env)
-                config = self.out/'perfetto.cfg'
-                config.write_text(trace_config(
-                    self.full and self.v3d_gpu, self.settings.get('buffer_kb', 65536),
-                    gpu_scheduler=self.mode == 'trace' and self.v3d_gpu,
-                ))
-                reader, writer = os.pipe()
-                try:
-                    self.trace = self._start([self.tracebox, '--system-sockets', '--txt',
-                        '-c', str(config.resolve()), '-o', str((self.out/'trace.perfetto-trace').resolve()),
-                        '--notify-fd', str(writer)], pass_fds=(writer,))
-                    os.close(writer)
-                    writer = None
-                    if not select.select([reader], [], [], self.timeout)[0]:
-                        raise TimeoutError('Perfetto data-source readiness timed out')
-                    if os.read(reader, 1) != b'\x00':
-                        raise RuntimeError('Perfetto data sources did not acknowledge readiness')
-                finally:
-                    os.close(reader)
-                    if writer is not None:
-                        os.close(writer)
-            except (OSError, RuntimeError, TimeoutError, ValueError) as exc:
-                self._stop('Perfetto', self.trace)
-                self.trace = None
-                self._stop('Mesa producer', self.producer)
-                self.producer = None
-                if self.marker_file:
-                    self.marker_file.close()
-                    self.marker_file = None
-                self._disable(f'{type(exc).__name__}: {exc}')
-                return self
-            self.check_health()
-            self.emit('capture_ready', pid=self.trace.pid, clock='monotonic',
-                      marker_path=str(self.marker_path))
             return self
         except BaseException:
             self.close()
             raise
 
+    def _process_tree_pids(self, pid):
+        import psutil
+        try:
+            root = psutil.Process(int(pid))
+            return sorted({root.pid, *(child.pid for child in root.children(recursive=True))})
+        except (psutil.NoSuchProcess, psutil.AccessDenied) as exc:
+            raise RuntimeError(f'Cannot enumerate LiteRT-LM process tree for PID {pid}: {exc}') from exc
+
+    def start_trace(self, server_pid):
+        """Start recording for the server process."""
+        if not self.tracing or self.trace_active:
+            return
+        try:
+            self.native_pids = self._process_tree_pids(server_pid)
+            self._open_marker()
+            if self.full and self.v3d_gpu:
+                env = dict(os.environ, V3D_DS_COUNTER='cycle-count,CLE-bin-thread-active-cycles,QPU-total-uniform-cache-hit')
+                self.producer = self._start([self.pps], env=env)
+            config = self.out/'perfetto.cfg'
+            config.write_text(trace_config(
+                self.full and self.v3d_gpu, self.settings.get('buffer_kb', 131072 if self.v3d_gpu else 65536),
+                gpu_scheduler=self.v3d_gpu, native_pids=self.native_pids,
+                cpu_sample_frequency_hz=self.settings.get('cpu_sample_frequency_hz', 49),
+                available_gpu_events=self.available_gpu_events,
+            ))
+            # tracebox runs as root and creates output mode 0600. Precreate it as
+            # the pipeline user so hashing, validation and W&B can read it.
+            if self.v3d_gpu:
+                (self.out/'trace.perfetto-trace').touch(exist_ok=False)
+            reader, writer = os.pipe()
+            try:
+                if self.v3d_gpu:
+                    sockets = ['--system-sockets'] if self.full else []
+                    self.trace = self._start(self.trace_prefix + [self.tracebox, *sockets, '--txt',
+                        '-c', str(config.resolve()), '-o', str((self.out/'trace.perfetto-trace').resolve()),
+                        '--notify-fd', '1'], stdout=writer)
+                else:
+                    self.trace = self._start([self.tracebox, '--system-sockets', '--txt',
+                        '-c', str(config.resolve()), '-o', str((self.out/'trace.perfetto-trace').resolve()),
+                        '--notify-fd', str(writer)], pass_fds=(writer,))
+                os.close(writer)
+                writer = None
+                if not select.select([reader], [], [], self.timeout)[0]:
+                    raise TimeoutError('Perfetto data-source readiness timed out')
+                if os.read(reader, 1) != b'\x00':
+                    raise RuntimeError('Perfetto data sources did not acknowledge readiness')
+            finally:
+                os.close(reader)
+                if writer is not None:
+                    os.close(writer)
+            if self.full:
+                pids = ','.join(str(pid) for pid in self.native_pids)
+                command = [self.perf, 'record', '-e', 'cycles:u', '-F', '49',
+                           '--call-graph', 'dwarf,8192', '--clockid', 'mono', '--sample-cpu',
+                           '--switch-events', '--timestamp', '-o',
+                           str((self.out/'perf.data').resolve()), '-p', pids, '--inherit']
+                self.cpu_profiler = self._start(command)
+            self.trace_active = True
+            self.check_health()
+            if self.trace_active:
+                self.emit('capture_ready', pid=self.trace.pid, native_pids=self.native_pids,
+                          clock='monotonic',
+                          marker_path=str(self.marker_path) if self.marker_file else None,
+                          request_markers_available=self.marker_file is not None)
+        except (OSError, RuntimeError, TimeoutError, ValueError) as exc:
+            self.stop_trace()
+            self._disable(f'{type(exc).__name__}: {exc}')
+
+    def stop_trace(self):
+        """Flush the inference-only trace before server shutdown."""
+        self.trace_active = False
+        if self.marker_file:
+            self.marker_file.close()
+            self.marker_file = None
+        for label, process in (('CPU profiler', self.cpu_profiler),
+                               ('Perfetto', self.trace), ('Mesa producer', self.producer)):
+            try:
+                self._stop(label, process)
+            except Exception as exc:
+                self.errors.append(f'{label} cleanup: {exc}')
+        self.cpu_profiler = self.trace = self.producer = None
+        if self.errors and self.tracing:
+            self._disable('Profiler finalization failed: ' + '; '.join(self.errors))
+            self.errors.clear()
+
     def server_command(self, native):
-        """perf runs the server from exec, including model loading and inherited workers."""
+        """Apply the optional Mesa environment wrapper without changing server behavior."""
         command = list(native)
         if self.full and self.v3d_gpu:
             command = [self.meson, 'devenv', '-C', self.settings['mesa_build'], '--'] + command
-        if self.full:
-            command = [self.perf, 'record', '-e', 'cycles:u', '-F', '99',
-                       '--call-graph', 'dwarf,8192', '--clockid', 'mono', '--sample-cpu',
-                       '--switch-events', '--timestamp', '-o', str((self.out/'perf.data').resolve()), '--'] + command
+        if self.v3d_gpu and self.tracing:
+            command = ['/bin/sh', '-c', 'kill -STOP $$; exec "$@"', 'trace-launch'] + command
         self.commands.append(command)
         return command
 
@@ -380,25 +512,51 @@ class Capture:
             env['MESA_GPU_TRACES'] = 'perfetto'
             if self.settings.get('gpu_icd'):
                 env['VK_ICD_FILENAMES'] = self.settings['gpu_icd']
+        if self.gpu_trace and self.tracing:
+            env.setdefault('V3D_WEBGPU_OVERRIDE', '1')
+            broadcom_icd = Path('/usr/share/vulkan/icd.d/broadcom_icd.json')
+            if not env.get('VK_DRIVER_FILES') and not env.get('VK_ICD_FILENAMES') and broadcom_icd.is_file():
+                env['VK_DRIVER_FILES'] = str(broadcom_icd)
+            self.emit('gpu_vulkan_environment',
+                      v3d_webgpu_override=env.get('V3D_WEBGPU_OVERRIDE'),
+                      vk_driver_files=env.get('VK_DRIVER_FILES'),
+                      vk_icd_filenames=env.get('VK_ICD_FILENAMES'))
         return env
 
     def attach(self, process):
-        self.perf_process = process
         self.monitor.pid = process.pid
-        self.emit('server_launched', wrapper_pid=process.pid)
+        self.emit('server_launched', pid=process.pid)
+        if self.v3d_gpu and self.tracing:
+            import psutil
+            try:
+                deadline = time.monotonic() + self.timeout
+                child = psutil.Process(process.pid)
+                while child.status() != psutil.STATUS_STOPPED:
+                    if process.poll() is not None or time.monotonic() >= deadline:
+                        raise RuntimeError('Server did not stop before trace startup')
+                    time.sleep(0.01)
+                self.start_trace(process.pid)
+            finally:
+                os.kill(process.pid, signal.SIGCONT)
 
     def check_health(self):
         if self.monitor.errors:
             self._disable('Telemetry sampling failed: ' + '; '.join(self.monitor.errors))
+            self.stop_trace()
             return
-        for label, process in (('Perfetto', self.trace), ('Mesa producer', self.producer)):
+        for label, process in (('CPU profiler', self.cpu_profiler),
+                               ('Perfetto', self.trace), ('Mesa producer', self.producer)):
             if process is not None and process.poll() is not None:
                 self._stop(label, process)
-                if label == 'Perfetto':
+                if label == 'CPU profiler':
+                    self.cpu_profiler = None
+                elif label == 'Perfetto':
                     self.trace = None
                 else:
                     self.producer = None
                 self._disable(f'{label} exited prematurely ({process.returncode})')
+                self.stop_trace()
+                return
 
     @contextlib.contextmanager
     def span(self, name):
@@ -407,24 +565,61 @@ class Capture:
             raise ValueError('Unsafe trace marker name')
         self.check_health()
         start = time.monotonic_ns()
-        if self.marker_file:
+        marker_started = bool(self.marker_file)
+        tracing_started = self.trace_active
+        if marker_started:
             self.marker_file.write(f'B|{os.getpid()}|{name}\n')
             self.marker_file.flush()
         self.emit('span_start', name=name)
         try:
             yield
         finally:
-            if self.marker_file:
+            if self.marker_file and (not self.gpu_trace or marker_started):
                 self.marker_file.write('E\n')
                 self.marker_file.flush()
-            self.markers.append({'name':name, 'start_monotonic_ns':start,
-                                 'end_monotonic_ns':time.monotonic_ns()})
+            if (self.trace_active and (not self.gpu_trace or tracing_started)) or not self.tracing:
+                self.markers.append({'name':name, 'start_monotonic_ns':start,
+                                     'end_monotonic_ns':time.monotonic_ns()})
             self.emit('span_end', name=name)
+
+    def _begin_phase(self, name, start_ns):
+        if self.marker_file:
+            self.marker_file.write(f'B|{os.getpid()}|{name}\n')
+            self.marker_file.flush()
+        self._active_phase = {'name': name, 'start_monotonic_ns': start_ns}
+        self.emit('phase_proxy_start', name=name, monotonic_ns=start_ns)
+
+    def _end_phase(self, end_ns):
+        phase = self._active_phase
+        if phase is None:
+            return
+        if self.marker_file:
+            self.marker_file.write('E\n')
+            self.marker_file.flush()
+        if self.trace_active or not self.tracing:
+            self.markers.append({**phase, 'end_monotonic_ns': end_ns})
+        self.emit('phase_proxy_end', name=phase['name'], monotonic_ns=end_ns)
+        self._active_phase = None
+
+    @contextlib.contextmanager
+    def request_span(self, request_id, *, scored=True):
+        """Mark client-observed prefill/first-text/decode boundaries, not engine phases."""
+        marker = f'pipeline:request:{request_id}' if scored else f'pipeline:{request_id}'
+        with self.span(marker):
+            self._begin_phase(f'phase_proxy:prefill:{request_id}', time.monotonic_ns())
+            try:
+                yield
+            finally:
+                self._end_phase(time.monotonic_ns())
 
     def first_text(self, request_id, timestamp):
         self.emit('first_text', request_id=request_id, monotonic_ns=timestamp)
+        if self._active_phase and self._active_phase['name'] == f'phase_proxy:prefill:{request_id}':
+            self._end_phase(timestamp)
         with self.span(f'first_text:{request_id}'):
             pass
+        if self.trace_active or not self.tracing:
+            self._begin_phase(f'phase_proxy:decode:{request_id}', timestamp)
 
     def _stop(self, label, process):
         if process is None:
@@ -451,18 +646,7 @@ class Capture:
             pass
 
     def close(self):
-        for label, process in (('Perfetto', self.trace), ('Mesa producer', self.producer)):
-            try:
-                self._stop(label, process)
-            except Exception as exc:
-                self.errors.append(f'{label} cleanup: {exc}')
-        if self.errors and self.tracing:
-            self._disable('Profiler finalization failed: ' + '; '.join(self.errors))
-            self.errors.clear()
-        self.trace = self.producer = None
-        if self.marker_file:
-            self.marker_file.close()
-            self.marker_file = None
+        self.stop_trace()
         if self.started:
             self.monitor.__exit__(None,None,None)
             self.started = False
@@ -490,6 +674,8 @@ class Capture:
 
     def query(self, sql):
         """Use the stable legacy query-string interface (CSV on stdout)."""
+        if self.processor is None:
+            raise RuntimeError('trace_processor_shell is unavailable; SQL analysis was not performed')
         result = subprocess.run([self.processor, '-Q', sql, str(self.out/'trace.perfetto-trace')],
                                 capture_output=True, text=True, timeout=120)
         with (self.out/'profiler.log').open('a') as log:
@@ -508,6 +694,63 @@ class Capture:
                            'scope':'client spans and telemetry; no native profiling',
                            'markers':self.markers}
             return self.result
+        if self.marker_unavailable_reason and (not self.v3d_gpu or self.processor is None):
+            required_files = ('perf.data', 'trace.perfetto-trace') if self.full else ('trace.perfetto-trace',)
+            checks = {}
+            missing = []
+            for name in required_files:
+                path = self.out/name
+                size = path.stat().st_size if path.is_file() else 0
+                checks[f'{name.replace(".", "_")}_bytes'] = size
+                if size == 0:
+                    missing.append(name)
+            if missing:
+                self.result = {
+                    'status': 'failed', 'mode': self.mode, 'checks': checks,
+                    'errors': [f'Missing/empty {name}' for name in missing],
+                    'commands': self.commands, 'markers': self.markers,
+                    'native_pids': self.native_pids,
+                }
+                return self.result
+            reasons = [self.marker_unavailable_reason]
+            if self.processor_unavailable_reason:
+                reasons.append(self.processor_unavailable_reason)
+            self.result = {
+                'status': 'captured_unvalidated', 'mode': self.mode, 'checks': checks,
+                'errors': [],
+                'validation_skipped_reason': '; '.join(reasons),
+                'scope': 'raw Perfetto capture; request markers and SQL validation unavailable',
+                'commands': self.commands, 'markers': self.markers,
+                'native_pids': self.native_pids,
+            }
+            return self.result
+        if self.processor is None:
+            required_files = ('perf.data', 'trace.perfetto-trace') if self.full else ('trace.perfetto-trace',)
+            checks = {}
+            missing = []
+            for name in required_files:
+                path = self.out/name
+                size = path.stat().st_size if path.is_file() else 0
+                checks[f'{name.replace(".", "_")}_bytes'] = size
+                if size == 0:
+                    missing.append(name)
+            if missing:
+                self.result = {
+                    'status': 'failed', 'mode': self.mode, 'checks': checks,
+                    'errors': [f'Missing/empty {name}' for name in missing],
+                    'commands': self.commands, 'markers': self.markers,
+                    'native_pids': self.native_pids,
+                }
+                return self.result
+            self.result = {
+                'status': 'captured_unvalidated', 'mode': self.mode, 'checks': checks,
+                'errors': [],
+                'validation_skipped_reason': self.processor_unavailable_reason,
+                'scope': 'raw Perfetto capture; SQL validation and summaries unavailable',
+                'commands': self.commands, 'markers': self.markers,
+                'native_pids': self.native_pids,
+            }
+            return self.result
         checks = {}
         try:
             required_files = ('perf.data', 'trace.perfetto-trace') if self.full else ('trace.perfetto-trace',)
@@ -515,27 +758,42 @@ class Capture:
                 path = self.out/filename
                 if not path.exists() or path.stat().st_size == 0:
                     raise RuntimeError(f'Missing/empty {filename}')
-            spans = self.query("SELECT name, ts, dur FROM slice WHERE name GLOB 'pipeline:*' OR name GLOB 'first_text:*'")
+            spans = self.query("SELECT name, ts, dur FROM slice WHERE name GLOB 'pipeline:*' "
+                               "OR name GLOB 'first_text:*' OR name GLOB 'phase_proxy:*'")
             recorded = {}
             for row in spans:
                 recorded.setdefault(row['name'],[]).append(row)
             missing = [m['name'] for m in self.markers if len(recorded.get(m['name'],[])) != 1
                        or int(recorded[m['name']][0]['dur']) < 0]
             checks['missing_or_duplicate_spans'] = missing
-            if missing:
+            checks['request_spans'] = sum(name.startswith('pipeline:request:') for name in recorded)
+            checks['ttft_markers'] = sum(name.startswith('first_text:') for name in recorded)
+            checks['phase_proxy_spans'] = sum(name.startswith('phase_proxy:') for name in recorded)
+            if missing and (not self.v3d_gpu or not self.marker_unavailable_reason):
                 self.errors.append('Incomplete trace markers: '+', '.join(missing[:5]))
+            if (not self.v3d_gpu or not self.marker_unavailable_reason) and (not checks['request_spans'] or not checks['ttft_markers'] or not checks['phase_proxy_spans']):
+                self.errors.append('Inference request, TTFT, or phase proxy markers are missing')
             # A common offset maps CLOCK_MONOTONIC client records into trace time.
             offsets = [int(recorded[m['name']][0]['ts'])-m['start_monotonic_ns']
                        for m in self.markers if len(recorded.get(m['name'],[])) == 1]
             checks['clock_offset_ns'] = sorted(offsets)[len(offsets)//2] if offsets else None
             checks['clock_offset_spread_ns'] = max(offsets)-min(offsets) if offsets else None
-            if not offsets or checks['clock_offset_spread_ns'] > 50_000_000:
+            if (not self.v3d_gpu or not self.marker_unavailable_reason) and (not offsets or checks['clock_offset_spread_ns'] > 50_000_000):
                 self.errors.append('Could not establish consistent trace/client clock mapping')
             pids = ','.join(str(int(p)) for p in self.native_pids) or '-1'
             scheduled = self.query(f'SELECT COUNT(*) AS count FROM sched JOIN thread USING(utid) JOIN process USING(upid) WHERE process.pid IN ({pids})')
             checks['native_scheduling_slices'] = int(scheduled[0]['count'])
             if not checks['native_scheduling_slices']:
                 self.errors.append('No scheduling records for the verified native model processes')
+            samples = self.query(
+                f'SELECT COUNT(*) AS count, COUNT(s.callsite_id) AS callstacks '
+                f'FROM perf_sample s JOIN thread USING (utid) JOIN process USING (upid) '
+                f'WHERE process.pid IN ({pids})'
+            )
+            checks['native_cpu_samples'] = int(samples[0]['count'])
+            checks['native_cpu_callstack_samples'] = int(samples[0]['callstacks'])
+            if not checks['native_cpu_samples'] or not checks['native_cpu_callstack_samples']:
+                self.errors.append('No process-scoped CPU callstack samples were captured')
             loss = self.query("SELECT name, value FROM stats WHERE value > 0 AND (severity IN ('error','data_loss') OR name GLOB '*overrun*delta' OR name GLOB '*dropped*delta' OR name GLOB '*chunks_overwritten*' OR name GLOB '*chunks_discarded*')")
             checks['loss_or_error_stats'] = loss
             if loss:
@@ -558,16 +816,58 @@ class Capture:
                 checks['gpu_stages'] = int(stages[0]['count'])
                 checks['gpu_counter_samples'] = int(counters[0]['count'])
                 if not checks['gpu_stages'] or not checks['gpu_counter_samples']:
-                    self.errors.append('Required GPU stage/counter activity was not captured')
-            if self.mode == 'trace' and self.v3d_gpu:
-                events = ', '.join(f"'{name}'" for name in GPU_SCHEDULER_EVENTS)
-                scheduler = self.query(f'SELECT COUNT(*) AS count FROM ftrace_event WHERE name IN ({events})')
-                checks['kernel_gpu_scheduler_events'] = int(scheduler[0]['count'])
+                    self.errors.append('Mesa stage/counter data missing; producer connectivity is unverified')
+            if self.v3d_gpu:
+                event_names = (*GPU_SCHEDULER_EVENTS, *V3D_COMPUTE_EVENTS, *V3D_RENDER_EVENTS, *V3D_RESET_EVENTS)
+                events = ', '.join(f"'{name}'" for name in event_names)
+                rows = self.query(
+                    f'SELECT name, COUNT(*) AS count FROM ftrace_event '
+                    f'WHERE name IN ({events}) GROUP BY name'
+                )
+                counts = {row['name']: int(row['count']) for row in rows}
+                checks['gpu_event_counts'] = counts
+                checks['kernel_gpu_scheduler_events'] = sum(
+                    counts.get(name, 0) for name in GPU_SCHEDULER_EVENTS
+                )
+                checks['v3d_csd_submit_events'] = counts.get(V3D_COMPUTE_EVENTS[0], 0)
+                checks['v3d_csd_irq_events'] = counts.get(V3D_COMPUTE_EVENTS[1], 0)
+                checks['v3d_reset_events'] = sum(counts.get(name, 0) for name in V3D_RESET_EVENTS)
+                # Expand the small set of request windows into timestamp predicates.
+                # A correlated lookup into slice for every event is prohibitively
+                # expensive on traces with hundreds of thousands of GPU jobs.
+                windows = [(int(row['ts']), int(row['ts']) + int(row['dur']))
+                           for row in spans
+                           if (row['name'].startswith('pipeline:request:') or
+                               ':warmup:' in row['name'] and row['name'].startswith('pipeline:'))
+                           and int(row['dur']) >= 0]
+                overlap = ' OR '.join(f'(e.ts >= {start} AND e.ts < {end})'
+                                      for start, end in windows) or '0'
+                submitters = self.query(f"""SELECT e.name AS event, t.tid, t.name AS thread, p.pid,
+                    p.name AS process, COUNT(*) AS count, MIN(e.ts) AS first_ts, MAX(e.ts) AS last_ts,
+                    SUM(CASE WHEN {overlap} THEN 1 ELSE 0 END) AS request_events
+                    FROM ftrace_event e LEFT JOIN thread t ON e.utid = t.utid
+                    LEFT JOIN process p ON t.upid = p.upid
+                    WHERE e.name IN ('v3d_submit_csd', 'v3d_submit_csd_ioctl')
+                    GROUP BY e.name, t.tid, t.name, p.pid, p.name ORDER BY count DESC""")
+                checks['v3d_submitters'] = submitters
+                checks['gpu_events_captured'] = bool(checks['v3d_csd_submit_events'] and
+                                                      checks['v3d_csd_irq_events'] and
+                                                      checks['kernel_gpu_scheduler_events'])
+                # The trace covers server initialization through the last request.
+                # Match process IDs directly; do not infer client ownership from event order.
+                attributed = [row for row in submitters if row.get('pid') and
+                              int(row['pid']) in self.native_pids and int(row['count']) > 0]
+                checks['gpu_litert_attribution'] = 'confirmed' if attributed else 'unconfirmed'
+                checks['gpu_attributed_submitters'] = attributed
+                if not attributed:
+                    self.errors.append('GPU submissions could not be attributed to the LiteRT-LM process tree')
                 if not checks['kernel_gpu_scheduler_events']:
                     self.errors.append('No kernel GPU scheduler activity was captured')
+                if not checks['v3d_csd_submit_events'] or not checks['v3d_csd_irq_events']:
+                    self.errors.append('V3D CSD submit/IRQ tracepoints are missing')
         except Exception as exc:
             self.errors.append(str(exc))
-        self.result = {'status':'complete' if not self.errors else 'failed', 'mode':self.mode,
+        self.result = {'status':('failed' if self.errors else 'captured_unvalidated' if self.v3d_gpu and self.marker_unavailable_reason else 'complete'), 'mode':self.mode,
                        'checks':checks, 'errors':list(self.errors),
                        'commands':self.commands, 'markers':self.markers,
                        'native_pids':self.native_pids}

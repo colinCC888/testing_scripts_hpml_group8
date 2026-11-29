@@ -1,4 +1,4 @@
-"""Attach validated Pi GPU captures to the sweep overview."""
+"""Attach Pi GPU captures to the sweep overview."""
 from collections import defaultdict
 from html import escape
 import json
@@ -20,10 +20,11 @@ def captured_gpu_traces(root, manifest):
             continue
         summary = json.loads((trial_dir / 'summary.json').read_text(encoding='utf-8'))
         profile = summary['profiling']
-        if profile['status'] == 'complete' and (
+        validated = profile['status'] == 'complete' and (
             mode == 'full' or profile.get('checks', {}).get('kernel_gpu_scheduler_events')
-        ):
-            traces[trial['alias']].append((trial['repetition'], trace))
+        )
+        if validated or profile['status'] == 'captured_unvalidated':
+            traces[trial['alias']].append((trial['repetition'], trace, validated))
     return traces
 
 
@@ -32,17 +33,20 @@ def add_trace_links(wandb, run, root, manifest, rows, *, offline):
     traces = captured_gpu_traces(root, manifest)
     for row in rows:
         alias = row['alias']
-        captures = sorted(traces[alias])
+        captures = sorted(traces[alias], key=lambda capture: capture[0])
         row.update(perfetto_trace_url=None, perfetto_trace_count=len(captures),
-                   perfetto_trace_status='not_captured')
+                   perfetto_trace_status='not_captured', perfetto_trace_validation=None)
         if not captures:
             continue
+        validation = ('sql_validated' if all(capture[2] for capture in captures)
+                      else 'raw_unvalidated')
+        row['perfetto_trace_validation'] = validation
         try:
             artifact = wandb.Artifact(
                 f"perfetto-{run.id}-{row['config_id']}", type='perfetto-trace',
-                metadata={'configuration': alias},
+                metadata={'configuration': alias, 'validation': validation},
             )
-            for repetition, path in captures:
+            for repetition, path, _ in captures:
                 artifact.add_file(str(path), name=f'r{repetition}/{path.name}')
             logged = run.log_artifact(artifact)
             if offline:

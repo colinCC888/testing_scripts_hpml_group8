@@ -572,8 +572,8 @@ Full mode wraps the server in Linux `perf record` and manages tracebox/Perfetto.
 
 For native profiling when the tools are available, provide:
 
-- Linux on the intended target, with working `perf`, `tracebox`, and `trace_processor_shell` executables.
-- Profiler permissions and writable tracefs `trace_marker`.
+- Linux on the intended target, with `tracebox`; `trace_processor_shell` is optional for raw capture but required for SQL validation, and `perf` is required for full mode.
+- Profiler permissions; writable tracefs `trace_marker` is needed for request spans, but raw kernel tracing can proceed without it.
 - `model.verify_loaded_file: true` and observable loaded-file evidence.
 - For the implemented GPU path, instrumented Mesa/V3D tooling and `profiling.mesa_build`, with optional GPU ICD setting. This Pi-specific path (`gpu_vendor: "v3d"`, the default) is not an NVIDIA profiler; with `gpu_vendor: "nvidia"`, full mode captures CPU-side perf/Perfetto only and GPU data comes from NVML telemetry.
 
@@ -593,7 +593,7 @@ The Pi configs use Raspberry Pi 5 hardware labels and the published Gemma 4 E2B 
 
 The smoke test runs one CPU trial with one warm-up and one scored IWSLT translation. It uses local profiling and publishes a `sweep-overview` run with a one-row comparison table to the team's W&B `Test` project. Check for `status: "complete"` and `publication.status: "published"` in the output manifest, and follow `publication.sweep_overview_run.url` to the W&B run.
 
-The Pi GPU and quantized comparison configs use `profiling.mode: "trace"`. This mode attempts to capture Perfetto kernel scheduling and GPU scheduler events for GPU trials. If trace tools or tracefs access are unavailable, the trial continues with local spans and telemetry and records the skip reason. [Pi GPU config](configs/pi/pi-gpu-profiling.example.json) · [Quantized comparison config](configs/pi/pi-quantized-comparison.json)
+The Pi GPU and quantized comparison configs use `profiling.mode: "trace"`. Capture starts after server readiness and includes warmup plus scored inference. Perfetto CPU callstacks are sampled at 49 Hz for the managed LiteRT-LM process tree; system scheduler, DRM scheduler, and V3D CSD/reset events remain system-wide and are filtered by process/request in SQL. Client-side prefill/decode intervals are estimates, not engine phase timings. These events correlate dispatches to request spans, not LiteRT operator names. `trace_processor_shell` is optional for capture; without it, raw traces are retained and can be uploaded as unvalidated, but SQL validation and derived summaries are skipped. Missing tracebox or permission to access kernel trace sources can prevent capture; missing `trace_marker` access only removes request spans and their correlation. Verify the trial summary before interpreting GPU data. [Pi GPU config](configs/pi/pi-gpu-profiling.example.json) · [Quantized comparison config](configs/pi/pi-quantized-comparison.json) · [V3D dispatch/operator profiling notes](PI_GPU_OPERATOR_PROFILING.md)
 
 ### NVIDIA GPU
 

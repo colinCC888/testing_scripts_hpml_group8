@@ -19,6 +19,7 @@ from .inference import (identify_model_id, launch_server, make_server_config,
 from .metrics import score_predictions
 from .nvidia import GPU_IN_USE_MB, gpu_use_evidence
 from .profiling import Capture
+from .cpu_profiling_main import Capture as MainCapture
 from .reporting import login_wandb, publish, summarize_trials, write_json
 from .trace_summary import summarize_capture
 
@@ -43,8 +44,13 @@ def run_trial(config, trial, selected, root, experiment_id, model_hash):
     write_json(out/'manifest.json',record)
     prediction_path = out/'predictions.jsonl'
     prediction_path.touch()
-    capture = Capture(out,config['profiling'],trial['settings']['backend'],emit,
-                      config['telemetry_interval_seconds'],config.get('power_command'))
+    gpu_trace = (trial['settings']['backend'] == 'gpu'
+                 and config['profiling'].get('gpu_vendor', 'v3d') == 'v3d'
+                 and config['profiling'].get('mode', 'full') in ('trace', 'full'))
+    # Main owns the CPU and non-V3D profiler lifecycle; GPU capture is isolated.
+    capture_class = Capture if gpu_trace else MainCapture
+    capture = capture_class(out,config['profiling'],trial['settings']['backend'],emit,
+                            config['telemetry_interval_seconds'],config.get('power_command'))
     process = log = None
     interrupted = False
     observed_speculation = set()
@@ -92,7 +98,7 @@ def run_trial(config, trial, selected, root, experiment_id, model_hash):
                     for index in range(config['warmup_requests']):
                         rid = f"{trial['trial_id']}:warmup:{index+1}"
                         pair = warmup_pairs[index % len(warmup_pairs)]
-                        with capture.span(f'pipeline:{rid}'):
+                        with (capture.request_span(rid, scored=False) if gpu_trace else capture.span(f'pipeline:{rid}')):
                             warmup = predict_one(pair,dict(settings,allow_truncation=True),config['server_url'],
                                 model['id'],rid,lambda ts: capture.first_text(rid,ts))
                         emit('warmup_result',request_id=rid,dataset=pair['dataset'],example_id=pair['id'],
@@ -107,7 +113,8 @@ def run_trial(config, trial, selected, root, experiment_id, model_hash):
                     if model.get('verify_loaded_file',True):
                         evidence = verify_loaded_model(process.pid,model['path'])
                         record['model_evidence'] = evidence
-                        capture.native_pids = [p['pid'] for p in evidence['processes']]
+                        capture.native_pids = (sorted(set(capture.native_pids) | {p['pid'] for p in evidence['processes']})
+                                               if gpu_trace else [p['pid'] for p in evidence['processes']])
                     else:
                         record['model_evidence'] = {'verified':False,'note':'Alias-to-file binding not verified; explicitly disabled in local config'}
                     with prediction_path.open('a') as predictions:
@@ -119,7 +126,7 @@ def run_trial(config, trial, selected, root, experiment_id, model_hash):
                                     raise RuntimeError('Native server exited during inference')
                                 example_hash = hashlib.sha256(pair['id'].encode()).hexdigest()[:16]
                                 rid = f"{trial['trial_id']}:{ds}:{example_hash}"
-                                with capture.span(f'pipeline:request:{rid}'):
+                                with (capture.request_span(rid) if gpu_trace else capture.span(f'pipeline:request:{rid}')):
                                     result = predict_one(pair,settings,config['server_url'],model['id'],
                                         rid,lambda ts: capture.first_text(rid,ts))
                                 result.update(trial_id=trial['trial_id'],config_id=trial['config_id'],experiment_id=experiment_id)
@@ -132,6 +139,8 @@ def run_trial(config, trial, selected, root, experiment_id, model_hash):
                                     raise KeyboardInterrupt
                             emit('dataset_end',dataset=ds)
                 finally:
+                    if gpu_trace:
+                        capture.stop_trace()
                     with capture.span(f"pipeline:{trial['trial_id']}:shutdown"):
                         stop_server(process,log)
                         process = log = None
@@ -156,6 +165,11 @@ def run_trial(config, trial, selected, root, experiment_id, model_hash):
         scores = {}
         record['errors'].append('Scoring: '+str(exc))
     profile_result = capture.validate()
+    if gpu_trace:
+        profile_result['operator_profiling'] = {
+            'status': 'unavailable',
+            'reason': 'Python litert-lm serve does not expose timestamped LiteRT operator events',
+        }
     if engine and observed_speculation:
         evidence = record['optimization_evidence']
         evidence['observed'] = sorted(observed_speculation)
@@ -167,7 +181,7 @@ def run_trial(config, trial, selected, root, experiment_id, model_hash):
     inference_complete = bool(scores) and all(s['complete'] for s in scores.values())
     if not inference_complete:
         record['errors'].append('Not all selected translations succeeded')
-    if capture.monitor.errors and not capture.profiling_skipped:
+    if capture.monitor.errors and not getattr(capture, 'profiling_skipped', []):
         record['errors'].extend(capture.monitor.errors)
     telemetry_path = out/'telemetry_summary.json'
     telemetry = json.loads(telemetry_path.read_text()) if telemetry_path.exists() else {}
@@ -177,7 +191,7 @@ def run_trial(config, trial, selected, root, experiment_id, model_hash):
                                 'the server likely ran on CPU (check server.log and Vulkan visibility)')
     summary = {'datasets':scores,'profiling':profile_result,'telemetry':telemetry,
                'inference_complete':inference_complete,'quality_complete':inference_complete}
-    if 'alias' in trial:
+    if gpu_trace and 'alias' in trial:
         summary['hotspots'] = summarize_capture(capture, trial['trial_id'], profile_result)
     write_json(out/'summary.json',summary)
     record['status'] = 'interrupted' if interrupted else ('failed' if record['errors'] else 'complete')
