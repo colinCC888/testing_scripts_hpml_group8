@@ -71,15 +71,14 @@ Use these fields in the machine setup instead of `url` when the service has its 
     "base_url": "https://your-wandb-server.example.com",
     "entity": "your-team",
     "project": "translation-test",
-    "upload_predictions": false,
-    "upload_traces": true
+    "include_temperature": false
   }
 }
 ```
 
 `base_url` accepts the API endpoint, including a custom deployment path if required; `url` is the convenience input for supported project links or a root server address. Do not put API keys, usernames/passwords, or signed query parameters in either URL.
 
-The pipeline passes the resolved API address directly to `wandb.Settings(base_url=...)`. No `WANDB_BASE_URL` export is required. If no URL is configured, it falls back to `WANDB_BASE_URL` when set, otherwise W&B's saved/default SDK settings. Actual run URL, API server, entity, and project are recorded with publication results. The experiment manifest is included with the W&B artifact.
+The pipeline passes the resolved API address directly to `wandb.Settings(base_url=...)`. No `WANDB_BASE_URL` export is required. If no URL is configured, it falls back to `WANDB_BASE_URL` when set, otherwise W&B's saved/default SDK settings. Actual run URL, API server, entity, and project are recorded with publication results. The experiment manifest stays in the local output directory.
 
 ## Move to another machine
 

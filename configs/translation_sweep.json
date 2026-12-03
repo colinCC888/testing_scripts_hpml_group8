@@ -1,7 +1,7 @@
 {
   "model": {
-    "path": "/absolute/path/model.litertlm",
-    "id": "registered-model-alias",
+    "path": "/home/colin/.litert-lm/cache/huggingface/litert-community/gemma-4-E2B-it-litert-lm/gemma-4-E2B-it.litertlm",
+    "id": "gemma-4-E2B-it.litertlm",
     "verify_loaded_file": true
   },
   "data": {
@@ -38,7 +38,7 @@
     "trace_processor": "trace_processor_shell"
   },
   "wandb": {
-    "mode": "disabled",
-    "project": "hpml-gemma-translation"
+    "mode": "online",
+    "url": "https://forge.coreweave.com/wandb/hpml-group-8/Test"
   }
 }

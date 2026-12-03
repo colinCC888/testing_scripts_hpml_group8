@@ -1,5 +1,6 @@
 """Native server lifecycle and one streamed translation; no scoring or uploads."""
 import json
+import math
 import os
 import signal
 import socket
@@ -48,13 +49,32 @@ def _get_delta(event):
     return ''
 
 
+def native_metrics(timings):
+    """Read optional measurements emitted by an instrumented engine."""
+    result = {}
+    for phase in ('prefill', 'decode'):
+        tokens = timings.get(f'{phase}_tokens')
+        duration = timings.get(f'{phase}_duration_seconds')
+        if (type(tokens) is int and tokens > 0 and type(duration) in (int, float)
+                and math.isfinite(duration) and duration > 0):
+            result.update({f'{phase}_tokens': tokens, f'{phase}_duration_seconds': duration,
+                           f'{phase}_tokens_per_second': tokens / duration})
+    active = timings.get('speculative_decoding_active')
+    if type(active) is bool:
+        result['speculative_decoding_active'] = active
+    if result:
+        result['native_metrics_source'] = 'SSE litert_timings'
+    return result
+
+
 def chat_stream(base_url, model_id, prompt, max_tokens, timeout, include_details=False, on_first_text=None):
     """Return (translation, client TTFT, total seconds, finish_reason).
 
     TTFT is measured to the first nonempty streamed text chunk, not engine TTFT.
     """
     payload = {'model': model_id, 'messages': [{'role': 'user', 'content': prompt}],
-               'max_tokens': max_tokens, 'temperature': 0, 'stream': True}
+               'max_tokens': max_tokens, 'temperature': 0, 'stream': True,
+               'stream_options': {'include_usage': True}}
     req = urllib.request.Request(base_url.rstrip('/') + '/v1/chat/completions',
               data=json.dumps(payload, ensure_ascii=False).encode('utf-8'),
               headers={'Content-Type': 'application/json', 'Accept': 'text/event-stream'}, method='POST')
@@ -62,6 +82,7 @@ def chat_stream(base_url, model_id, prompt, max_tokens, timeout, include_details
     start = start_ns / 1e9
     parts, first, finish_reason = [], None, None
     chunk_times, usage = [], None
+    timings = {}
     with urllib.request.urlopen(req, timeout=timeout) as res:
         ctype = res.headers.get('Content-Type', '')
         if 'text/event-stream' not in ctype:
@@ -77,6 +98,8 @@ def chat_stream(base_url, model_id, prompt, max_tokens, timeout, include_details
             if not data:
                 continue
             event = json.loads(data)
+            if isinstance(event.get('litert_timings'), dict):
+                timings.update(event['litert_timings'])
             if isinstance(event.get('usage'), dict):
                 usage = event['usage']
             if 'error' in event:
@@ -108,11 +131,12 @@ def chat_stream(base_url, model_id, prompt, max_tokens, timeout, include_details
                'stream_chunks_are_tokens': False,
                'start_monotonic_ns': start_ns, 'first_text_monotonic_ns': first_ns,
                'end_monotonic_ns': time.monotonic_ns()}
-    return (*result, details)
+    return (*result, {**details, **native_metrics(timings)})
 
 
 
-def make_server_config(original, backend, threads, model_id=None, max_num_tokens=None):
+def make_server_config(original, backend, threads, model_id=None, max_num_tokens=None,
+                       *, speculative_decoding=False):
     """Return config for a native server. Never write global ~/.litert-lm/config.json.
 
     Override all pre-existing per-model configurations so they cannot silently
@@ -121,7 +145,7 @@ def make_server_config(original, backend, threads, model_id=None, max_num_tokens
     config = json.loads(json.dumps(original))
     if not isinstance(config, dict):
         raise ValueError('Expected object in existing LiteRT-LM config')
-    overrides = {'backend': backend, 'cpu_thread_count': threads, 'speculative_decoding': False,
+    overrides = {'backend': backend, 'cpu_thread_count': threads, 'speculative_decoding': speculative_decoding,
                  'temperature': 0, 'thinking': False}
     # KV/context capacity is an engine setting, not a synthetic input length or
     # the HTTP output-token limit. Sweep it on the SAME prepared translations.

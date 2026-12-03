@@ -13,8 +13,6 @@
   },
   "wandb": {
     "mode": "online",
-    "url": "https://forge.coreweave.com/wandb/hpml-group-8/hpml-translation-local-test",
-    "upload_predictions": false,
-    "upload_traces": true
+    "url": "https://forge.coreweave.com/wandb/hpml-group-8/hpml-translation-local-test"
   }
 }
