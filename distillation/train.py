@@ -209,18 +209,12 @@ def main():
     class PerformanceCallback(TrainerCallback):
         """Add step time, token throughput, and GPU memory to each step's W&B row."""
 
+        def __init__(self, config):
+            self.config = config
+
         def on_train_begin(self, args, state, control, **kwargs):
-            wandb.config.update(
-                {
-                    "profile": args_profile,
-                    "targets": args_targets,
-                    "continue_from": str(args_continue_from or ""),
-                    "student_revision": REVISIONS[STUDENT],
-                    "lora_rank": LORA_RANK,
-                    "lora_alpha": LORA_ALPHA,
-                },
-                allow_val_change=True,
-            )
+            # The Trainer's W&B callback has created the run by now.
+            wandb.config.update(self.config, allow_val_change=True)
             write_run_info(run_info_path, wandb.run)
 
         def on_step_begin(self, args, state, control, **kwargs):
@@ -245,8 +239,14 @@ def main():
                 commit=False,
             )
 
-    args_profile, args_targets, args_continue_from = args.profile, args.targets, args.continue_from
-    trainer.add_callback(PerformanceCallback())
+    trainer.add_callback(PerformanceCallback({
+        "profile": args.profile,
+        "targets": args.targets,
+        "continue_from": str(args.continue_from or ""),
+        "student_revision": REVISIONS[STUDENT],
+        "lora_rank": LORA_RANK,
+        "lora_alpha": LORA_ALPHA,
+    }))
     train_runtime = trainer.train(resume_from_checkpoint=args.resume or None).metrics["train_runtime"]
 
     save_start = time.perf_counter()
@@ -254,6 +254,7 @@ def main():
     model.save_pretrained(adapter_dir)
     tokenizer.save_pretrained(adapter_dir)
     model.save_pretrained_merged(str(output_dir / "merged"), tokenizer)
+    merge_save_s = time.perf_counter() - save_start
     total_s = time.perf_counter() - start
 
     parameters = list(model.parameters())
@@ -270,7 +271,7 @@ def main():
         "data/train_target_tokens": sum(sum(label != -100 for label in row) for row in labels),
         "time/model_load_s": model_load_s,
         "time/train_s": train_runtime,
-        "time/merge_save_s": time.perf_counter() - save_start,
+        "time/merge_save_s": merge_save_s,
         "time/total_s": total_s,
         "perf/avg_tokens_per_s": tokens["train"] / train_runtime,
         "perf/peak_gpu_memory_gb": torch.cuda.max_memory_allocated() / 1e9,
