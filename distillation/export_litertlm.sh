@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Convert a merged student checkpoint into a .litertlm bundle for on-device inference.
+# Run this on a Linux x86-64 host with plenty of RAM, not on the Raspberry Pi.
+# Usage: bash export_litertlm.sh [merged_dir] [output_dir]
+# Set HF_REPO=<namespace>/<repo> to also upload the bundle to that Hugging Face repo.
+set -euo pipefail
+cd "$(dirname "$0")"
+merged=${1:-artifacts/en-zh/full/merged}
+output=${2:-$(dirname "$merged")/litert}
+
+if [ ! -x .venv-export/bin/litert-torch ]; then
+  python3.11 -m venv .venv-export
+  # litert-torch 0.10.0 imports TensorFlow without declaring it, and litert-lm-builder
+  # 0.19.0 and later drop the TfLiteModelType attribute that it uses.
+  .venv-export/bin/python -m pip install 'litert-torch==0.10.0' 'litert-lm-builder==0.18.1' \
+    'transformers==5.19.0' 'tensorflow-cpu==2.22.0' timm
+fi
+
+.venv-export/bin/litert-torch export_hf \
+  --model="$merged" \
+  --output_dir="$output" \
+  --task=text_generation \
+  --externalize_embedder=True \
+  --use_jinja_template=True
+ls -la "$output"
+sha256sum "$output"/*.litertlm
+if [ -n "${HF_REPO:-}" ]; then
+  # --private applies only if the repo does not exist yet; train.py creates it private.
+  .venv-export/bin/hf upload --private "$HF_REPO" "$output/model.litertlm" litert/model.litertlm
+fi

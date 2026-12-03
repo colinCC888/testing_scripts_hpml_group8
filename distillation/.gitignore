@@ -1,2 +1,6 @@
 .venv
-.venv-teacher
+.venv-*/
+artifacts/
+wandb/
+__pycache__/
+logs/

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Load a .litertlm bundle and translate one sentence in each direction on the CPU.
+# Runs on Raspberry Pi OS 64-bit (aarch64) and on Linux x86-64 or macOS hosts.
+# Usage: bash run_litertlm.sh path/to/model.litertlm
+set -euo pipefail
+cd "$(dirname "$0")"
+model=${1:?Usage: bash run_litertlm.sh path/to/model.litertlm}
+
+if [ ! -x .venv-runtime/bin/litert-lm ]; then
+  python3 -m venv .venv-runtime
+  .venv-runtime/bin/python -m pip install 'litert-lm==0.20.0'
+fi
+
+# The same prompt format that teacher.py and eval.py use (data.translation_prompt).
+for prompt in \
+  $'Translate from Chinese to English. Return only the English translation.\n\n火车要开了。' \
+  $'Translate from English to Chinese. Return only the Chinese translation.\n\nThe library closes at six.'; do
+  echo "=== $(head -n 1 <<< "$prompt")"
+  .venv-runtime/bin/litert-lm run "$model" --backend=cpu --prompt="$prompt"
+done

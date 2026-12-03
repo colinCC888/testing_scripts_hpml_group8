@@ -6,8 +6,9 @@ torchao==0.16.0
 torchcodec==0.10.0
 unsloth[huggingfacenotorch,triton]==2026.11.13
 unsloth-zoo==2026.11.13
-transformers==4.57.6
-trl==0.22.2
-datasets==4.3.0
+transformers==5.17.0
+trl==1.15.0
+datasets==4.8.5
 bitsandbytes>=0.45.5,!=0.46.0,!=0.48.0
 timm
+wandb==0.31.3
