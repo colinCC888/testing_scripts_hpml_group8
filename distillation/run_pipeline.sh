@@ -8,8 +8,16 @@
 #   bash run_pipeline.sh full train --resume
 #   bash run_pipeline.sh full-20k train --continue-from artifacts/en-zh/full
 # The full profiles push models to Hugging Face. Set NO_PUSH=1 to skip the uploads.
+# Keys and settings come from .env (see .env.example).
 set -euo pipefail
 cd "$(dirname "$0")"
+# Export the non-empty settings from .env, keeping anything already set in the shell.
+if [ -f .env ]; then
+  while IFS='=' read -r key value; do
+    value=${value%\"}; value=${value#\"}; value=${value%\'}; value=${value#\'}
+    if [[ $key =~ ^[A-Z_][A-Z0-9_]*$ && -n $value && -z ${!key:-} ]]; then export "$key=$value"; fi
+  done < .env
+fi
 profile=${1:?Usage: bash run_pipeline.sh <smoke|full|full-20k> [step] [train.py arguments]}
 step=${2:-all}
 shift $(($# < 2 ? $# : 2))
@@ -51,7 +59,7 @@ train() {
 export_bundle() {
   log export
   local repo=
-  if [ ${#push[@]} -gt 0 ]; then repo=supmine/gemma-4-e2b-it-en-zh-distilled-$profile; fi
+  if [ ${#push[@]} -gt 0 ]; then repo=${HF_NAMESPACE:-supmine}/gemma-4-e2b-it-en-zh-distilled-$profile; fi
   HF_REPO=$repo bash export_litertlm.sh "$run_dir/merged"
   bash run_litertlm.sh "$run_dir/litert/model.litertlm"
 }

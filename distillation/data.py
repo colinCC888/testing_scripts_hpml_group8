@@ -12,13 +12,29 @@ from pathlib import Path
 from huggingface_hub import hf_hub_download
 
 
+def _load_dotenv(path=Path(__file__).with_name(".env")):
+    """Load KEY=VALUE lines from the project's .env without overriding the shell's values.
+
+    W&B reads WANDB_API_KEY and huggingface_hub reads HF_TOKEN from the environment.
+    """
+    if not path.is_file():
+        return
+    for line in path.read_text().splitlines():
+        key, _, value = line.partition("=")
+        key, value = key.strip(), value.strip().strip("\"'")
+        if key and not key.startswith("#") and value:
+            os.environ.setdefault(key, value)
+
+
+_load_dotenv()
+
 LANGUAGES = {"en": "English", "zh": "Chinese"}
-# The group's Weights & Biases instance on CoreWeave Forge.
-WANDB_BASE_URL = "https://api.forge.coreweave.com"
-WANDB_ENTITY = "hpml-group-8"
-WANDB_PROJECT = "gemma4-e2b-distillation"
+# The group's Weights & Biases instance on CoreWeave Forge, unless .env says otherwise.
+WANDB_BASE_URL = os.environ.get("WANDB_BASE_URL", "https://api.forge.coreweave.com")
+WANDB_ENTITY = os.environ.get("WANDB_ENTITY", "hpml-group-8")
+WANDB_PROJECT = os.environ.get("WANDB_PROJECT", "gemma4-e2b-distillation")
 # Trained students are pushed to this Hugging Face account.
-HF_NAMESPACE = "supmine"
+HF_NAMESPACE = os.environ.get("HF_NAMESPACE", "supmine")
 # Hub commits pinned on 2026-12-03 so that reruns read the same weights and data.
 REVISIONS = {
     "google/gemma-4-12B-it": "43c9d014b231474fa7212dbb48a762566c2b255d",

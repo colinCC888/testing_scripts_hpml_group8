@@ -4,3 +4,4 @@ artifacts/
 wandb/
 __pycache__/
 logs/
+.env

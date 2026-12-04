@@ -5,6 +5,13 @@
 # Set HF_REPO=<namespace>/<repo> to also upload the bundle to that Hugging Face repo.
 set -euo pipefail
 cd "$(dirname "$0")"
+# Export the non-empty settings from .env, keeping anything already set in the shell.
+if [ -f .env ]; then
+  while IFS='=' read -r key value; do
+    value=${value%\"}; value=${value#\"}; value=${value%\'}; value=${value#\'}
+    if [[ $key =~ ^[A-Z_][A-Z0-9_]*$ && -n $value && -z ${!key:-} ]]; then export "$key=$value"; fi
+  done < .env
+fi
 merged=${1:-artifacts/en-zh/full/merged}
 output=${2:-$(dirname "$merged")/litert}
 
