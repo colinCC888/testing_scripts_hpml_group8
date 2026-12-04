@@ -11,7 +11,7 @@ if [ ! -x .venv-runtime/bin/litert-lm ]; then
   .venv-runtime/bin/python -m pip install 'litert-lm==0.20.0'
 fi
 
-# The same prompt format that teacher.py and eval.py use (data.translation_prompt).
+# The same prompt format that teacher.py and train.py use (data.translation_prompt).
 for prompt in \
   $'Translate from Chinese to English. Return only the English translation.\n\n火车要开了。' \
   $'Translate from English to Chinese. Return only the Chinese translation.\n\nThe library closes at six.'; do

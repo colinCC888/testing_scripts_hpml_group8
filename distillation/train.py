@@ -26,8 +26,8 @@ PROFILES = {
     "full": (5_000, 200, dict(max_steps=-1, warmup_steps=50, learning_rate=2e-4, eval_steps=250)),
     "full-20k": (20_000, 200, dict(max_steps=-1, warmup_steps=100, learning_rate=2e-4, eval_steps=250)),
 }
-LORA_RANK = 8
-LORA_ALPHA = 16
+LORA_RANK = 16
+LORA_ALPHA = 32
 MAX_SEQ_LENGTH = 2048
 SEED = 3407
 STUDENT = "unsloth/gemma-4-E2B-it"
@@ -107,7 +107,7 @@ def main():
         dataset = dataset.filter(lambda row: row["conversations"][0]["content"] not in seen)
         print(f"Continuing from {previous_dir}: training on {len(dataset)} unseen rows.")
     # Validate on dev2010 with human references in both directions. The IWSLT test sets are
-    # reserved for eval.py and never used for training or model selection.
+    # reserved for the final evaluation and never used for training or model selection.
     validation = Dataset.from_list([
         {
             "conversations": [

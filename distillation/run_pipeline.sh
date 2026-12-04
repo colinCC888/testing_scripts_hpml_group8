@@ -2,12 +2,11 @@
 # Run the distillation pipeline on one CUDA GPU host.
 # Usage: bash run_pipeline.sh <profile> [step] [extra train.py arguments]
 #   profile  smoke | full | full-20k
-#   step     setup | teacher | train | eval | export | all (default)
+#   step     setup | teacher | train | export | all (default)
 # Examples:
 #   bash run_pipeline.sh smoke
 #   bash run_pipeline.sh full train --resume
 #   bash run_pipeline.sh full-20k train --continue-from artifacts/en-zh/full
-#   EVAL_ROLES="student-reference student-distilled" bash run_pipeline.sh full-20k eval
 # The full profiles push models to Hugging Face. Set NO_PUSH=1 to skip the uploads.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -26,7 +25,7 @@ setup() {
   command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
   if [ ! -x .venv-teacher/bin/python ]; then
     uv venv --python 3.12 .venv-teacher
-    uv pip install --python .venv-teacher/bin/python 'vllm==0.34.0' 'sacrebleu==2.6.0' 'wandb==0.31.3'
+    uv pip install --python .venv-teacher/bin/python 'vllm==0.34.0' 'wandb==0.31.3'
   fi
   if [ ! -x .venv-student/bin/python ]; then
     uv venv --python 3.12 .venv-student
@@ -49,25 +48,6 @@ train() {
   done
 }
 
-evaluate() {
-  local limit=()
-  if [ "$profile" = smoke ]; then limit=(--limit 50); fi
-  for role in ${EVAL_ROLES:-teacher student-base student-reference student-distilled}; do
-    case $role in
-      teacher) model=google/gemma-4-12B-it ;;
-      student-base) model=unsloth/gemma-4-E2B-it ;;
-      student-reference) model=$run_dir/reference/merged ;;
-      student-distilled) model=$run_dir/merged ;;
-      *) echo "Unknown role $role"; exit 2 ;;
-    esac
-    log "eval $role"
-    .venv-teacher/bin/python eval.py --role "$role" --model "$model" --name "$profile-$role" \
-      --group "$profile" "${limit[@]}"
-  done
-  log compare
-  .venv-teacher/bin/python compare.py --group "$profile" || echo "compare.py needs an online W&B login; skipped."
-}
-
 export_bundle() {
   log export
   local repo=
@@ -80,9 +60,8 @@ case $step in
   setup) setup ;;
   teacher) teacher ;;
   train) train "$@" ;;
-  eval) evaluate ;;
   export) export_bundle ;;
-  all) setup; teacher; train "$@"; evaluate; export_bundle ;;
+  all) setup; teacher; train "$@"; export_bundle ;;
   *) echo "Unknown step $step"; exit 2 ;;
 esac
 log done

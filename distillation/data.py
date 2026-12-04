@@ -13,8 +13,6 @@ from huggingface_hub import hf_hub_download
 
 
 LANGUAGES = {"en": "English", "zh": "Chinese"}
-# The models eval.py scores and compare.py lines up, in display order.
-ROLES = ("teacher", "student-base", "student-reference", "student-distilled")
 # The group's Weights & Biases instance on CoreWeave Forge.
 WANDB_BASE_URL = "https://api.forge.coreweave.com"
 WANDB_ENTITY = "hpml-group-8"
