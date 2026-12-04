@@ -16,11 +16,18 @@ merged=${1:-artifacts/en-zh/full/merged}
 output=${2:-$(dirname "$merged")/litert}
 
 if [ ! -x .venv-export/bin/litert-torch ]; then
-  python3.11 -m venv .venv-export
   # litert-torch 0.10.0 imports TensorFlow without declaring it, and litert-lm-builder
   # 0.19.0 and later drop the TfLiteModelType attribute that it uses.
-  .venv-export/bin/python -m pip install 'litert-torch==0.10.0' 'litert-lm-builder==0.18.1' \
-    'transformers==5.19.0' 'tensorflow-cpu==2.22.0' timm
+  packages=('litert-torch==0.10.0' 'litert-lm-builder==0.18.1' 'transformers==5.19.0' 'tensorflow-cpu==2.22.0' timm)
+  rm -rf .venv-export  # Discard a half-created environment.
+  if command -v uv >/dev/null; then
+    # uv fetches Python 3.11 itself when the host does not have it.
+    UV_PYTHON_PREFERENCE=only-managed uv venv --python 3.11 .venv-export
+    uv pip install --python .venv-export/bin/python "${packages[@]}"
+  else
+    python3.11 -m venv .venv-export
+    .venv-export/bin/python -m pip install "${packages[@]}"
+  fi
 fi
 
 .venv-export/bin/litert-torch export_hf \

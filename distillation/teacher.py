@@ -18,6 +18,7 @@ from data import (
     load_news_commentary,
     load_wmt24pp,
     translation_prompt,
+    validation_samples,
     write_run_info,
 )
 
@@ -82,6 +83,14 @@ def main():
         chat_template_kwargs={"enable_thinking": False},
     )
     generate_s = time.perf_counter() - generate_start
+    # The teacher's translations of the dev2010 prompts let train.py select the distilled
+    # student's checkpoint by how closely it follows the teacher, which is what it trains on.
+    validation = validation_samples(args.profile)
+    validation_results = teacher.chat(
+        [conversation for conversation, _ in validation],
+        SamplingParams(temperature=0, max_tokens=512),
+        chat_template_kwargs={"enable_thinking": False},
+    )
 
     # Drop rows whose reply is blank or hit the token cap, from both files, rather than
     # discarding the whole generation.
@@ -101,6 +110,14 @@ def main():
     output_dir.mkdir(parents=True, exist_ok=True)
     write_conversations(output_dir / "teacher.jsonl", [(c, t) for c, _, t in kept])
     write_conversations(output_dir / "reference.jsonl", [(c, r) for c, r, _ in kept])
+    write_conversations(
+        output_dir / "validation_teacher.jsonl",
+        [
+            (conversation, result.outputs[0].text.strip())
+            for (conversation, _), result in zip(validation, validation_results, strict=True)
+            if result.outputs[0].finish_reason == "stop" and result.outputs[0].text.strip()
+        ],
+    )
 
     # The teacher's generation cost is part of what distillation costs.
     prompt_tokens = sum(len(result.prompt_token_ids) for result in results)

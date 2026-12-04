@@ -29,6 +29,8 @@ def _load_dotenv(path=Path(__file__).with_name(".env")):
 _load_dotenv()
 
 LANGUAGES = {"en": "English", "zh": "Chinese"}
+# IWSLT dev2010 pairs used for validation per profile, each in both directions.
+VALIDATION_PAIRS = {"smoke": 10, "full": 200, "full-20k": 200}
 # The group's Weights & Biases instance on CoreWeave Forge, unless .env says otherwise.
 WANDB_BASE_URL = os.environ.get("WANDB_BASE_URL", "https://api.forge.coreweave.com")
 WANDB_ENTITY = os.environ.get("WANDB_ENTITY", "hpml-group-8")
@@ -71,6 +73,16 @@ def write_run_info(path, run, **extra):
     """Record which W&B run produced the files next to `path`."""
     info = {"wandb_run_id": run.id, "wandb_url": run.url, **extra}
     Path(path).write_text(json.dumps(info, indent=2) + "\n")
+
+
+def validation_samples(profile):
+    """Return (conversation, human reference) for the profile's dev2010 validation prompts."""
+    return [
+        ([{"role": "user", "content": translation_prompt(pair[source_code], source_code, target_code)}],
+         pair[target_code])
+        for pair in load_iwslt("validation")[: VALIDATION_PAIRS[profile]]
+        for source_code, target_code in (("zh", "en"), ("en", "zh"))
+    ]
 
 
 def translation_prompt(source, source_code, target_code):

@@ -7,8 +7,14 @@ cd "$(dirname "$0")"
 model=${1:?Usage: bash run_litertlm.sh path/to/model.litertlm}
 
 if [ ! -x .venv-runtime/bin/litert-lm ]; then
-  python3 -m venv .venv-runtime
-  .venv-runtime/bin/python -m pip install 'litert-lm==0.20.0'
+  rm -rf .venv-runtime  # Discard a half-created environment.
+  if command -v uv >/dev/null; then
+    UV_PYTHON_PREFERENCE=only-managed uv venv --python 3.12 .venv-runtime
+    uv pip install --python .venv-runtime/bin/python 'litert-lm==0.20.0'
+  else
+    python3 -m venv .venv-runtime
+    .venv-runtime/bin/python -m pip install 'litert-lm==0.20.0'
+  fi
 fi
 
 # The same prompt format that teacher.py and train.py use (data.translation_prompt).

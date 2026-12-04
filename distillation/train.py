@@ -14,17 +14,16 @@ from data import (
     REVISIONS,
     add_wandb_arguments,
     configure_wandb,
-    load_iwslt,
-    translation_prompt,
+    validation_samples,
     write_run_info,
 )
 
 
-# (teacher rows, IWSLT dev2010 pairs for validation, trainer arguments)
+# (teacher rows, trainer arguments)
 PROFILES = {
-    "smoke": (20, 10, dict(max_steps=5, warmup_steps=1, learning_rate=2e-4, eval_steps=5)),
-    "full": (5_000, 200, dict(max_steps=-1, warmup_steps=50, learning_rate=2e-4, eval_steps=250)),
-    "full-20k": (20_000, 200, dict(max_steps=-1, warmup_steps=100, learning_rate=2e-4, eval_steps=250)),
+    "smoke": (20, dict(max_steps=5, warmup_steps=1, learning_rate=2e-4, eval_steps=5)),
+    "full": (5_000, dict(max_steps=-1, warmup_steps=50, learning_rate=2e-4, eval_steps=250)),
+    "full-20k": (20_000, dict(max_steps=-1, warmup_steps=100, learning_rate=2e-4, eval_steps=250)),
 }
 LORA_RANK = 16
 LORA_ALPHA = 32
@@ -68,7 +67,7 @@ def main():
     configure_wandb(args)
     start = time.perf_counter()
     run_dir = args.run_dir or Path("artifacts") / "en-zh" / args.profile
-    sample_count, validation_pairs, training_args = PROFILES[args.profile]
+    sample_count, training_args = PROFILES[args.profile]
     data_path = run_dir / f"{args.targets}.jsonl"
     if not data_path.is_file():
         parser.error(f"Missing training data: {data_path}")
@@ -106,18 +105,23 @@ def main():
             seen = {json.loads(row)["conversations"][0]["content"] for row in rows}
         dataset = dataset.filter(lambda row: row["conversations"][0]["content"] not in seen)
         print(f"Continuing from {previous_dir}: training on {len(dataset)} unseen rows.")
-    # Validate on dev2010 with human references in both directions. The IWSLT test sets are
-    # reserved for the final evaluation and never used for training or model selection.
-    validation = Dataset.from_list([
-        {
-            "conversations": [
-                {"role": "user", "content": translation_prompt(pair[source_code], source_code, target_code)},
-                {"role": "assistant", "content": pair[target_code]},
-            ]
-        }
-        for pair in load_iwslt("validation")[:validation_pairs]
-        for source_code, target_code in (("zh", "en"), ("en", "zh"))
-    ])
+    # Validate on dev2010 in both directions against the human references and, when teacher.py
+    # wrote them, the teacher's translations. Each student keeps the checkpoint that best matches
+    # its own training targets: a distilled student's loss against human references rises as it
+    # learns the teacher's style, so selecting on it would keep an early checkpoint. The IWSLT
+    # test sets are reserved for the final evaluation and never used here.
+    validation = {
+        "reference": Dataset.from_list([
+            {"conversations": conversation + [{"role": "assistant", "content": reference}]}
+            for conversation, reference in validation_samples(args.profile)
+        ])
+    }
+    teacher_validation_path = run_dir / "validation_teacher.jsonl"
+    if teacher_validation_path.is_file():
+        validation["teacher"] = load_dataset("json", data_files=str(teacher_validation_path), split="train")
+    elif args.targets == "teacher":
+        parser.error(f"Missing {teacher_validation_path}; rerun teacher.py for this profile.")
+    selection_metric = f"eval_{args.targets}_loss"
 
     load_start = time.perf_counter()
     model, tokenizer = FastModel.from_pretrained(
@@ -160,7 +164,7 @@ def main():
         return {"text": texts}
 
     dataset = dataset.map(format_conversations, batched=True)
-    validation = validation.map(format_conversations, batched=True)
+    validation = {name: data.map(format_conversations, batched=True) for name, data in validation.items()}
     trainer = SFTTrainer(
         model=model,
         processing_class=tokenizer,
@@ -183,7 +187,8 @@ def main():
             save_steps=training_args["eval_steps"],
             save_total_limit=2,
             load_best_model_at_end=True,
-            metric_for_best_model="eval_loss",
+            metric_for_best_model=selection_metric,
+            greater_is_better=False,
             seed=SEED,
             report_to="wandb",
             run_name=f"train-{args.profile}-{args.targets}",
@@ -246,6 +251,7 @@ def main():
         "student_revision": REVISIONS[STUDENT],
         "lora_rank": LORA_RANK,
         "lora_alpha": LORA_ALPHA,
+        "selection_metric": selection_metric,
     }))
     train_runtime = trainer.train(resume_from_checkpoint=args.resume or None).metrics["train_runtime"]
 
@@ -266,7 +272,7 @@ def main():
         "params/trainable": trainable,
         "params/trainable_percent": 100 * trainable / total,
         "data/train_examples": len(trainer.train_dataset),
-        "data/validation_examples": len(trainer.eval_dataset),
+        "data/validation_examples": len(validation["reference"]),
         "data/train_tokens": tokens["train"],
         "data/train_target_tokens": sum(sum(label != -100 for label in row) for row in labels),
         "time/model_load_s": model_load_s,

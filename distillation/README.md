@@ -65,7 +65,7 @@ The command reads `artifacts/en-zh/smoke/teacher.jsonl`. Add `--targets referenc
 
 ### Expected smoke outputs
 
-Check the training log for five optimizer steps and one validation pass. `train.py` loads `unsloth/gemma-4-E2B-it` in bfloat16 and uses Unsloth’s `gemma-4` chat template with assistant-only masking. The microbatch size is 1, gradient accumulation is 4, the LoRA rank is 16 and alpha is 32, the learning rate is `2e-4`, the seed is 3407, and the training token limit is 2,048. Validation uses IWSLT dev2010, and the checkpoint with the lowest validation loss is kept. The script saves the LoRA adapter in `adapter/` and calls Unsloth’s `save_pretrained_merged` to write a dense 16-bit checkpoint in `merged/`.
+Check the training log for five optimizer steps and one validation pass. `train.py` loads `unsloth/gemma-4-E2B-it` in bfloat16 and uses Unsloth’s `gemma-4` chat template with assistant-only masking. The microbatch size is 1, gradient accumulation is 4, the LoRA rank is 16 and alpha is 32, the learning rate is `2e-4`, the seed is 3407, and the training token limit is 2,048. Validation uses IWSLT dev2010 against both the human references and the teacher’s translations, which `teacher.py` writes to `validation_teacher.jsonl`. Each student keeps the checkpoint with the lowest loss against its own training targets: the teacher’s for the distilled student, the human references for the control. The script saves the LoRA adapter in `adapter/` and calls Unsloth’s `save_pretrained_merged` to write a dense 16-bit checkpoint in `merged/`.
 
 W&B records loss, learning rate, validation loss, step time, tokens per second, and GPU memory at every step, plus parameter counts, time per phase, and GPU-hours for each training run and teacher run.
 

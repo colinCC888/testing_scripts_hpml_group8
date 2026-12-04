@@ -21,7 +21,9 @@ fi
 profile=${1:?Usage: bash run_pipeline.sh <smoke|full|full-20k> [step] [train.py arguments]}
 step=${2:-all}
 shift $(($# < 2 ? $# : 2))
-export UV_NO_CACHE=1 PATH="$HOME/.local/bin:$PATH"
+# uv's own Python builds ship the C headers that Triton compiles against. System Pythons
+# on some images, such as Google's Deep Learning VM, lack Python.h.
+export UV_NO_CACHE=1 UV_PYTHON_PREFERENCE=only-managed PATH="$HOME/.local/bin:$PATH"
 run_dir=artifacts/en-zh/$profile
 push=()
 if [ "$profile" != smoke ] && [ -z "${NO_PUSH:-}" ]; then push=(--push-to-hub); fi
