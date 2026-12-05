@@ -82,6 +82,12 @@ bash run_litertlm.sh artifacts/en-zh/smoke/litert/model.litertlm
 
 LiteRT Torch’s Gemma 4 exporter requires an external embedder. The CLI reads the dense Safetensors checkpoint and applies its default INT8 weight quantization during export. `litert-torch` 0.10.0 also needs `tensorflow-cpu` and `litert-lm-builder==0.18.1`, which the script installs. [Google export guide](https://developers.google.com/edge/litert/conversion/pytorch/genai) · [LiteRT-LM CLI usage](https://developers.google.com/edge/litert-lm/cli/usage)
 
+To build the team's quantized variants instead of the default INT8 bundle, run `quantization/export_variants.sh`. It exports one float bundle with a 1,024-token cache and 128/256/512 prefills, quantizes it with `quantization/quantize_variants.py` (LiteRT Quantizer, in its own `.venv-quant`), checks that each variant translates on the CPU, and with `HF_REPO` set uploads them to `litert/ctx1024/`.
+
+```bash
+HF_REPO=supmine/gemma-4-e2b-it-en-zh-distilled-full bash quantization/export_variants.sh artifacts/en-zh/full/merged
+```
+
 Expect intelligible translations in the requested languages, such as `The train is about to leave.` and `图书馆六点关门。` Stop before the full run if the model fails to load or either prompt returns blank text, padding tokens, or output in the wrong language.
 
 ## 4. Train and export the full model
