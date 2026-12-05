@@ -4,7 +4,9 @@ import gzip
 import html
 import json
 import os
+import platform
 import re
+import subprocess
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -83,6 +85,48 @@ def validation_samples(profile):
         for pair in load_iwslt("validation")[: VALIDATION_PAIRS[profile]]
         for source_code, target_code in (("zh", "en"), ("en", "zh"))
     ]
+
+
+def hardware_info():
+    """Describe the host for a run's W&B config: CPU, RAM, GPU, driver, and library versions."""
+    import torch
+
+    cpu = platform.processor()
+    if os.path.exists("/proc/cpuinfo"):
+        with open("/proc/cpuinfo") as lines:
+            cpu = next((line.split(":", 1)[1].strip() for line in lines if line.startswith("model name")), cpu)
+    try:
+        driver = subprocess.run(
+            ["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"],
+            capture_output=True, text=True, timeout=10,
+        ).stdout.split("\n")[0].strip()
+    except (OSError, subprocess.SubprocessError):
+        driver = ""
+    return {
+        "cpu": cpu,
+        "cpu_threads": os.cpu_count(),
+        "ram_gb": round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9, 1),
+        "gpu": torch.cuda.get_device_name(),
+        "gpu_count": torch.cuda.device_count(),
+        "gpu_memory_gb": round(torch.cuda.get_device_properties(0).total_memory / 1e9, 1),
+        "gpu_driver": driver,
+        "cuda": torch.version.cuda,
+        "torch": torch.__version__,
+        "machine_type": _gcp_metadata("instance/machine-type").rsplit("/", 1)[-1],
+        "spot_or_preemptible": _gcp_metadata("instance/scheduling/preemptible"),
+    }
+
+
+def _gcp_metadata(path):
+    """Read a Google Compute Engine metadata value; empty off GCP."""
+    request = urllib.request.Request(
+        f"http://metadata.google.internal/computeMetadata/v1/{path}", headers={"Metadata-Flavor": "Google"}
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=1) as response:
+            return response.read().decode()
+    except OSError:
+        return ""
 
 
 def translation_prompt(source, source_code, target_code):

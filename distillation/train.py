@@ -14,6 +14,7 @@ from data import (
     REVISIONS,
     add_wandb_arguments,
     configure_wandb,
+    hardware_info,
     validation_samples,
     write_run_info,
 )
@@ -252,8 +253,10 @@ def main():
         "lora_rank": LORA_RANK,
         "lora_alpha": LORA_ALPHA,
         "selection_metric": selection_metric,
+        "hardware": hardware_info(),
     }))
-    train_runtime = trainer.train(resume_from_checkpoint=args.resume or None).metrics["train_runtime"]
+    train_metrics = trainer.train(resume_from_checkpoint=args.resume or None).metrics
+    train_runtime = train_metrics["train_runtime"]
 
     save_start = time.perf_counter()
     adapter_dir = str(output_dir / "adapter")
@@ -267,7 +270,7 @@ def main():
     trainable = sum(parameter.numel() for parameter in parameters if parameter.requires_grad)
     total = sum(parameter.numel() for parameter in parameters)
     labels = trainer.train_dataset["labels"] if "labels" in trainer.train_dataset.column_names else []
-    wandb.run.summary.update({
+    final = {
         "params/total": total,
         "params/trainable": trainable,
         "params/trainable_percent": 100 * trainable / total,
@@ -284,6 +287,16 @@ def main():
         "perf/gpu_hours": total_s / 3600 * torch.cuda.device_count(),
         "gpu/name": torch.cuda.get_device_name(),
         "gpu/count": torch.cuda.device_count(),
+        # The checkpoint load_best_model_at_end restored, which is the one merged and pushed.
+        "select/best_step": int(trainer.state.best_model_checkpoint.rsplit("-", 1)[1]),
+        "select/best_metric": trainer.state.best_metric,
+    }
+    wandb.run.summary.update(final)
+    # The Trainer and summary.update keep these end-of-run values in the summary only, which
+    # W&B line charts cannot plot. Log the numeric ones once more at the final step.
+    wandb.log({
+        **{key: value for key, value in {**final, **train_metrics}.items() if isinstance(value, (int, float))},
+        "train/global_step": trainer.state.global_step,
     })
 
     if hub_repo:

@@ -6,7 +6,6 @@ import random
 import time
 from pathlib import Path
 
-import torch
 import wandb
 from vllm import LLM, SamplingParams
 
@@ -14,6 +13,7 @@ from data import (
     REVISIONS,
     add_wandb_arguments,
     configure_wandb,
+    hardware_info,
     load_iwslt,
     load_news_commentary,
     load_wmt24pp,
@@ -131,10 +131,11 @@ def main():
             "revision": REVISIONS[TEACHER],
             "profile": args.profile,
             "tensor_parallel_size": args.tensor_parallel_size,
-            "gpu": torch.cuda.get_device_name(),
+            "hardware": hardware_info(),
         },
     )
-    run.summary.update({
+    # run.log (not only the summary) so the values also appear in W&B charts.
+    run.log({
         "data/examples": len(kept),
         "data/dropped": dropped,
         "tokens/prompt_total": prompt_tokens,
