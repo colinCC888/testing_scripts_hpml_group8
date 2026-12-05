@@ -108,7 +108,7 @@ Expect about 5,000 lines. Start a fresh student process with the full profile, t
 .venv-student/bin/python train.py --profile full --targets reference --push-to-hub
 ```
 
-In Colab, put the full JSONL under `artifacts/en-zh/full/teacher.jsonl` in the Drive project and rerun the launch cell with `profile = "full"`. The full profile loads a fresh E2B base and trains for one epoch at a learning rate of `2e-4`, validating every 250 steps. `--push-to-hub` uploads the merged model and adapter to a private repo such as `supmine/gemma-4-e2b-it-en-zh-distilled-full`. If a run stops, rerun it with `--resume`. To scale to 20,000 rows, generate `--profile full-20k` and train it with `--continue-from artifacts/en-zh/full`. Copy `artifacts/en-zh/full/merged/` to the export machine if needed, and repeat step 3 with `artifacts/en-zh/full`.
+In Colab, put the full JSONL under `artifacts/en-zh/full/teacher.jsonl` in the Drive project and rerun the launch cell with `profile = "full"`. The full profile loads a fresh E2B base and trains for one epoch at a learning rate of `2e-4`, validating every 250 steps. `--push-to-hub` uploads the merged model and adapter to a public repo such as `supmine/gemma-4-e2b-it-en-zh-distilled-full`. If a run stops, rerun it with `--resume`. To scale to 20,000 rows, generate `--profile full-20k` and train it with `--continue-from artifacts/en-zh/full`. Copy `artifacts/en-zh/full/merged/` to the export machine if needed, and repeat step 3 with `artifacts/en-zh/full`.
 
 | Path under `artifacts/en-zh/<profile>/` | Contents |
 | --- | --- |

@@ -47,6 +47,6 @@ if [ -n "${QUANTIZATION_RECIPE:-}" ]; then options+=(--quantization_recipe="$QUA
 ls -la "$output"
 sha256sum "$output"/*.litertlm
 if [ -n "${HF_REPO:-}" ]; then
-  # --private applies only if the repo does not exist yet; train.py creates it private.
-  .venv-export/bin/hf upload --private "$HF_REPO" "$output/model.litertlm" litert/model.litertlm
+  # Creates the repo (public) if train.py has not.
+  .venv-export/bin/hf upload "$HF_REPO" "$output/model.litertlm" litert/model.litertlm
 fi

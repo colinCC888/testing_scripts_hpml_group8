@@ -61,7 +61,7 @@ def main():
     parser.add_argument(
         "--push-to-hub",
         action="store_true",
-        help=f"Upload the merged model and adapter to a private {HF_NAMESPACE}/ repo.",
+        help=f"Upload the merged model and adapter to a public {HF_NAMESPACE}/ repo.",
     )
     add_wandb_arguments(parser)
     args = parser.parse_args()
@@ -301,7 +301,7 @@ def main():
 
     if hub_repo:
         api = HfApi()
-        api.create_repo(hub_repo, private=True, exist_ok=True)
+        api.create_repo(hub_repo, exist_ok=True)
         api.upload_folder(repo_id=hub_repo, folder_path=output_dir / "merged")
         api.upload_folder(repo_id=hub_repo, folder_path=output_dir / "adapter", path_in_repo="adapter")
         wandb.run.summary["hub/repo"] = hub_repo
