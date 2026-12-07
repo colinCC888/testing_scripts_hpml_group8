@@ -1,0 +1,51 @@
+{
+  "hardware": {
+    "cpu_model": "Broadcom BCM2712 (Arm Cortex-A76)",
+    "gpu_model": "VideoCore VII"
+  },
+  "models": {
+    "cpu-baseline": {
+      "id": "gemma-4-E2B-it.litertlm",
+      "dtype_quantization": "Mixed INT2/INT4/INT8 weights",
+      "path": "/home/team8/.litert-lm/models/gemma-4-E2B-it.litertlm/model.litertlm",
+      "verify_loaded_file": true,
+      "backend": "cpu",
+      "cpu_threads": 4,
+      "max_num_tokens": 4096,
+      "max_output_tokens": 256,
+      "engine": {
+        "command": [
+          "/home/team8/hpml-gemma/.venv/bin/python",
+          "-u",
+          "/home/team8/hpml-team-cpu/pi-20261130-ynn-r2/compare-n20/serve_backend.py",
+          "off",
+          "serve",
+          "--host", "127.0.0.1",
+          "--port", "60267",
+          "--verbose"
+        ],
+        "speculative_decoding": false
+      }
+    }
+  },
+  "server_url": "http://127.0.0.1:60267",
+  "data": {
+    "directory": "/home/team8/hpml-team-cpu/pi-20261128a/inputs",
+    "prepare_if_missing": false,
+    "datasets": ["iwslt2017", "wmt24pp"],
+    "limit_per_dataset": 20
+  },
+  "repetitions": 1,
+  "batch_size": 1,
+  "warmup_requests": 1,
+  "request_timeout_seconds": 300,
+  "allow_truncation": false,
+  "telemetry_interval_seconds": 1,
+  "profiling": {"mode": "local"},
+  "wandb": {
+    "mode": "disabled",
+    "include_temperature": true,
+    "include_cpu_utilization": true
+  },
+  "server_config": "/home/team8/hpml-team-cpu/pi-20261130-ynn-r2/compare-n20/results/arms/02-off/server-base.json"
+}
