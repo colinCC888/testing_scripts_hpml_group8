@@ -4,4 +4,4 @@
 litert-lm
 wandb>=0.17,<1
 
-# Linux perf, tracebox, and trace_processor_shell are external system tools.
+# GPU tracing also needs Perfetto's tracebox and trace_processor_shell (external binaries).
