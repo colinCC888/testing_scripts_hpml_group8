@@ -1,9 +1,6 @@
-# Minimal orchestration/scoring install without the native CLI or W&B.
-# For the complete default installation, use the repository's requirements.txt.
+# Orchestration and scoring dependencies. The root requirements.txt adds litert-lm and W&B.
 sacrebleu>=2.4,<3
 psutil>=5.9,<8
 huggingface_hub>=0.25,<2
 pyarrow>=16,<24
 matplotlib>=3.6,<4
-# Optional publishing: python -m pip install 'wandb>=0.17,<1'
-# Optional NVIDIA GPU telemetry (profiling.gpu_vendor "nvidia"): python -m pip install 'nvidia-ml-py>=12'
