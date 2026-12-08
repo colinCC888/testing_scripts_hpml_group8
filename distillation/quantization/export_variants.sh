@@ -25,9 +25,12 @@ if [ ${#variants[@]} -eq 0 ]; then variants=(g_mixed48 dyn_w8 g_mixed48_b32 g_mi
 float_dir=$(dirname "$merged")/litert-float-ctx$CACHE_LENGTH
 
 # 1. Float bundle with the requested context. HF_REPO is cleared so it is not uploaded.
-if [ ! -s "$float_dir/model.litertlm" ]; then
+# The .done marker is written only after a full export, so a run cut off midway (full disk,
+# preemption) exports again instead of quantizing a truncated file.
+if [ ! -f "$float_dir/.done" ]; then
   rm -rf "$float_dir"
   QUANTIZATION_RECIPE=none HF_REPO= bash export_litertlm.sh "$merged" "$float_dir"
+  touch "$float_dir/.done"
 fi
 
 # 2. Quantize. litert-quantizer needs ai-edge-litert 2.4.1, which conflicts with
