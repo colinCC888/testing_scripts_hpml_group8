@@ -66,7 +66,7 @@ def main():
     parser.add_argument(
         "--hub-suffix",
         default="",
-        help="Appended to the Hugging Face repo name, such as -v3 for a retrained version.",
+        help="Appended to the Hugging Face repo name. Write it with =, such as --hub-suffix=-v3.",
     )
     add_wandb_arguments(parser)
     args = parser.parse_args()
