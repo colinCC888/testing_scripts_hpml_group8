@@ -31,6 +31,8 @@ def _load_dotenv(path=Path(__file__).with_name(".env")):
 _load_dotenv()
 
 LANGUAGES = {"en": "English", "zh": "Chinese"}
+# Target names in the prompt; the team's evaluation pipeline asks for Simplified Chinese.
+TARGET_LANGUAGES = {"en": "English", "zh": "Simplified Chinese"}
 # IWSLT dev2010 pairs used for validation per profile, each in both directions.
 VALIDATION_PAIRS = {"smoke": 10, "full": 200, "full-20k": 200}
 # The group's Weights & Biases instance on CoreWeave Forge, unless .env says otherwise.
@@ -130,10 +132,12 @@ def _gcp_metadata(path):
 
 
 def translation_prompt(source, source_code, target_code):
-    source_language, target_language = LANGUAGES[source_code], LANGUAGES[target_code]
+    # Matches make_prompt in the team's evaluation pipeline, character for character.
+    source_language, target_language = LANGUAGES[source_code], TARGET_LANGUAGES[target_code]
     return (
-        f"Translate from {source_language} to {target_language}. "
-        f"Return only the {target_language} translation.\n\n{source}"
+        f"Translate the following {source_language} text into {target_language}. "
+        "Output only the translation, without explanation or quotation marks.\n\n"
+        f"Text:\n{source}"
     )
 
 

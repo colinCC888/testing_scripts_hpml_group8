@@ -19,8 +19,8 @@ fi
 
 # The same prompt format that teacher.py and train.py use (data.translation_prompt).
 for prompt in \
-  $'Translate from Chinese to English. Return only the English translation.\n\n火车要开了。' \
-  $'Translate from English to Chinese. Return only the Chinese translation.\n\nThe library closes at six.'; do
+  $'Translate the following Chinese text into English. Output only the translation, without explanation or quotation marks.\n\nText:\n火车要开了。' \
+  $'Translate the following English text into Simplified Chinese. Output only the translation, without explanation or quotation marks.\n\nText:\nThe library closes at six.'; do
   echo "=== $(head -n 1 <<< "$prompt")"
   .venv-runtime/bin/litert-lm run "$model" --backend=cpu --prompt="$prompt"
 done

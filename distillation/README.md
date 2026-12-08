@@ -38,7 +38,7 @@ Expect 20 lines in `teacher.jsonl` and in `reference.jsonl`. To run on two GPUs,
 If you generated teacher translations with another tool, place the compatible `teacher.jsonl` in the profile directory and start at step 2. Keep 20 or 5,000 rows as appropriate, balanced across both directions. Each line uses this structure.
 
 ```json
-{"conversations":[{"role":"user","content":"Translate from Chinese to English. Return only the English translation.\n\n火车要开了。"},{"role":"assistant","content":"The train is about to leave."}]}
+{"conversations":[{"role":"user","content":"Translate the following Chinese text into English. Output only the translation, without explanation or quotation marks.\n\nText:\n火车要开了。"},{"role":"assistant","content":"The train is about to leave."}]}
 ```
 
 ## 2. Train and merge the smoke student
