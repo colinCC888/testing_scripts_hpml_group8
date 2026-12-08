@@ -2,10 +2,21 @@
 
 This check ran before QAT, to decide which layers QAT should train. The QAT rows below were added after QAT finished.
 
-**Hardware:** one Google Cloud spot VM, `a2-highgpu-1g`.
-- GPU: 1 × NVIDIA A100 40 GB, used by vLLM for the bf16 and fake-quantized rows.
-- CPU: 12 vCPUs, Intel Xeon Cascade Lake (the A2 platform). litert-lm used all 12 threads for the `.litertlm` rows.
-- RAM: 85 GB.
+**Hardware and software** (recorded on the VM on 2026-12-08). The machine is one Google Cloud spot VM, `a2-highgpu-1g`.
+- GPU: 1 × NVIDIA A100-SXM4-40GB (40,960 MiB). Driver 580.178.04, which supports up to CUDA 13.0. The CUDA 12.9 toolkit is installed. vLLM used the GPU for the bf16 and fake-quantized rows.
+- CPU: Intel Xeon @ 2.20 GHz, 6 cores × 2 threads = 12 vCPUs, 38.5 MiB L3 (Cascade Lake, the A2 platform). litert-lm used all 12 threads for the `.litertlm` rows.
+- RAM: 85 GB (`free -g` shows 83 GiB), no swap.
+- OS: Ubuntu 24.04.5 LTS, kernel `7.0.0-1018-gcp`, x86-64.
+
+Each tool has its own virtual environment. All are Python from `uv`.
+
+| Environment | Used for | Python | Key packages |
+|---|---|---|---|
+| `.venv-teacher` | bf16 and fake-quantized translations | 3.12.16 | vllm 0.34.0, torch 2.14.0, transformers 5.22.2 |
+| `.venv-student` | `qat/fakequant.py`, `dev_prompts.py` (and QAT training) | 3.12.16 | torch 2.10.0+cu128, transformers 5.17.0, bitsandbytes 0.50.2, unsloth 2026.11.13 |
+| `.venv-export` | `.litertlm` export, Hugging Face downloads | 3.11.18 | litert-torch 0.10.0, litert-lm-builder 0.18.1, torch 2.14.1, transformers 5.19.0 |
+| `.venv-quant` | quantized variants | 3.11.18 | litert-quantizer 0.12.0, ai-edge-litert 2.4.1 |
+| `.venv-runtime` | `.litertlm` translations, `score.py` | 3.12.16 | litert-lm 0.20.0, sacrebleu 2.6.0 |
 
 The CPU times below are from this x86 VM and do not predict speed on the Raspberry Pi.
 
@@ -54,3 +65,13 @@ All variants are ctx1024 unless noted. The QAT model simulated with vLLM scored 
 | v3 reference student (human targets) | 42.68 | 13.94 | 28.31 |
 | v3 distilled student | 41.38 | 14.41 | 27.89 |
 | Base Gemma 4 E2B IT | 41.37 | 14.03 | 27.70 |
+
+## QAT model files
+
+`supmine/gemma-4-e2b-it-en-zh-distilled-full-20k-v3-qat` (public) holds the QAT g_mixed48 model at three context lengths. Each passed the CPU translation check.
+
+| File | KV cache | Prefill lengths | Size |
+|---|---|---|---|
+| `litert/ctx1024/gemma4_e2b_g_mixed48.litertlm` | 1024 | 128, 256, 512 | 2.60 GB |
+| `litert/ctx4096/gemma4_e2b_g_mixed48.litertlm` | 4096 | 128, 256, 512 | 2.60 GB |
+| `litert/ctx32000/gemma4_e2b_g_mixed48.litertlm` | 32000 | 128, 1024 | 2.59 GB |
