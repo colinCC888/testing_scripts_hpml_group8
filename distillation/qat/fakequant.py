@@ -3,7 +3,7 @@ does it (symmetric min-max, one scale per output channel or row; int8 uses [-127
 vLLM on the GPU shows the quality of a quantized .litertlm without exporting it.
 
 Usage: fakequant.py <merged_dir> <out_dir> [--fc 4] [--ple-fc 8] [--emb 4] [--ple-emb 4]
-Bits 0 leaves that group in bf16. Defaults reproduce the g_mixed48 recipe.
+Bits 0 leaves that group in bf16. Built for the g_mixed48 recipe only (see group()).
 """
 import argparse, re, shutil
 from pathlib import Path
@@ -28,6 +28,11 @@ def fake_quant(w, bits):
 
 
 def group(name):
+    """Which g_mixed48 recipe group a checkpoint tensor belongs to, or None if LiteRT keeps it float.
+
+    This file targets the g_mixed48 recipe only. The groups were worked out by hand from the
+    Gemma 4 E2B model structure, so another recipe needs this function changed.
+    """
     if not name.startswith(LM):
         return None
     rest = name[len(LM):]
