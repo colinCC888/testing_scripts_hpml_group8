@@ -63,6 +63,11 @@ def main():
         action="store_true",
         help=f"Upload the merged model and adapter to a public {HF_NAMESPACE}/ repo.",
     )
+    parser.add_argument(
+        "--hub-suffix",
+        default="",
+        help="Appended to the Hugging Face repo name, such as -v3 for a retrained version.",
+    )
     add_wandb_arguments(parser)
     args = parser.parse_args()
     configure_wandb(args)
@@ -74,7 +79,7 @@ def main():
         parser.error(f"Missing training data: {data_path}")
     output_dir = run_dir if args.targets == "teacher" else run_dir / "reference"
     label = "distilled" if args.targets == "teacher" else "reference"
-    hub_repo = f"{HF_NAMESPACE}/gemma-4-e2b-it-en-zh-{label}-{args.profile}" if args.push_to_hub else None
+    hub_repo = f"{HF_NAMESPACE}/gemma-4-e2b-it-en-zh-{label}-{args.profile}{args.hub_suffix}" if args.push_to_hub else None
     if hub_repo:
         from huggingface_hub import HfApi
 
