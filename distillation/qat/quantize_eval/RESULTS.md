@@ -1,5 +1,14 @@
 # Quantizing one group of layers at a time (2026-12-08)
 
+This check ran before QAT, to decide which layers QAT should train. The QAT rows below were added after QAT finished.
+
+**Hardware:** one Google Cloud spot VM, `a2-highgpu-1g`.
+- GPU: 1 × NVIDIA A100 40 GB, used by vLLM for the bf16 and fake-quantized rows.
+- CPU: 12 vCPUs, Intel Xeon Cascade Lake (the A2 platform). litert-lm used all 12 threads for the `.litertlm` rows.
+- RAM: 85 GB.
+
+The CPU times below are from this x86 VM and do not predict speed on the Raspberry Pi.
+
 `run.sh` on the v3 distilled model. IWSLT dev2010, 200 pairs per direction, chrF++ (`CHRF(word_order=2)`), greedy decoding, thinking off. en→zh scores are low in absolute terms because chrF++ word n-grams split on whitespace, so compare rows rather than read the absolute values. Differences under about 0.5 are within noise for 400 sentences. These are dev-set checks; the final scores come from the Raspberry Pi on the test sets.
 
 ## Which group hurts (fake quantization, vLLM in bf16)
