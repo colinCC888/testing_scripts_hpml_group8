@@ -11,7 +11,8 @@ The saved checkpoint holds the quantized-then-dequantized weights in bf16, so
 quantization/export_variants.sh with g_mixed48 reproduces the trained int4 values.
 
 Usage: python qat/train_qat.py --merged artifacts/en-zh/full-20k/merged \
-           --data artifacts/en-zh/full-20k/teacher.jsonl --out artifacts/qat/g_mixed48
+           --data artifacts/en-zh/full-20k/teacher.jsonl \
+           --dev artifacts/en-zh/full-20k/validation_teacher.jsonl --out artifacts/qat/g_mixed48
 """
 import argparse
 import json
@@ -94,8 +95,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--merged", type=Path, required=True)
     p.add_argument("--data", type=Path, required=True)
-    p.add_argument("--dev", type=Path, default=Path("ptq/dev.jsonl"))
-    p.add_argument("--dev-hyps", type=Path, default=Path("ptq/out/v3_distilled_bf16.jsonl"))
+    p.add_argument("--dev", type=Path, required=True, help="validation_teacher.jsonl from teacher.py")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--batch-size", type=int, default=8)
     p.add_argument("--lr", type=float, default=1e-5)
@@ -114,10 +114,10 @@ def main():
     rows = [json.loads(line)["conversations"] for line in open(a.data)]
     train = [encode(tokenizer, c[0]["content"], c[1]["content"], a.max_len) for c in rows]
     random.Random(0).shuffle(train)
-    # Dev: dev2010 prompts with the bf16 model's own translations (never the test sets).
-    dev_rows = [json.loads(line) for line in open(a.dev)]
-    dev_hyps = [json.loads(line)["hyp"] for line in open(a.dev_hyps)]
-    dev = [encode(tokenizer, r["prompt"], h, a.max_len) for r, h in zip(dev_rows, dev_hyps)]
+    # Dev: the dev2010 prompts and teacher translations that train.py validates on (never the
+    # test sets). The KL to the bf16 model on these tracks how close QAT gets to it.
+    dev_rows = [json.loads(line)["conversations"] for line in open(a.dev)]
+    dev = [encode(tokenizer, c[0]["content"], c[1]["content"], a.max_len) for c in dev_rows]
     steps = a.max_steps or len(train) // a.batch_size
     print(f"train {len(train)} rows, dev {len(dev)}, {steps} steps of batch {a.batch_size}", flush=True)
 
@@ -186,7 +186,7 @@ def main():
 
     if start == 0:
         kl0 = evaluate()
-        print(f"step 0 dev_kl {kl0:.4f} (PTQ starting point)", flush=True)
+        print(f"step 0 dev_kl {kl0:.4f} (quantized, before QAT)", flush=True)
         if run:
             run.log({"dev/kl": kl0, "step": 0})
     student.train()
