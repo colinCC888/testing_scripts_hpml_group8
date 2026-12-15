@@ -36,9 +36,6 @@ In `profiling`, check:
 - CPU samples, request spans, TTFT markers, and phase proxy spans are positive,
   and `loss_or_error_stats` is empty.
 
-If the only loss statistic is `perf_samples_skipped`, CPU coverage is
-unvalidated. The raw trace can still be uploaded as `raw_unvalidated`.
-
 The trace is at `$OUT/trials/<trial-id>/trace.perfetto-trace`. The trial also
 contains `profiler.log`, `events.jsonl`, and `summary.json`. Open the trace in
 [Perfetto](https://ui.perfetto.dev/). With `wandb.upload_gpu_traces: true`, an
