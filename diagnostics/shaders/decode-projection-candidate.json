@@ -1,0 +1,175 @@
+{
+  "model_sha256": "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c",
+  "section": "tf_lite_prefill_decode",
+  "section_offsets": [
+    1725530112,
+    2543805296
+  ],
+  "graph_index": 0,
+  "graph_name": "decode",
+  "operators": [
+    {
+      "index": 2064,
+      "builtin_code": 9,
+      "operator": "FULLY_CONNECTED",
+      "inputs": [
+        {
+          "index": 2697,
+          "name": "StatefulPartitionedCall:0",
+          "shape": [
+            1,
+            1,
+            1536
+          ],
+          "dtype": "FLOAT32",
+          "inline_buffer_bytes": 0
+        },
+        {
+          "index": 2698,
+          "name": "LanguageModel.decode_graph/LanguageModel.decode_softmax/transformer.decode_softmax/embedder.decode/composite",
+          "shape": [
+            262144,
+            1536
+          ],
+          "dtype": "INT2",
+          "quantization": {
+            "axis": 0,
+            "scale_count": 262144,
+            "scale_min": 0.01237272284924984,
+            "scale_max": 0.10957154631614685,
+            "scale_dtype": "float32",
+            "scale_bytes_sha256": "177b4a1ab87a451b1239839c7fb00a664f52530f84843cc7c4c1c4d63b3f0d56",
+            "zero_point_count": 262144,
+            "zero_points_unique": [
+              0
+            ],
+            "scale_values_in_report": false
+          },
+          "inline_buffer_bytes": 100663296
+        }
+      ],
+      "outputs": [
+        {
+          "index": 2699,
+          "name": "LanguageModel.decode_graph/LanguageModel.decode_softmax/transformer.decode_softmax/embedder.decode/btd,md->btm/dot_general",
+          "shape": [
+            1,
+            1,
+            262144
+          ],
+          "dtype": "FLOAT32",
+          "inline_buffer_bytes": 0
+        }
+      ]
+    },
+    {
+      "index": 2065,
+      "builtin_code": 18,
+      "operator": "MUL",
+      "inputs": [
+        {
+          "index": 2699,
+          "name": "LanguageModel.decode_graph/LanguageModel.decode_softmax/transformer.decode_softmax/embedder.decode/btd,md->btm/dot_general",
+          "shape": [
+            1,
+            1,
+            262144
+          ],
+          "dtype": "FLOAT32",
+          "inline_buffer_bytes": 0
+        },
+        {
+          "index": 36,
+          "name": "LanguageModel.decode_graph/LanguageModel.decode_softmax/transformer.decode_softmax/transformer._post_process_decoding/div",
+          "shape": [],
+          "dtype": "FLOAT32",
+          "inline_buffer_bytes": 4
+        }
+      ],
+      "outputs": [
+        {
+          "index": 2700,
+          "name": "LanguageModel.decode_graph/LanguageModel.decode_softmax/transformer.decode_softmax/transformer._post_process_decoding/div2",
+          "shape": [
+            1,
+            1,
+            262144
+          ],
+          "dtype": "FLOAT32",
+          "inline_buffer_bytes": 0
+        }
+      ]
+    },
+    {
+      "index": 2066,
+      "builtin_code": 28,
+      "operator": "TANH",
+      "inputs": [
+        {
+          "index": 2700,
+          "name": "LanguageModel.decode_graph/LanguageModel.decode_softmax/transformer.decode_softmax/transformer._post_process_decoding/div2",
+          "shape": [
+            1,
+            1,
+            262144
+          ],
+          "dtype": "FLOAT32",
+          "inline_buffer_bytes": 0
+        }
+      ],
+      "outputs": [
+        {
+          "index": 2701,
+          "name": "LanguageModel.decode_graph/LanguageModel.decode_softmax/transformer.decode_softmax/transformer._post_process_decoding/tanh",
+          "shape": [
+            1,
+            1,
+            262144
+          ],
+          "dtype": "FLOAT32",
+          "inline_buffer_bytes": 0
+        }
+      ]
+    },
+    {
+      "index": 2067,
+      "builtin_code": 18,
+      "operator": "MUL",
+      "inputs": [
+        {
+          "index": 2701,
+          "name": "LanguageModel.decode_graph/LanguageModel.decode_softmax/transformer.decode_softmax/transformer._post_process_decoding/tanh",
+          "shape": [
+            1,
+            1,
+            262144
+          ],
+          "dtype": "FLOAT32",
+          "inline_buffer_bytes": 0
+        },
+        {
+          "index": 35,
+          "name": "LanguageModel.decode_graph/LanguageModel.decode_softmax/transformer.decode_softmax/transformer._post_process_decoding/div1",
+          "shape": [],
+          "dtype": "FLOAT32",
+          "inline_buffer_bytes": 4
+        }
+      ],
+      "outputs": [
+        {
+          "index": 2702,
+          "name": "StatefulPartitionedCall:31",
+          "shape": [
+            1,
+            1,
+            262144
+          ],
+          "dtype": "FLOAT32",
+          "inline_buffer_bytes": 0
+        }
+      ]
+    }
+  ],
+  "gpu_dispatch_link": "not_established",
+  "scope": "static model metadata; this does not identify the operator that executed a GPU job"
+}

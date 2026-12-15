@@ -1,0 +1,55 @@
+{
+  "dispatch_count": 4730,
+  "phases": {
+    "warmup_prefill_start": 1040,
+    "warmup_decode_start": 1325,
+    "measured_prefill_start": 1040,
+    "measured_decode_start": 1325
+  },
+  "nonempty_labels": {},
+  "reference_spirv_sha256": "dbc89381cfe4b6299974feb1b8c7f2dd3bcf9501077aa11cb0060ae10d060f4c",
+  "reference_spirv_fnv64": "20d38a31d50f0cc2",
+  "recorded_spirv": null,
+  "matching_fnv64_dispatches": [
+    {
+      "phase": "warmup_decode_start",
+      "pipeline": "7fff003827b0",
+      "label": "",
+      "submit_id": 44,
+      "index": 25,
+      "grid": [
+        2048,
+        1,
+        1
+      ],
+      "indirect": 0,
+      "start": 6553993472782,
+      "end": 6554477466535,
+      "duration_ns": 483993760
+    },
+    {
+      "phase": "measured_decode_start",
+      "pipeline": "7fff003827b0",
+      "label": "",
+      "submit_id": 93,
+      "index": 25,
+      "grid": [
+        2048,
+        1,
+        1
+      ],
+      "indirect": 0,
+      "start": 6559593830794,
+      "end": 6560093571942,
+      "duration_ns": 499741152
+    }
+  ],
+  "gpu_clock_domain": "uncalibrated",
+  "limitations": [
+    "FNV64 is not collision-resistant; the layer does not detect collisions or file replacement.",
+    "No operator-to-dispatch or Vulkan-to-kernel-job identity is established.",
+    "GPU timestamps must not be aligned with Perfetto clocks without calibration.",
+    "The diagnostic layer waits for queue completion and changes execution overlap."
+  ],
+  "dispatches_sha256": "c7ed6d6cd100da3438b463066a091c1b3ff4d9950159d91af278ce4cd0864a86"
+}

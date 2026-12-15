@@ -796,7 +796,12 @@ class Capture:
                 self.errors.append('No process-scoped CPU callstack samples were captured')
             loss = self.query("SELECT name, value FROM stats WHERE value > 0 AND (severity IN ('error','data_loss') OR name GLOB '*overrun*delta' OR name GLOB '*dropped*delta' OR name GLOB '*chunks_overwritten*' OR name GLOB '*chunks_discarded*')")
             checks['loss_or_error_stats'] = loss
-            if loss:
+            cpu_sampling_warnings = [row for row in loss if row['name'] == 'perf_samples_skipped'] if self.v3d_gpu else []
+            blocking_loss = [row for row in loss if row not in cpu_sampling_warnings]
+            if cpu_sampling_warnings:
+                checks['cpu_sampling_warnings'] = cpu_sampling_warnings
+                checks['cpu_process_coverage'] = 'unvalidated; skipped samples can leave a process absent'
+            if blocking_loss:
                 self.errors.append('Trace reports loss/parser errors; see validation stats')
             if self.full:
                 report = subprocess.run([self.perf,'report','--stdio','--no-children', '--call-graph','none',
@@ -867,8 +872,12 @@ class Capture:
                     self.errors.append('V3D CSD submit/IRQ tracepoints are missing')
         except Exception as exc:
             self.errors.append(str(exc))
-        self.result = {'status':('failed' if self.errors else 'captured_unvalidated' if self.v3d_gpu and self.marker_unavailable_reason else 'complete'), 'mode':self.mode,
+        self.result = {'status':('failed' if self.errors else 'captured_unvalidated' if self.v3d_gpu and (self.marker_unavailable_reason or checks.get('cpu_sampling_warnings')) else 'complete'), 'mode':self.mode,
                        'checks':checks, 'errors':list(self.errors),
                        'commands':self.commands, 'markers':self.markers,
                        'native_pids':self.native_pids}
+        if self.v3d_gpu and checks.get('cpu_sampling_warnings'):
+            reasons = ([self.marker_unavailable_reason] if self.marker_unavailable_reason else [])
+            reasons.append('Skipped CPU perf samples may leave a process absent; CPU process coverage is unvalidated')
+            self.result['validation_skipped_reason'] = '; '.join(reasons)
         return self.result

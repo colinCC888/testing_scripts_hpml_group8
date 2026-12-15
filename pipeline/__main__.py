@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 import platform
 import shlex
 import signal
@@ -165,6 +166,19 @@ def run_trial(config, trial, selected, root, experiment_id, model_hash):
         scores = {}
         record['errors'].append('Scoring: '+str(exc))
     profile_result = capture.validate()
+    if gpu_trace and os.environ.get('HPML_GPU_OPERATION_LABELS') == '1':
+        checks = profile_result.get('checks', {})
+        cpu_warning_only = (profile_result['status'] == 'captured_unvalidated'
+                            and bool(checks.get('cpu_sampling_warnings'))
+                            and not capture.marker_unavailable_reason
+                            and checks.get('gpu_events_captured')
+                            and checks.get('gpu_litert_attribution') == 'confirmed')
+        if (profile_result['status'] == 'complete' or cpu_warning_only) and capture.processor:
+            from .gpu_operation_trace import run_for_capture
+            profile_result['operation_trace'] = run_for_capture(out, capture.processor)
+        else:
+            profile_result['operation_trace'] = {
+                'status': 'skipped', 'reason': 'GPU trace must pass SQL validation first'}
     if gpu_trace:
         profile_result['operator_profiling'] = {
             'status': 'unavailable',

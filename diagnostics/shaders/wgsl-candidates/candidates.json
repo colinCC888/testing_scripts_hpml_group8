@@ -1,0 +1,57 @@
+{
+  "cache_sha256": "046e12a8065914e7c11d768d68518ee4afdd529cbc99edb995a4d19579342f35",
+  "terms": [
+    "weights_zero_point_buffer",
+    "weights_scale_buffer",
+    "tanh(",
+    "& 3u"
+  ],
+  "candidates": [
+    {
+      "sha256": "3c93b988c49da31f6eeae04dad2150039bfc1ada64c06884f96d2d5539d22781",
+      "path": "3c93b988c49da31f6eeae04dad2150039bfc1ada64c06884f96d2d5539d22781.wgsl",
+      "record_offsets": [
+        8160280,
+        20067264,
+        32736592,
+        44672624,
+        57380512
+      ],
+      "bytes": 7792
+    },
+    {
+      "sha256": "48e97f2c0851506887e51d14272884d1b7a48acbd2528eea4001a9810344235f",
+      "path": "48e97f2c0851506887e51d14272884d1b7a48acbd2528eea4001a9810344235f.wgsl",
+      "record_offsets": [
+        61145436,
+        73130092,
+        85212628
+      ],
+      "bytes": 3807
+    },
+    {
+      "sha256": "c7fcbf67fe111447a1e18a70125698254f2f81fab07af01fc3731bbc42389813",
+      "path": "c7fcbf67fe111447a1e18a70125698254f2f81fab07af01fc3731bbc42389813.wgsl",
+      "record_offsets": [
+        69197044,
+        81511932,
+        93964964
+      ],
+      "bytes": 7791
+    },
+    {
+      "sha256": "e221d771490e5fda0bdbf0566b6f18b4291bdde6d0dba89e7a42ae8b65b6d9c9",
+      "path": "e221d771490e5fda0bdbf0566b6f18b4291bdde6d0dba89e7a42ae8b65b6d9c9.wgsl",
+      "record_offsets": [
+        82700,
+        12141708,
+        23962820,
+        36593260,
+        48533860
+      ],
+      "bytes": 3796
+    }
+  ],
+  "status": "textual_candidates_only",
+  "limitation": "Cache contents may come from a different backend or run; no GPU job or model-node link is established."
+}

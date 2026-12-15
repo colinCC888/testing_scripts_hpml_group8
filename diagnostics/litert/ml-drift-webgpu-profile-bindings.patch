@@ -1,0 +1,13 @@
+--- a/ml_drift/webgpu/inference_context.cc
++++ b/ml_drift/webgpu/inference_context.cc
+@@ -510,5 +510,10 @@
+ absl::Status InferenceContext::Profile(const Environment& env,
+                                        ProfilingInfo* result) {
++  // The timestamp profiling path encodes operations directly, without going
++  // through CreateCommandBuffers or ProfilingAddToQueue. Both normal paths
++  // refresh bindings after external tensors are supplied for an invocation.
++  ABSL_RETURN_IF_ERROR(UpdateMutableObjectsBindings(env));
++
+   result->dispatches.resize(nodes_.size());
+   if (env.GetInfo().webgpu_info.supports_timestamp_query) {
+     // warming up

@@ -1,0 +1,1136 @@
+{
+  "cache_sha256": "046e12a8065914e7c11d768d68518ee4afdd529cbc99edb995a4d19579342f35",
+  "terms": [
+    "weights_zero_point_buffer",
+    "weights_scale_buffer",
+    "tanh(",
+    "& 3u"
+  ],
+  "nodes": [
+    {
+      "cache_entry_key": 7606402703219541790,
+      "platform": "mesa llvmpipe (llvm 19.1.7, 128 bits) software",
+      "node_index": 1292,
+      "node_name": "fc1x1_int2_weights -> mul -> tanh -> mul",
+      "fingerprint": 2634777547824925449,
+      "wgsl_sha256": "e221d771490e5fda0bdbf0566b6f18b4291bdde6d0dba89e7a42ae8b65b6d9c9",
+      "cached_workgroup_size": [
+        32,
+        1,
+        1
+      ],
+      "cached_grid_size": [
+        65536,
+        1,
+        1
+      ],
+      "cached_group_count_raw": [
+        0,
+        0,
+        0
+      ],
+      "inputs": [
+        {
+          "id": 65,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            1536
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2697
+            }
+          ]
+        },
+        {
+          "id": 2587,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            100663296
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2698
+            }
+          ]
+        },
+        {
+          "id": 2933,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 1
+            }
+          ]
+        },
+        {
+          "id": 2934,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": 66,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2702
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cache_entry_key": 4161954889418217436,
+      "platform": "mesa llvmpipe (llvm 19.1.7, 128 bits) software",
+      "node_index": 1504,
+      "node_name": "fc1x1_int2_weights -> mul -> tanh -> mul",
+      "fingerprint": 7045747601331264604,
+      "wgsl_sha256": "3c93b988c49da31f6eeae04dad2150039bfc1ada64c06884f96d2d5539d22781",
+      "cached_workgroup_size": [
+        32,
+        1,
+        1
+      ],
+      "cached_grid_size": [
+        65536,
+        1,
+        1
+      ],
+      "cached_group_count_raw": [
+        0,
+        0,
+        0
+      ],
+      "inputs": [
+        {
+          "id": 65,
+          "shape_bhwdc": [
+            1,
+            1,
+            4,
+            1,
+            1536
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2881
+            }
+          ]
+        },
+        {
+          "id": 2797,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            100663296
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2882
+            }
+          ]
+        },
+        {
+          "id": 3143,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 1
+            }
+          ]
+        },
+        {
+          "id": 3144,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": 66,
+          "shape_bhwdc": [
+            1,
+            1,
+            4,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2886
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cache_entry_key": 15176010335534358831,
+      "platform": "broadcom v3d 7.1.10.2 videocore",
+      "node_index": 1305,
+      "node_name": "fc1x1_int2_weights -> mul -> tanh -> mul",
+      "fingerprint": 2634777547824925449,
+      "wgsl_sha256": "e221d771490e5fda0bdbf0566b6f18b4291bdde6d0dba89e7a42ae8b65b6d9c9",
+      "cached_workgroup_size": [
+        32,
+        1,
+        1
+      ],
+      "cached_grid_size": [
+        65536,
+        1,
+        1
+      ],
+      "cached_group_count_raw": [
+        0,
+        0,
+        0
+      ],
+      "inputs": [
+        {
+          "id": 65,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            1536
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2697
+            }
+          ]
+        },
+        {
+          "id": 2587,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            100663296
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2698
+            }
+          ]
+        },
+        {
+          "id": 2933,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 1
+            }
+          ]
+        },
+        {
+          "id": 2934,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": 66,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2702
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cache_entry_key": 15876107224826984729,
+      "platform": "broadcom v3d 7.1.10.2 videocore",
+      "node_index": 1517,
+      "node_name": "fc1x1_int2_weights -> mul -> tanh -> mul",
+      "fingerprint": 7045747601331264604,
+      "wgsl_sha256": "3c93b988c49da31f6eeae04dad2150039bfc1ada64c06884f96d2d5539d22781",
+      "cached_workgroup_size": [
+        32,
+        1,
+        1
+      ],
+      "cached_grid_size": [
+        65536,
+        1,
+        1
+      ],
+      "cached_group_count_raw": [
+        0,
+        0,
+        0
+      ],
+      "inputs": [
+        {
+          "id": 65,
+          "shape_bhwdc": [
+            1,
+            1,
+            4,
+            1,
+            1536
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2881
+            }
+          ]
+        },
+        {
+          "id": 2797,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            100663296
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2882
+            }
+          ]
+        },
+        {
+          "id": 3143,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 1
+            }
+          ]
+        },
+        {
+          "id": 3144,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": 66,
+          "shape_bhwdc": [
+            1,
+            1,
+            4,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2886
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cache_entry_key": 15253830895722477201,
+      "platform": "mesa llvmpipe (llvm 19.1.7, 128 bits) software",
+      "node_index": 1292,
+      "node_name": "fc1x1_int2_weights -> mul -> tanh -> mul",
+      "fingerprint": 14911885651389988940,
+      "wgsl_sha256": "48e97f2c0851506887e51d14272884d1b7a48acbd2528eea4001a9810344235f",
+      "cached_workgroup_size": [
+        32,
+        1,
+        1
+      ],
+      "cached_grid_size": [
+        65536,
+        1,
+        1
+      ],
+      "cached_group_count_raw": [
+        0,
+        0,
+        0
+      ],
+      "inputs": [
+        {
+          "id": 65,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            1536
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2697
+            }
+          ]
+        },
+        {
+          "id": 2587,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            100663296
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2698
+            }
+          ]
+        },
+        {
+          "id": 2933,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 1
+            }
+          ]
+        },
+        {
+          "id": 2934,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": 66,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2702
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cache_entry_key": 17688153544922289616,
+      "platform": "mesa llvmpipe (llvm 19.1.7, 128 bits) software",
+      "node_index": 1504,
+      "node_name": "fc1x1_int2_weights -> mul -> tanh -> mul",
+      "fingerprint": 2178179684752555951,
+      "wgsl_sha256": "c7fcbf67fe111447a1e18a70125698254f2f81fab07af01fc3731bbc42389813",
+      "cached_workgroup_size": [
+        32,
+        1,
+        1
+      ],
+      "cached_grid_size": [
+        65536,
+        1,
+        1
+      ],
+      "cached_group_count_raw": [
+        0,
+        0,
+        0
+      ],
+      "inputs": [
+        {
+          "id": 65,
+          "shape_bhwdc": [
+            1,
+            1,
+            4,
+            1,
+            1536
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2881
+            }
+          ]
+        },
+        {
+          "id": 2797,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            100663296
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2882
+            }
+          ]
+        },
+        {
+          "id": 3143,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 1
+            }
+          ]
+        },
+        {
+          "id": 3144,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": 66,
+          "shape_bhwdc": [
+            1,
+            1,
+            4,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2886
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cache_entry_key": 4404155622182443708,
+      "platform": "broadcom v3d 7.1.10.2 videocore",
+      "node_index": 1305,
+      "node_name": "fc1x1_int2_weights -> mul -> tanh -> mul",
+      "fingerprint": 14911885651389988940,
+      "wgsl_sha256": "48e97f2c0851506887e51d14272884d1b7a48acbd2528eea4001a9810344235f",
+      "cached_workgroup_size": [
+        32,
+        1,
+        1
+      ],
+      "cached_grid_size": [
+        65536,
+        1,
+        1
+      ],
+      "cached_group_count_raw": [
+        0,
+        0,
+        0
+      ],
+      "inputs": [
+        {
+          "id": 65,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            1536
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2697
+            }
+          ]
+        },
+        {
+          "id": 2587,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            100663296
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2698
+            }
+          ]
+        },
+        {
+          "id": 2933,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 1
+            }
+          ]
+        },
+        {
+          "id": 2934,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": 66,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2702
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cache_entry_key": 14912699323529353842,
+      "platform": "broadcom v3d 7.1.10.2 videocore",
+      "node_index": 1517,
+      "node_name": "fc1x1_int2_weights -> mul -> tanh -> mul",
+      "fingerprint": 2178179684752555951,
+      "wgsl_sha256": "c7fcbf67fe111447a1e18a70125698254f2f81fab07af01fc3731bbc42389813",
+      "cached_workgroup_size": [
+        32,
+        1,
+        1
+      ],
+      "cached_grid_size": [
+        65536,
+        1,
+        1
+      ],
+      "cached_group_count_raw": [
+        0,
+        0,
+        0
+      ],
+      "inputs": [
+        {
+          "id": 65,
+          "shape_bhwdc": [
+            1,
+            1,
+            4,
+            1,
+            1536
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2881
+            }
+          ]
+        },
+        {
+          "id": 2797,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            100663296
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2882
+            }
+          ]
+        },
+        {
+          "id": 3143,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 1
+            }
+          ]
+        },
+        {
+          "id": 3144,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": 66,
+          "shape_bhwdc": [
+            1,
+            1,
+            4,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2886
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cache_entry_key": 6909531293854871586,
+      "platform": "broadcom v3d 7.1.10.2 videocore",
+      "node_index": 1305,
+      "node_name": "fc1x1_int2_weights -> mul -> tanh -> mul",
+      "fingerprint": 14911885651389988940,
+      "wgsl_sha256": "48e97f2c0851506887e51d14272884d1b7a48acbd2528eea4001a9810344235f",
+      "cached_workgroup_size": [
+        32,
+        1,
+        1
+      ],
+      "cached_grid_size": [
+        65536,
+        1,
+        1
+      ],
+      "cached_group_count_raw": [
+        0,
+        0,
+        0
+      ],
+      "inputs": [
+        {
+          "id": 65,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            1536
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2697
+            }
+          ]
+        },
+        {
+          "id": 2587,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            100663296
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2698
+            }
+          ]
+        },
+        {
+          "id": 2933,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 1
+            }
+          ]
+        },
+        {
+          "id": 2934,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": 66,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2702
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cache_entry_key": 6330204080860172360,
+      "platform": "broadcom v3d 7.1.10.2 videocore",
+      "node_index": 1517,
+      "node_name": "fc1x1_int2_weights -> mul -> tanh -> mul",
+      "fingerprint": 2178179684752555951,
+      "wgsl_sha256": "c7fcbf67fe111447a1e18a70125698254f2f81fab07af01fc3731bbc42389813",
+      "cached_workgroup_size": [
+        32,
+        1,
+        1
+      ],
+      "cached_grid_size": [
+        65536,
+        1,
+        1
+      ],
+      "cached_group_count_raw": [
+        0,
+        0,
+        0
+      ],
+      "inputs": [
+        {
+          "id": 65,
+          "shape_bhwdc": [
+            1,
+            1,
+            4,
+            1,
+            1536
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2881
+            }
+          ]
+        },
+        {
+          "id": 2797,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            100663296
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2882
+            }
+          ]
+        },
+        {
+          "id": 3143,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 1
+            }
+          ]
+        },
+        {
+          "id": 3144,
+          "shape_bhwdc": [
+            1,
+            1,
+            1,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "input",
+              "ref": 2
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": 66,
+          "shape_bhwdc": [
+            1,
+            1,
+            4,
+            1,
+            262144
+          ],
+          "stored_in_const_tensors": false,
+          "model_refs": [
+            {
+              "kind": "output",
+              "ref": 2886
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scope": "static cached GPU nodes; no verified link to a trace job or LiteRT graph node",
+  "limitations": [
+    "Cached grid and workgroup fields are not a measurement of an executed dispatch.",
+    "A zero cached group count can be an uninitialized value, not an executed dispatch."
+  ]
+}
