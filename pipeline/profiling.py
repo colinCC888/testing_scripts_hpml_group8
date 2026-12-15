@@ -797,11 +797,10 @@ class Capture:
             loss = self.query("SELECT name, value FROM stats WHERE value > 0 AND (severity IN ('error','data_loss') OR name GLOB '*overrun*delta' OR name GLOB '*dropped*delta' OR name GLOB '*chunks_overwritten*' OR name GLOB '*chunks_discarded*')")
             checks['loss_or_error_stats'] = loss
             cpu_sampling_warnings = [row for row in loss if row['name'] == 'perf_samples_skipped'] if self.v3d_gpu else []
-            blocking_loss = [row for row in loss if row not in cpu_sampling_warnings]
             if cpu_sampling_warnings:
                 checks['cpu_sampling_warnings'] = cpu_sampling_warnings
                 checks['cpu_process_coverage'] = 'unvalidated; skipped samples can leave a process absent'
-            if blocking_loss:
+            if any(row not in cpu_sampling_warnings for row in loss):
                 self.errors.append('Trace reports loss/parser errors; see validation stats')
             if self.full:
                 report = subprocess.run([self.perf,'report','--stdio','--no-children', '--call-graph','none',

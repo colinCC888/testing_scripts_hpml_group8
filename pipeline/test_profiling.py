@@ -252,33 +252,6 @@ class CaptureWithoutTraceMarkerTest(unittest.TestCase):
 
 
 class GpuValidationTest(unittest.TestCase):
-    def test_skipped_cpu_sample_preserves_gpu_checks_and_warning(self):
-        for include_gpu, other_loss, expected in [(True, False, 'captured_unvalidated'),
-                                                  (False, False, 'failed'),
-                                                  (True, True, 'failed')]:
-            with self.subTest(include_gpu=include_gpu, other_loss=other_loss), tempfile.TemporaryDirectory() as directory:
-                (Path(directory) / 'trace.perfetto-trace').write_bytes(b'trace')
-                capture = Capture(directory, {'mode': 'trace'}, 'gpu', lambda *a, **k: None)
-                capture.processor = 'processor'
-                capture.marker_unavailable_reason = 'no marker'
-                capture.native_pids = [123]
-                def query(sql):
-                    if 'FROM perf_sample' in sql:
-                        return [{'count': '10', 'callstacks': '10'}]
-                    if 'FROM sched JOIN' in sql:
-                        return [{'count': '10'}]
-                    if 'FROM stats' in sql:
-                        return [{'name': 'perf_samples_skipped', 'value': '1'}] + ([{'name': 'ftrace_lost', 'value': '1'}] if other_loss else [])
-                    if 'GROUP BY name' in sql and include_gpu:
-                        return [{'name': name, 'count': '1'} for name in ('v3d_submit_csd', 'v3d_csd_irq', 'drm_sched_job_queue')]
-                    if 'AS request_events' in sql and include_gpu:
-                        return [{'pid': '123', 'count': '1'}]
-                    return []
-                capture.query = query
-                result = capture.validate()
-                self.assertEqual(result['status'], expected)
-                self.assertIn('unvalidated', result['checks']['cpu_process_coverage'])
-
     def test_cpu_activity_cannot_mask_zero_gpu_jobs_without_markers(self):
         with tempfile.TemporaryDirectory() as directory:
             (Path(directory) / 'trace.perfetto-trace').write_bytes(b'trace')

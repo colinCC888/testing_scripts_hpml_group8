@@ -1,28 +1,6 @@
 # Pi 5 GPU profiling
 
-## Run with inferred operation labels
-
-First build the instrumented driver and create its ICD file using the
-[Mesa diagnostic guide](diagnostics/mesa/README.md). Then run:
-
-```sh
-cd /home/team8/testing_scripts_hpml_group8
-source .venv/bin/activate
-WORK="$PWD/gpu-shader-debug/mesa-build"
-if test -f "$WORK/icd.json" && test -f "$WORK/build/src/broadcom/vulkan/libvulkan_broadcom.so"; then
-  sudo -v
-  OUT="runs/pi-gpu-check-$(date +%Y%m%d-%H%M%S)"
-  HPML_V3DV_SHADER_MAP=1 HPML_GPU_OPERATION_LABELS=1 VK_DRIVER_FILES="$WORK/icd.json" \
-    python -m pipeline --config configs/pi/pi-gpu-baseline.json --out "$OUT"
-else
-  echo 'Instrumented driver missing; build it using the Mesa diagnostic guide.'
-fi
-```
-
-When enabled, W&B uploads the original trace, labeled trace, and mapping report
-in the same Perfetto artifact.
-
-## Run without operation labels
+## Run the V3D diagnostic
 
 ```sh
 cd /home/team8/testing_scripts_hpml_group8
@@ -58,10 +36,8 @@ In `profiling`, check:
 - CPU samples, request spans, TTFT markers, and phase proxy spans are positive,
   and `loss_or_error_stats` is empty.
 
-If the only reported statistic is `perf_samples_skipped`, the GPU events can
-still be checked, but the run is `captured_unvalidated`: CPU sampling may have
-missed an entire process. The raw trace can still be uploaded with the
-`raw_unvalidated` label. Other loss or parser errors still fail validation.
+If the only loss statistic is `perf_samples_skipped`, CPU coverage is
+unvalidated. The raw trace can still be uploaded as `raw_unvalidated`.
 
 The trace is at `$OUT/trials/<trial-id>/trace.perfetto-trace`. The trial also
 contains `profiler.log`, `events.jsonl`, and `summary.json`. Open the trace in
@@ -159,77 +135,3 @@ interval can reflect computation, a stall, or synchronization. A nearby reset
 or timeout message is evidence of recovery; a ~500 ms interval alone is not.
 Preserve the trace, generated config, profiler log, and relevant kernel journal
 for further analysis.
-
-## Shader investigation (offline)
-
-This analysis does not alter capture or inference. After a run, use:
-
-```sh
-TRACE="$OUT/trials/<trial-id>/trace.perfetto-trace"
-python -m pipeline.gpu_shader_map --trace "$TRACE" \
-  --processor "$HOME/.local/share/perfetto/prebuilts/trace_processor_shell-a08e4836171c87be" \
-  --out /tmp/gpu-shader-map.json
-```
-
-The report pairs hardware submit and IRQ events by device and sequence number.
-It links ioctls to scheduler queue events on the same submitting thread, joins
-queue and run using fence context and sequence, and links run to the hardware
-submit on the worker thread. These links are **unconfirmed**: ioctl tracepoints
-do not carry fence IDs, an ioctl may fail, and missing or retried events can
-break the chain. The report records event counts, submitters, clients, devices,
-loss diagnostics, duplicate and unmatched events, reset events, and confidence.
-Its per-`cfg5` rankings are provisional, not verified shader identities.
-
-For an optional SPIR-V diagnostic, run a separate experiment with a writable
-existing dump directory and a disabled Mesa shader cache:
-
-```sh
-mkdir -p "$PWD/gpu-shader-debug/shaders"
-sudo -v
-OUT="runs/pi-gpu-shaders-$(date +%Y%m%d-%H%M%S)"
-MESA_SPIRV_DUMP_PATH="$PWD/gpu-shader-debug/shaders" MESA_SHADER_CACHE_DISABLE=1 \
-  python -m pipeline --config configs/pi/pi-gpu-baseline.json --out "$OUT"
-```
-
-The installed Mesa driver must support dumping. This changes caching and is not
-a comparable benchmark. SPIR-V filenames do not map themselves to `cfg5` or
-model operators. Reliable identification needs additional Mesa/runtime metadata;
-this repository does not currently provide a verified bridge.
-
-An experimental Mesa pipeline/shader-key patch and build procedure are in
-[diagnostics/mesa/README.md](diagnostics/mesa/README.md). The patch was built and run on the Pi; job-to-ioctl associations remain
-unconfirmed.
-
-## Show operation labels in Perfetto
-
-For an instrumented Mesa run, generate a labeled **copy** of the trace using its
-same-run `server.log`. The original trace is not modified:
-
-```sh
-TRIAL="$OUT/trials/<trial-id>"
-python -m pipeline.gpu_shader_map \
-  --trace "$TRIAL/trace.perfetto-trace" \
-  --mesa-log "$TRIAL/server.log" \
-  --processor "$HOME/.local/share/perfetto/prebuilts/trace_processor_shell-a08e4836171c87be" \
-  --out /tmp/gpu-shader-map.json \
-  --annotated-trace /tmp/gpu-operations.pftrace
-```
-
-Open `gpu-operations.pftrace` in Perfetto and find the **V3D operations
-(inferred)** track. Each slice spans hardware submit to IRQ and includes its
-sequence number, configuration and shader key. The analyzed 2-bit shader is
-labeled `Inferred: 2-bit dequantize + dot product + tanh`; other shaders are
-labeled unknown. The job-to-shader link is inferred, and these labels are not
-native LiteRT operator or Gemma layer names. Generation requires the same-run instrumented Mesa log, a
-trace without GPU-relevant loss or parser errors, and a supported BOOTTIME
-trace clock. A skipped CPU perf sample is retained as a CPU coverage warning.
-
-To create the labeled copy automatically after an instrumented V3D GPU run,
-set `HPML_GPU_OPERATION_LABELS=1` alongside `HPML_V3DV_SHADER_MAP=1` and the
-instrumented driver's `VK_DRIVER_FILES` setting shown in
-[the Mesa diagnostic guide](diagnostics/mesa/README.md). After GPU SQL
-validation, the trial contains `trace.operations.perfetto-trace` and
-`gpu_shader_map.json`; `profiling.operation_trace` reports success or failure.
-This postprocessing is opt-in, runs after inference, and needs extra disk space.
-With W&B GPU trace upload enabled, successful labeled output and its report are
-included alongside the original trace in the Perfetto artifact.

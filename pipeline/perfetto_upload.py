@@ -48,18 +48,6 @@ def add_trace_links(wandb, run, root, manifest, rows, *, offline):
             )
             for repetition, path, _ in captures:
                 artifact.add_file(str(path), name=f'r{repetition}/{path.name}')
-                summary = json.loads((path.parent / 'summary.json').read_text(encoding='utf-8'))
-                operation = summary['profiling'].get('operation_trace', {})
-                if operation.get('status') == 'complete':
-                    labeled = path.parent / 'trace.operations.perfetto-trace'
-                    report = path.parent / 'gpu_shader_map.json'
-                    if all(p.is_file() and p.stat().st_size for p in (labeled, report)):
-                        for generated in (labeled, report):
-                            artifact.add_file(str(generated), name=f'r{repetition}/{generated.name}')
-                    else:
-                        logging.getLogger(__name__).warning(
-                            'Labeled GPU trace or mapping report missing for %s repetition %s',
-                            alias, repetition)
             logged = run.log_artifact(artifact)
             if offline:
                 row['perfetto_trace_status'] = 'queued_offline'

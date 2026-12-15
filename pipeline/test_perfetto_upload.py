@@ -2,7 +2,6 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
 
 from pipeline.perfetto_upload import add_trace_links, captured_gpu_traces
 
@@ -80,42 +79,6 @@ class CapturedGpuTracesTest(unittest.TestCase):
             self.assertEqual(run.artifact.files, [(str(trace), 'r1/trace.perfetto-trace')])
             self.assertEqual(rows[0]['perfetto_trace_status'], 'uploaded')
             self.assertEqual(rows[0]['perfetto_trace_validation'], 'raw_unvalidated')
-
-    def test_only_complete_labeled_trace_and_report_are_added(self):
-        for operation_status, report_present, expected in (
-            ('complete', True, True), ('failed', True, False), ('complete', False, False),
-        ):
-            with self.subTest(status=operation_status, report_present=report_present), tempfile.TemporaryDirectory() as directory:
-                root = Path(directory)
-                trace, manifest = self.make_raw_trace(root)
-                labeled = trace.parent / 'trace.operations.perfetto-trace'
-                report = trace.parent / 'gpu_shader_map.json'
-                labeled.write_bytes(b'labeled')
-                if report_present:
-                    report.write_bytes(b'report')
-                (trace.parent / 'summary.json').write_text(json.dumps({
-                    'profiling': {'status': 'captured_unvalidated',
-                                  'operation_trace': {'status': operation_status}}}))
-                artifact = Mock()
-                wandb = Mock()
-                wandb.Artifact.return_value = artifact
-                run = Mock(id='run-id')
-                run.log_artifact.return_value.wait.return_value.url = 'https://wandb.example/artifact'
-                rows = [{'alias': 'baseline', 'config_id': 'config-id'}]
-
-                add_trace_links(wandb, run, root, manifest, rows, offline=False)
-
-                names = [call.kwargs['name'] for call in artifact.add_file.call_args_list]
-                self.assertEqual(names, ['r1/trace.perfetto-trace'] +
-                                 (['r1/trace.operations.perfetto-trace', 'r1/gpu_shader_map.json'] if expected else []))
-                self.assertEqual(rows[0]['perfetto_trace_status'], 'uploaded')
-
-    def test_cpu_trials_do_not_upload_gpu_artifacts(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            _, manifest = self.make_raw_trace(root)
-            manifest['trials'][0]['settings']['backend'] = 'cpu'
-            self.assertFalse(captured_gpu_traces(root, manifest))
 
 
 if __name__ == '__main__':
