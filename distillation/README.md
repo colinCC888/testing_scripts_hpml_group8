@@ -121,6 +121,17 @@ In Colab, put the full JSONL under `artifacts/en-zh/full/teacher.jsonl` in the D
 | `teacher_run.json`, `train_run.json` | W&B run IDs, and the Hugging Face repo |
 | `litert/model.litertlm` | The exported bundle for your harness |
 
+## 5. Quantization-aware training (optional)
+
+`qat/` trains the full-20k student so it loses less quality under the int4 `g_mixed48` recipe. Run it on the GPU host after the `full-20k` pipeline:
+
+```bash
+bash qat/run_qat.sh                 # train, export .litertlm, upload to <repo>-qat
+bash qat/quantize_eval/run.sh       # dev2010 chrF++ for PTQ and QAT variants
+```
+
+Results are in `qat/quantize_eval/RESULTS.md`.
+
 ## Reproduce a completed run
 
 Keep the JSONL, project revision, GPU model, driver version, and package versions with the run outputs. Model and dataset Hub revisions are pinned in `data.py`. Reusing the saved JSONL fixes the training input even if teacher generations change. When recreating a run from raw inputs, use the same GPU and software configuration. The greedy teacher setting and student seed improve repeatability, while output can still vary across hardware and library versions.
