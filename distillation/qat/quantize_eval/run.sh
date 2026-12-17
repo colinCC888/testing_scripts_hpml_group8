@@ -8,6 +8,7 @@
 #    FCs only (int4 + PLE FC int8), embed_tokens only (int4), the per-layer embedding only (int4).
 # 3. The real v3 .litertlm variants at ctx1024 with litert-lm on the CPU, plus the default bundle.
 # 4. The QAT model, if qat/run_qat.sh has run: fake-quantized checkpoint and the real .litertlm.
+#    The lr 3e-5 run, if present, is simulated only.
 #
 # Run on the GPU host after the v3 pipeline. Outputs go to qat/quantize_eval/out/ and
 # qat/quantize_eval/scores.txt. Steps leave markers in logs/steps/, so a rerun skips them.
@@ -68,6 +69,10 @@ variant_qat() {  # the QAT .litertlm that run_qat.sh uploaded
 if [ -d $Q/merged ]; then
   step qe-qat-sim vllm qat_g_mixed48_sim $Q/merged
   step qe-qat-litert variant_qat
+fi
+# The second QAT learning rate (qat/run_qat.sh), simulated only.
+if [ -d ${Q}_lr3e-5/merged ]; then
+  step qe-qat-sim-lr3e-5 vllm qat_g_mixed48_lr3e-5_sim ${Q}_lr3e-5/merged
 fi
 
 .venv-runtime/bin/python $E/score.py | tee $E/scores.txt

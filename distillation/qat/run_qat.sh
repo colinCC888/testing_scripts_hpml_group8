@@ -39,6 +39,7 @@ step qat-export export_ctx 1024 128,256,512
 step qat-export-4096 export_ctx 4096 128,256,512
 step qat-export-32000 export_ctx 32000 128,1024
 
-# A second learning rate, compared by dev KL only, to see how sensitive QAT is to it.
+# A second learning rate, to see how sensitive QAT is to it. Compared by dev KL here and by
+# simulated chrF++ in qat/quantize_eval/run.sh; it scored worse than 1e-5, so it is not exported.
 step qat-train-lr3e-5 train artifacts/qat/g_mixed48_lr3e-5 --lr 3e-5
 echo "===== all done $(date -u +%H:%M:%S) ====="

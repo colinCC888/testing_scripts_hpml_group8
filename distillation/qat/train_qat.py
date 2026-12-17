@@ -7,6 +7,10 @@ estimator for the gradient. The embedding tables (int4) and per-layer-embedding 
 are quantized once and frozen. The loss is the KL divergence to the frozen bf16 model's
 next-token distribution on the response tokens (self-distillation with soft labels).
 
+Dev: the bf16 model first translates the dev2010 prompts itself (greedy, cached in
+<out>/dev_bf16.jsonl), and the dev KL is measured on those translations, the text the model
+writes when deployed. The IWSLT test sets are never used.
+
 The saved checkpoint holds the quantized-then-dequantized weights in bf16, so
 quantization/export_variants.sh with g_mixed48 reproduces the trained int4 values.
 
@@ -84,6 +88,23 @@ def batches(examples, batch_size, pad_id, device):
         yield input_ids.to(device), attention.to(device), mask.to(device)
 
 
+@torch.no_grad()
+def translate(model, tokenizer, prompts, device, batch_size=16, max_new_tokens=512):
+    """Greedy translations of `prompts` by `model`, decoded without special tokens."""
+    pad_side, tokenizer.padding_side = tokenizer.padding_side, "left"
+    outputs = []
+    for i in range(0, len(prompts), batch_size):
+        texts = [tokenizer.apply_chat_template([{"role": "user", "content": q}], tokenize=False,
+                                               add_generation_prompt=True, enable_thinking=False)
+                 for q in prompts[i:i + batch_size]]
+        enc = tokenizer(texts, return_tensors="pt", padding=True, add_special_tokens=False).to(device)
+        gen = model.generate(**enc, max_new_tokens=max_new_tokens, do_sample=False)
+        outputs += [t.strip() for t in tokenizer.batch_decode(gen[:, enc["input_ids"].shape[1]:],
+                                                              skip_special_tokens=True)]
+    tokenizer.padding_side = pad_side
+    return outputs
+
+
 def kl_loss(student_logits, teacher_logits, mask):
     s = student_logits[mask].float()
     t = teacher_logits[mask].float()
@@ -95,7 +116,8 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--merged", type=Path, required=True)
     p.add_argument("--data", type=Path, required=True)
-    p.add_argument("--dev", type=Path, required=True, help="validation_teacher.jsonl from teacher.py")
+    p.add_argument("--dev", type=Path, required=True,
+                   help="validation_teacher.jsonl from teacher.py; only its dev2010 prompts are used")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--batch-size", type=int, default=8)
     p.add_argument("--lr", type=float, default=1e-5)
@@ -114,15 +136,23 @@ def main():
     rows = [json.loads(line)["conversations"] for line in open(a.data)]
     train = [encode(tokenizer, c[0]["content"], c[1]["content"], a.max_len) for c in rows]
     random.Random(0).shuffle(train)
-    # Dev: the dev2010 prompts and teacher translations that train.py validates on (never the
-    # test sets). The KL to the bf16 model on these tracks how close QAT gets to it.
-    dev_rows = [json.loads(line)["conversations"] for line in open(a.dev)]
-    dev = [encode(tokenizer, c[0]["content"], c[1]["content"], a.max_len) for c in dev_rows]
     steps = a.max_steps or len(train) // a.batch_size
-    print(f"train {len(train)} rows, dev {len(dev)}, {steps} steps of batch {a.batch_size}", flush=True)
 
     teacher = Gemma4ForConditionalGeneration.from_pretrained(a.merged, dtype=torch.bfloat16).to(device).eval()
     teacher.requires_grad_(False)
+    # Dev: the dev2010 prompts (never the test sets), answered by the bf16 model itself. The dev
+    # KL on these tracks how closely the quantized model follows the text the bf16 model writes.
+    dev_prompts = [json.loads(line)["conversations"][0]["content"] for line in open(a.dev)]
+    dev_cache = a.out / "dev_bf16.jsonl"
+    if dev_cache.exists():  # reuse on resume, so every dev KL uses the same translations
+        dev_hyps = [json.loads(line)["hyp"] for line in open(dev_cache)]
+    else:
+        dev_hyps = translate(teacher, tokenizer, dev_prompts, device)
+        with open(dev_cache, "w") as f:
+            for q, h in zip(dev_prompts, dev_hyps):
+                f.write(json.dumps({"prompt": q, "hyp": h}, ensure_ascii=False) + "\n")
+    dev = [encode(tokenizer, q, h, a.max_len) for q, h in zip(dev_prompts, dev_hyps)]
+    print(f"train {len(train)} rows, dev {len(dev)}, {steps} steps of batch {a.batch_size}", flush=True)
     student = Gemma4ForConditionalGeneration.from_pretrained(a.merged, dtype=torch.bfloat16).to(device)
     student.requires_grad_(False)
     counts = {}
