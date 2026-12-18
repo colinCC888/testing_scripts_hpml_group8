@@ -1,0 +1,5 @@
+# Native reproduction on the Pi. Offline analysis only needs NumPy.
+numpy>=1.26,<3
+sacrebleu>=2.4,<3
+huggingface_hub>=0.25,<2
+litert-lm==0.18.1

@@ -12,4 +12,3 @@ CcToolchainConfigInfo = NativeCcToolchainConfigInfo
 ObjcInfo = apple_common.Objc
 new_objc_provider = apple_common.new_objc_provider
 CcSharedLibraryInfo = NativeCcSharedLibraryInfo
-            

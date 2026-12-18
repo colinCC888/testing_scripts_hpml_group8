@@ -13,4 +13,3 @@ memprof_profile = getattr(native, "memprof_profile", None) # only in Bazel 7+
 propeller_optimize = native.propeller_optimize
 cc_toolchain = native.cc_toolchain
 cc_toolchain_alias = native.cc_toolchain_alias
-            

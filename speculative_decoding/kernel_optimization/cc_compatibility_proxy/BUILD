@@ -14,4 +14,3 @@ bzl_library(
   ],
   visibility = ["@rules_cc//cc:__subpackages__"],
 )
-            
