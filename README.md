@@ -297,7 +297,7 @@ Reference results are also available as [CPU profiling tables, figures and trace
 **Did your team use any AI tool in this project?**
 
 - [ ] No, we did not use any AI tool.
-- [ X] Yes, as described below.
+- [X] Yes, as described below.
 
 | Tool | What we used it for | Files or sections affected | How we checked the result |
 | --- | --- | --- | --- |
@@ -306,9 +306,8 @@ Colin- Used Claude to assist me in automatically generating  the configs and log
 
 Shreya- Used AI for testing/validation code for benchmarking and profiling pipeline
 
-Yutong- •⁠  ⁠Analyzing low-level LiteRT-LM and XNNPACK implementations to identify MTP kernel optimization opportunities.
-• ⁠Designing model re-exports for MTP support, integrating Google’s drafter, and exploring drafter distillation.
-•⁠  ⁠rganizing experimental scripts and managing Git commits and repository updates.
+Yutong- ⁠Used AI to Analyze low-level LiteRT-LM and XNNPACK implementations to identify MTP kernel optimization opportunities;
+Design model re-exports for MTP support, integrating Google’s drafter, and exploring drafter distillation;
 
 Supanart - Used AI for creating the training script for distillation and qat and let it running the experiment and plotting the result
 
