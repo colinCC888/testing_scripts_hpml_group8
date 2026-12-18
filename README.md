@@ -25,7 +25,7 @@
 
 - **Brian Huang:** I conducted CPU inference benchmarking and performance profiling, including measurements of temperature, time to first token, and decoding throughput. I analyzed CPU performance characteristics to identify bottlenecks during prefill and decode.
 
-- **Supanart Barnsongkit:** I investigated alternative model quantization configurations and conducted parameter sweeps using the IWSLT 2017 and WMT24++ datasets. I also worked on knowledge distillation to recover translation quality lost through quantization. 
+- **Supanart Barnsongkit:** I investigated alternative model quantization configurations and conducted parameter sweeps using the IWSLT 2017 and WMT24++ datasets. I also worked on knowledge distillation and QAT to recover translation quality lost through quantization.
 
 - **Yutong Qin:** I evaluated post-training quantization configurations and integrated multi-token prediction to reduce autoregressive decoding latency. I also optimized INT2 kernel dispatch and evaluated the resulting performance improvements and output consistency.
 
@@ -84,51 +84,11 @@ We optimize inference for offline Chinese–English text translation using Gemma
 
 ## 4. Results Summary
 
-### Final CPU optimization (official Gemma 4 E2B)
+### Headline result: Quality vs. decode speed
 
-The headline experiment uses 100 held-out TED sentences per direction, the XNNPACK CPU backend and a fixed 1,024-token context for the MTP and dispatch ablation.
+On the 8 GB Raspberry Pi 5, the official CPU baseline achieved the fastest estimated decode throughput at **8.56 tokens/s**, approximately 15.3× the GPU baseline (0.56 tokens/s). Blockwise-32 INT4 offered the best balance among our custom quantization recipes, improving average chrF++ from **37.28 to 38.29** (+1.01 points) at 6.13 tokens/s (28.4% lower throughput). Results are equally weighted across IWSLT 2017 and WMT24++.
 
-| Metric | Baseline | Optimized | Change |
-| --- | ---: | ---: | ---: |
-| ZH → EN mean latency (MTP + optimized dispatch) | 3.147 s | 2.235 s | −28.97% |
-| EN → ZH mean latency (MTP + optimized dispatch) | 3.278 s | 2.776 s | −15.32% |
-| ZH → EN mean latency (native MTP → optimized dispatch) | 2.331 s | 2.235 s | −4.10% |
-| EN → ZH mean latency (native MTP → optimized dispatch) | 2.908 s | 2.776 s | −4.57% |
-| Mean latency (4,096 → 1,024 context) | 4.508 s | 3.368 s | −25.28% |
-| Decode throughput (4,096 → 1,024 context) | Reference | 1.292× reference | +29.19% |
-| Exact translation matches (MTP + dispatch) | 200 reference outputs | 200/200 identical outputs | 100% match |
-
-### MTP comparison on the official model and Q3
-
-Mean completion time across 200 matched inputs per direction, with MTP disabled and enabled on the same model export.
-
-| Model / direction | MTP off | MTP on | chrF++ (both settings) |
-| --- | ---: | ---: | ---: |
-| Official / ZH → EN | 2.75 s | 2.18 s | 43.84 |
-| Q3 / ZH → EN | 4.42 s | 3.18 s | 44.27 |
-| Official / EN → ZH | 4.76 s | 4.51 s | 31.58 |
-| Q3 / EN → ZH | 8.08 s | 7.19 s | 31.35 |
-
-### Quantization and quality
-
-| Metric | Baseline | Optimized | Change |
-| --- | ---: | ---: | ---: |
-| IWSLT ZH → EN chrF++ (official → Q3 blockwise INT4) | 40.64 | 40.93 | +0.29 |
-| IWSLT ZH → EN median latency (official → Q3) | 4.11 s | 3.71 s | −0.40 s |
-| WMT24++ EN → ZH chrF++ (official → Q3) | 31.65 | 32.08 | +0.43 |
-| WMT24++ EN → ZH median latency (official → Q3) | 9.76 s | 12.16 s | +2.40 s |
-| Mean dev2010 chrF++ (distilled PTQ → distilled QAT) | 24.67 | 27.44 | +2.77 |
-| Model file size (distilled INT8 → distilled QAT INT4) | 5.07 GB | 2.60 GB | −49% |
-
-**Measurement method**
-
-- CPU profiling used three native benchmark repetitions and three separate prefill/decode timing runs, excluding initialization and warm-up.
-- The PTQ screen used 100 matched inputs per direction, four CPU threads, batch size 1, one measured pass and MTP disabled. Only Q0 enforced the 256-token cap in the historical comparison. Q2 failed during warm-up.
-- The MTP screen used 200 matched inputs per direction with the same export for each on/off comparison. The final dispatch experiment used 100 held-out TED inputs per direction at a fixed context capacity. The preceding KV-cache experiment alternated execution order across ten paired blocks.
-- Distillation and QAT development metrics used 200 IWSLT dev2010 pairs per direction on the training VM. The INT4 PTQ/QAT values above are from exported LiteRT-LM models evaluated on its CPU.
-- The pipeline measures wall-clock latency and client TTFT using a monotonic clock, excludes warm-up requests from chrF++ and records native token timing when the engine supplies it. Client TTFT measures time to first streamed text.
-
-**Headline result:** On the 8 GB Raspberry Pi 5, MTP plus optimized INT2 kernel dispatch reduced mean translation latency by 28.97% for Chinese → English and 15.32% for English → Chinese, preserving all 200 greedy translations.
+[View the quality vs. decode speed figure in W&B](https://forge.coreweave.com/wandb/hpml-group-8/Test/runs/cqj62n2b).
 
 ## 5. Repository Structure
 
@@ -352,7 +312,9 @@ Yutong- •⁠  ⁠Analyzing low-level LiteRT-LM and XNNPACK implementations to 
 
 Supanart - Used AI for creating the training script for distillation and qat and let it running the experiment and plotting the result
 
+Brian - Used AI to assist with performance data analysis, visualization, and documentation.
 
+We met weekly to talk about traces that were generated from our profiling code.
 
 By submitting, the team confirms that the analysis, interpretations, and conclusions are our own and that all AI assistance is disclosed above.
 
