@@ -1,0 +1,11 @@
+.venv
+.venv-*/
+artifacts/
+wandb/
+__pycache__/
+logs/
+.env
+qat/quantize_eval/out/
+qat/quantize_eval/models/
+qat/quantize_eval/dev.jsonl
+qat/quantize_eval/scores.txt
