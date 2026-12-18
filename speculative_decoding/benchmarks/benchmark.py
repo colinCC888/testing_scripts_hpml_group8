@@ -86,7 +86,7 @@ def worker(args, block, arm, rows):
     options = {} if args.study == "q3" else {"enable_ynnpack": False}
     with litert_lm.Engine(model_path=str(model), backend=interfaces.CPU(thread_count=4),
                           cache_dir=str(cache), max_num_tokens=int(arm) if args.study == "kv" else 1024,
-                          enable_speculative_decoding=arm in "MRUD" or arm.endswith("-mtp"),
+                          enable_speculative_decoding=arm in ("M", "R", "U", "D") or arm.endswith("-mtp"),
                           enable_benchmark=True, **options) as engine:
         for direction, source in [("en-zh", "Hello."), ("zh-en", "你好。")]:
             generate(engine, dict(direction=direction, source=source), seed)
@@ -111,10 +111,18 @@ def main():
     rows = load_samples(args.study, args.data)
     args.output.mkdir(parents=True)
     results = []
-    for block, arm, batch in plan(args.study, rows):
+    jobs = []
+    if args.study == "final":
+        warm = load_samples("warm", args.data)
+        random.Random(20261202 + 88).shuffle(warm)
+        jobs.extend((88, a, warm) for a in ("M", "D"))
+    jobs.extend(plan(args.study, rows))
+    for block, arm, batch in jobs:
         print(block, arm, flush=True)
         subprocess.run([sys.executable, "-m", __spec__.name, *sys.argv[1:], "--worker",
                         str(block), arm], input=json.dumps(batch), text=True, check=True)
+        if block == 88:
+            continue
         file = args.output / f"{block}-{arm}.jsonl"
         results.extend(json.loads(x) for x in file.read_text().splitlines())
     with (args.output / "requests.csv").open("x") as f:

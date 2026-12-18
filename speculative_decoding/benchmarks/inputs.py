@@ -19,7 +19,7 @@ def manifest(name):
         return list(csv.DictReader(f))
 
 
-def ted_pool(path):
+def ted_pool(path, name):
     with path.open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != ARCHIVE_SHA:
             raise ValueError("Expected the pinned IWSLT2017 zh-en.zip")
@@ -32,7 +32,7 @@ def ted_pool(path):
                 doc: [s.strip() for s in body.splitlines() if s.strip() and not s.strip().startswith("<")]
                 for doc, body in zip(parts[1::2], parts[2::2])
             }
-    for row in manifest("ted"):
+    for row in manifest(name):
         doc, idx = row["id"].rsplit("-", 2)[-2:]
         src, dst = row["direction"].split("-")
         yield dict(id=row["id"], direction=row["direction"],
@@ -44,10 +44,10 @@ def load_samples(study, path):
         pool = (json.loads(line) for file in sorted(path.glob("*.jsonl"))
                 for line in file.read_text().splitlines() if line.strip())
     else:
-        pool = ted_pool(path)
+        pool = ted_pool(path, "warm" if study == "warm" else "ted")
     by_hash = {(r["direction"], digest(r["source"]), digest(r["reference"])): r for r in pool}
     rows = []
-    for r in manifest("q3" if study == "q3" else "ted"):
+    for r in manifest(study if study in ("warm", "q3") else "ted"):
         item = by_hash[r["direction"], r["source_sha256"], r["reference_sha256"]]
         rows.append(dict(id=r["id"], direction=r["direction"],
                          source=item["source"], reference=item["reference"]))
