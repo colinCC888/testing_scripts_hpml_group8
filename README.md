@@ -6,6 +6,12 @@ The current entry point is **`python -m pipeline`**, run from this repository's 
 
 **Start with CPU, two examples per dataset, local profiling, and disabled W&B.** A smoke experiment with those settings completed in WSL2 on this checkout. This validates that environment's local inference/scoring path; it does not establish full native profiler coverage, GPU execution, or successful online publication.
 
+**Final report reproduction on Raspberry Pi 5.** See the
+[speculative decoding guide](speculative_decoding/README.md) for the official
+baseline, Q3 comparison, XNNPACK build, five-arm ablation and offline checks.
+The [paired translation context study](kv-cache-study/translation/README.md)
+is separate from the synthetic capacity screen.
+
 ## Contents
 
 - [1. Workflow and terminology](#1-workflow-and-terminology)

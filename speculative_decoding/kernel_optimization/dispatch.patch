@@ -1,0 +1,62 @@
+--- a/src/configs/gemm-config.c
++++ b/src/configs/gemm-config.c
+@@ -5000,7 +5000,43 @@
+   assert(qd8_f32_qc8w_gemm_config.mr <= (XNN_EXTRA_QUANTIZATION_PARAMS + 1));
+ }
+ 
++#if XNN_ARCH_ARM64 && XNN_ENABLE_ARM_DOTPROD
++// Diagnostic-only startup selection: all arms share identical code/layout/packing.
++typedef void (*hpml_qc2w_kernel)(size_t, size_t, size_t, const int8_t*, size_t,
++    const void*, int8_t*, size_t, size_t,
++    const union xnn_qs8_qc8w_conv_minmax_params*);
++static volatile int hpml_requested_route = 0;
++static bool hpml_config_ready = false;
++static hpml_qc2w_kernel volatile hpml_small_kernel =
++    xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_8x8c4__neondot;
++__attribute__((visibility("default"))) int hpml_int2_route(int route) {
++  if (route == -1) return hpml_requested_route;
++  if (route < 0 || route > 3) return -1;
++  if (hpml_config_ready) return -2;
++  hpml_requested_route = route;
++  hpml_small_kernel = route >= 2 ?
++      xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_4x8c4__neondot :
++      xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_8x8c4__neondot;
++  return 0;
++}
++static void qs8_qc2w_gemm_neondot_row_dispatch(
++    size_t mr, size_t nc, size_t kc,
++    const int8_t* a, size_t a_stride, const void* w,
++    int8_t* c, size_t cm_stride, size_t cn_stride,
++    const union xnn_qs8_qc8w_conv_minmax_params* params) {
++  if (mr <= 4 && (kc == 1536 || (hpml_requested_route == 3 && kc == 12288))) {
++    hpml_small_kernel(mr, nc, kc, a, a_stride, w, c, cm_stride, cn_stride, params);
++  } else {
++    xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_8x8c4__neondot(
++        mr, nc, kc, a, a_stride, w, c, cm_stride, cn_stride, params);
++  }
++}
++#endif
++
+ static void init_qs8_qc2w_gemm_config(void) {
++#if XNN_ARCH_ARM64 && XNN_ENABLE_ARM_DOTPROD
++  hpml_config_ready = true;
++#endif
+   // Common parameters.
+   qs8_qc2w_gemm_config.log2_input_element_size = XNN_LOG2_SIZEOF_INT8_T;
+   qs8_qc2w_gemm_config.log2_filter_element_size = XNN_LOG2_SIZEOF_INT8_T;
+@@ -5023,8 +5059,13 @@
+         qs8_qc2w_gemm_config.init.qs8_qc8w = xnn_init_qs8_qc8w_conv_minmax_fp32_neonv8_params;
+         qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(1)] =
+             XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_1x8c4__neondot);
+-        qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(8)] =
+-            XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_8x8c4__neondot);
++        if (hpml_requested_route == 0) {
++          qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(8)] =
++              XNN_INIT_HMP_GEMM_UKERNEL(xnn_qs8_qc2w_gemm_minmax_fp32_ukernel_8x8c4__neondot);
++        } else {
++          qs8_qc2w_gemm_config.minmax.gemm[XNN_MR_TO_INDEX(8)] =
++              XNN_INIT_HMP_GEMM_UKERNEL(qs8_qc2w_gemm_neondot_row_dispatch);
++        }
+         qs8_qc2w_gemm_config.pack_gemm_goi = (xnn_packw_gemm_goi_ukernel_fn) xnn_pack_qs8_qc2w_gemm_goi_w;
+         qs8_qc2w_gemm_config.mr = 8;
+         qs8_qc2w_gemm_config.nr = 8;

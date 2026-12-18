@@ -1,0 +1,100 @@
+{
+  "true": [
+    {
+      "id": "flip-ted-train-432-27",
+      "direction": "en-zh",
+      "rounds": 21,
+      "drafted": 63,
+      "verified_ops": 0,
+      "int2_four_row": 0,
+      "expansion": 0,
+      "down": 0
+    },
+    {
+      "id": "flip-ted-train-643-120",
+      "direction": "en-zh",
+      "rounds": 38,
+      "drafted": 114,
+      "verified_ops": 0,
+      "int2_four_row": 0,
+      "expansion": 0,
+      "down": 0
+    },
+    {
+      "id": "ted-train-734-14",
+      "direction": "zh-en",
+      "rounds": 5,
+      "drafted": 15,
+      "verified_ops": 0,
+      "int2_four_row": 0,
+      "expansion": 0,
+      "down": 0
+    },
+    {
+      "id": "ted-train-526-198",
+      "direction": "zh-en",
+      "rounds": 6,
+      "drafted": 18,
+      "verified_ops": 0,
+      "int2_four_row": 0,
+      "expansion": 0,
+      "down": 0
+    }
+  ],
+  "false": [
+    {
+      "id": "flip-ted-train-432-27",
+      "direction": "en-zh",
+      "rounds": 15,
+      "drafted": 45,
+      "verified_ops": 5730,
+      "int2_four_row": 900,
+      "expansion": 600,
+      "down": 300
+    },
+    {
+      "id": "flip-ted-train-643-120",
+      "direction": "en-zh",
+      "rounds": 31,
+      "drafted": 93,
+      "verified_ops": 11842,
+      "int2_four_row": 1860,
+      "expansion": 1240,
+      "down": 620
+    },
+    {
+      "id": "ted-train-734-14",
+      "direction": "zh-en",
+      "rounds": 6,
+      "drafted": 18,
+      "verified_ops": 2292,
+      "int2_four_row": 360,
+      "expansion": 240,
+      "down": 120
+    },
+    {
+      "id": "ted-train-526-198",
+      "direction": "zh-en",
+      "rounds": 6,
+      "drafted": 18,
+      "verified_ops": 2292,
+      "int2_four_row": 360,
+      "expansion": 240,
+      "down": 120
+    }
+  ],
+  "d9_calls_by_turn_m_k": {
+    "0|4|1536": 640,
+    "0|4|12288": 320,
+    "1|4|1536": 640,
+    "1|4|12288": 320,
+    "2|4|1536": 9600,
+    "2|4|12288": 4800,
+    "3|4|1536": 19840,
+    "3|4|12288": 9920,
+    "4|4|1536": 3840,
+    "4|4|12288": 1920,
+    "5|4|1536": 3840,
+    "5|4|12288": 1920
+  }
+}
