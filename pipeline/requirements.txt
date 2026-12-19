@@ -1,9 +1,9 @@
 # Minimal orchestration/scoring install without the native CLI or W&B.
 # For the complete default installation, use the repository's requirements.txt.
-sacrebleu>=2.4,<3
-psutil>=5.9,<8
-huggingface_hub>=0.25,<2
-pyarrow>=16,<24
-matplotlib>=3.6,<4
+sacrebleu==2.6.0
+psutil==7.2.2
+huggingface_hub==1.33.0
+pyarrow==23.0.1
+matplotlib==3.11.2
 # Optional publishing: python -m pip install 'wandb>=0.17,<1'
 # Optional NVIDIA GPU telemetry (profiling.gpu_vendor "nvidia"): python -m pip install 'nvidia-ml-py>=12'

@@ -1,7 +1,8 @@
+# Pi 5 pipeline snapshots: hpml-group-8/Test/euerxvcd and gpu-profiling/g7wirtaq.
 # Default installation: native CLI, dataset preparation, scoring, telemetry, W&B.
 # Keep orchestration dependencies in one shared list.
 -r pipeline/requirements.txt
-litert-lm
-wandb>=0.17,<1
+litert-lm==0.18.1
+wandb==0.31.2
 
 # Linux perf, tracebox, and trace_processor_shell are external system tools.

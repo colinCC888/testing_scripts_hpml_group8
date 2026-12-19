@@ -46,8 +46,8 @@ a0c7a8d, 911813b, 4c9d5d9 - Shreya
 | --- | --- |
 | GitHub repository | [testing_scripts_hpml_group8](https://github.com/colinCC888/testing_scripts_hpml_group8) |
 | Experiment-tracking dashboard | [Team 8 on CoreWeave W&B](https://forge.coreweave.com/wandb/hpml-group-8) |
-| Final report | [Final report (PDF)](deliverables/Optimizing_On_Device_Language_Models_for_Real_Time_Text_Translation%20%281%29.pdf) |
-| Final presentation | [Final presentation (PDF)](deliverables/Optimizing%20On-Device%20Language%20Models%20for%20Real-Time%20Text%20Translation.pptx.pdf) |
+| Final report | [Final report (PDF)](deliverables/Team8_HPML_Final_Report.pdf) |
+| Final presentation | [Final presentation (PDF)](deliverables/Team8_HPML_Final_Presentation.pdf) |
 | Medium Article | [Medium Article)](https://medium.com/@svj2115/from-raspberry-pi-to-real-time-translation-running-gemma-4-on-the-edge-0675ac3c0686) |
 
 
@@ -283,7 +283,7 @@ Reference results are also available as [CPU profiling tables, figures and trace
 
 ## 8. Correctness, Trade-offs and Observations
 
-**Correctness and quality checks:** Evaluate matched input/reference pairs with corpus chrF++ and compare greedy output strings directly for performance-only changes. The smaller KV cache preserved all 200 translations in the capacity experiment. MTP on/off produced identical translations for all 400 inputs for each tested package (1,600 requests total). The final optimized dispatch likewise preserved all 200 held-out outputs. [Final report, Sections 4.5–4.7 and Appendix B](deliverables/Optimizing_On_Device_Language_Models_for_Real_Time_Text_Translation%20%281%29.pdf).
+**Correctness and quality checks:** Evaluate matched input/reference pairs with corpus chrF++ and compare greedy output strings directly for performance-only changes. The smaller KV cache preserved all 200 translations in the capacity experiment. MTP on/off produced identical translations for all 400 inputs for each tested package (1,600 requests total). The final optimized dispatch likewise preserved all 200 held-out outputs. [Final report, Sections 4.5–4.7 and Appendix B](deliverables/Team8_HPML_Final_Report.pdf).
 
 - **CPU vs. GPU:** GPU traces showed sustained execution, while translation sweeps favored the Pi CPU. CPU counters and weight-unpacking hotspots motivated memory-traffic reductions and MTP.
 - **Context and MTP:** A smaller context reduced overhead, and speculative decoding plus four-row INT2 dispatch cut mean completion time. The final optimization increased first-text latency by about 59 ms in both directions.
@@ -317,6 +317,8 @@ We met weekly to talk about traces that were generated from our profiling code.
 By submitting, the team confirms that the analysis, interpretations, and conclusions are our own and that all AI assistance is disclosed above.
 
 ## 10. License and Citation
+
+The team’s original source code is available under the [MIT License](LICENSE). Third-party code, model weights and datasets retain their respective licenses.
 
 
 ```bibtex
