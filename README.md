@@ -48,6 +48,8 @@ a0c7a8d, 911813b, 4c9d5d9 - Shreya
 | Experiment-tracking dashboard | [Team 8 on CoreWeave W&B](https://forge.coreweave.com/wandb/hpml-group-8) |
 | Final report | [Final report (PDF)](deliverables/Optimizing_On_Device_Language_Models_for_Real_Time_Text_Translation%20%281%29.pdf) |
 | Final presentation | [Final presentation (PDF)](deliverables/Optimizing%20On-Device%20Language%20Models%20for%20Real-Time%20Text%20Translation.pptx.pdf) |
+| Medium Article | [Medium Article)](https://medium.com/@svj2115/from-raspberry-pi-to-real-time-translation-running-gemma-4-on-the-edge-0675ac3c0686) |
+
 
 The report and presentation in `deliverables/` are the final project deliverables.
 
