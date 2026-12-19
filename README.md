@@ -311,7 +311,7 @@ Shreya- Used AI for testing/validation code for benchmarking and profiling pipel
 Yutong- ⁠Used AI to Analyze low-level LiteRT-LM and XNNPACK implementations to identify MTP kernel optimization opportunities;
 Design model re-exports for MTP support, integrating Google’s drafter, and exploring drafter distillation;
 
-Supanart - Used AI for creating the training script for distillation and qat and let it running the experiment and plotting the result
+Supanart - Used AI to write the distillation and QAT training scripts, run the experiments on GCP, and plot the results and slide figures.
 
 Brian - Used AI to assist with performance data analysis, visualization, and documentation.
 
