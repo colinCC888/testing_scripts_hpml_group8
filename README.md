@@ -301,14 +301,11 @@ Reference results are also available as [CPU profiling tables, figures and trace
 - [ ] No, we did not use any AI tool.
 - [X] Yes, as described below.
 
-| Tool | What we used it for | Files or sections affected | How we checked the result |
-| --- | --- | --- | --- |
+Colin - Used Claude to assist me in automatically generating  the configs and logging to wandb code, as well as code for the testing harness.
 
-Colin- Used Claude to assist me in automatically generating  the configs and logging to wandb code, as well as code for the testing harness.
+Shreya - Used AI for testing/validation code for benchmarking and profiling pipeline
 
-Shreya- Used AI for testing/validation code for benchmarking and profiling pipeline
-
-Yutong- ⁠Used AI to Analyze low-level LiteRT-LM and XNNPACK implementations to identify MTP kernel optimization opportunities;
+Yutong - ⁠Used AI to Analyze low-level LiteRT-LM and XNNPACK implementations to identify MTP kernel optimization opportunities;
 Design model re-exports for MTP support, integrating Google’s drafter, and exploring drafter distillation;
 
 Supanart - Used AI to write the distillation and QAT training scripts, run the experiments on GCP, and plot the results and slide figures.
